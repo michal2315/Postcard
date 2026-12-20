@@ -1,5 +1,5 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
-import type { AlertsOverview, AlertsStage, AlertsTrace, CacheOutage, DateRange, DeadLetter, HealthStatus } from '@postcard/shared';
+import type { AlertsOverview, AlertsStage, AlertsTrace, CacheOutage, CacheState, DateRange, DeadLetter, HealthStatus } from '@postcard/shared';
 import type { ListFilter } from '../common/list-filter';
 import {
   ALERTS_PROFILES,
@@ -16,6 +16,14 @@ import {
 
 const DAY_MS = 24 * HOUR_MS;
 const HEALTH_ORDER: readonly HealthStatus[] = ['ok', 'warning', 'down'];
+
+/** Up since the end of the last outage, or down since the start of one that is still going. */
+function cacheStateAt(appId: AlertsAppId, now: number): CacheState {
+  const latest = buildCacheOutages(appId, 0, now + 1, now)[0];
+  if (!latest) return { isUp: true, since: new Date(now - 60 * DAY_MS).toISOString() };
+  const end = Date.parse(latest.start) + latest.minutes * 60_000;
+  return end > now ? { isUp: false, since: latest.start } : { isUp: true, since: new Date(end).toISOString() };
+}
 
 /** The alerts pipeline's health for Smalltalk and Oneshot, the two apps that have one. */
 @Injectable()
@@ -54,6 +62,7 @@ export class AlertsService {
       problems: buildProblems(appId, start, end, now),
       deadLetters,
       cacheOutages,
+      cache: cacheStateAt(appId, now),
       recentItems: buildRecentItems(appId, rangeEnd).map(({ steps: _steps, ...summary }) => summary),
       benchmark: buildBenchmark(appId, start, end, now),
     };

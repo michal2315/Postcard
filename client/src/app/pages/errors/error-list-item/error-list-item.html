@@ -4,11 +4,6 @@
       <pc-icon [name]="kindOption().iconName" [size]="15" />
     </span>
     <span class="title">{{ errorTitle().title }}</span>
-    @if (errorGroup().isBackAgain) {
-      <span class="flag back-again" title="Was marked fixed, and has happened again since">Back again</span>
-    } @else if (errorGroup().isNew) {
-      <span class="flag new" title="First seen in the last 3 days">New</span>
-    }
     @if (errorGroup().triage.status === 'investigating') {
       <span class="status-icon" [style.color]="statusOption().color" [title]="statusOption().label">
         <pc-icon [name]="statusOption().iconName" [size]="13" />
@@ -19,8 +14,6 @@
     <div class="detail">{{ detail }}</div>
   }
   <div class="meta">
-    <span class="route monospace">{{ errorGroup().mainRoutePattern }}</span>
-    <span>·</span>
     <span class="source" [title]="sourceOption().hint">{{ sourceOption().label }}</span>
     <span>·</span>
     <span class="last-seen" [title]="'Last seen ' + (errorGroup().lastSeenAt | exactTime)">{{ errorGroup().lastSeenAt | relativeTime }}</span>

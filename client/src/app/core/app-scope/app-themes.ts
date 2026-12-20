@@ -54,9 +54,9 @@ export const APP_THEMES: Record<AppScope, AppTheme> = {
   oneshot: {
     displayName: 'Oneshot',
     logoPath: 'logos/oneshot.svg',
-    gradientStart: '#7950f2',
+    gradientStart: '#339af0',
     gradientEnd: '#1c3d8f',
-    accent: '#6741d9',
-    accentSoft: '#f1edfe',
+    accent: '#1c7ed6',
+    accentSoft: '#e7f3fd',
   },
 };

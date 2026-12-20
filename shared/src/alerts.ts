@@ -88,6 +88,13 @@ export interface CacheOutage {
   changesCaughtUp: number;
 }
 
+/** Whether Redis answers right now, and since when (not limited to the picked dates). */
+export interface CacheState {
+  isUp: boolean;
+  /** When it came back (or went down). */
+  since: string;
+}
+
 /** One new piece of data in the app, and what the pipeline did with it. */
 export interface AlertsTraceSummary {
   itemId: string;
@@ -144,6 +151,22 @@ export interface BenchmarkRun {
   /** The worst check: failed, slow or passed. */
   status: 'passed' | 'slow' | 'failed';
   checks: BenchmarkCheck[];
+  /** The stretch of real data the run replays, usually the day before. */
+  periodStart: string;
+  periodEnd: string;
+  /** Notifications the replayed data should have produced, and how many the alerts server actually made. */
+  expectedNotifications: number;
+  actualNotifications: number;
+  /** The alert rules whose notifications were off, worst first. Empty when the run matched exactly. */
+  alertDifferences: BenchmarkAlertDifference[];
+}
+
+/** One alert rule that produced more or fewer notifications than expected in a benchmark run. */
+export interface BenchmarkAlertDifference {
+  alertName: string;
+  subscribers: number;
+  /** Actual minus expected notifications. */
+  difference: number;
 }
 
 /** The scheduled end-to-end benchmark that checks the alerts server with test data. */
@@ -181,6 +204,8 @@ export interface AlertsOverview {
   deadLetters: DeadLetter[];
   /** Redis outages in the picked dates, newest first. */
   cacheOutages: CacheOutage[];
+  /** Redis right now. */
+  cache: CacheState;
   /** The newest items in the picked dates, to trace. */
   recentItems: AlertsTraceSummary[];
   benchmark: AlertsBenchmark;

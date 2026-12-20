@@ -13,7 +13,6 @@ import { MockDatabase, type ErrorOccurrenceRecord } from '../mock-data/mock-data
 import { buildMockTrace } from './error-trace';
 
 const DAY_MS = 86_400_000;
-const NEW_FOR_DAYS = 3;
 const TREND_DAYS = 14;
 const RECENT_OCCURRENCE_LIMIT = 20;
 const RELATED_FEEDBACK_LIMIT = 5;
@@ -95,7 +94,8 @@ export class ErrorsService {
     const routeCounts = countByRoutePattern(occurrences);
     const storedTriage = this.database.errorTriage.get(first.fingerprint) ?? { status: 'open', statusChangedAt: null };
     const lastSeenEver = allTimestamps[allTimestamps.length - 1]!;
-    const isBackAgain =
+    // Something marked fixed that has happened again since is open again.
+    const happenedSinceFixed =
       storedTriage.status === 'fixed' &&
       storedTriage.statusChangedAt !== null &&
       lastSeenEver > storedTriage.statusChangedAt;
@@ -113,10 +113,7 @@ export class ErrorsService {
       firstSeenAt: timestamps[0]!,
       lastSeenAt: timestamps[timestamps.length - 1]!,
       last14Days: lastDays(allOccurrences, TREND_DAYS, now),
-      isNew: now.getTime() - new Date(allTimestamps[0]!).getTime() < NEW_FOR_DAYS * DAY_MS,
-      isBackAgain,
-      // Something marked fixed that keeps happening is open again.
-      triage: isBackAgain ? { status: 'open', statusChangedAt: storedTriage.statusChangedAt } : storedTriage,
+      triage: happenedSinceFixed ? { status: 'open', statusChangedAt: storedTriage.statusChangedAt } : storedTriage,
     };
   }
 

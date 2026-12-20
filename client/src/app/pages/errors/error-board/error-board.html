@@ -31,11 +31,6 @@
                   <pc-icon [name]="kindOption(errorGroup).iconName" [size]="14" />
                 </span>
                 <span class="title">{{ titleOf(errorGroup).title }}</span>
-                @if (errorGroup.isBackAgain) {
-                  <span class="flag back-again" title="Marked fixed, then happened again"><pc-icon name="rotate-back" [size]="11" /></span>
-                } @else if (errorGroup.isNew) {
-                  <span class="flag new">New</span>
-                }
               </div>
               @if (titleOf(errorGroup).detail; as detail) {
                 <p class="card-detail">{{ detail }}</p>

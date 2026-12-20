@@ -45,6 +45,10 @@ export const ICON_PATHS = {
   minus: 'M6 12h12',
   pencil: 'M4 20h4L19 9l-4-4L4 16z M13.5 6.5l4 4',
   copy: 'M9 9h11v11H9z M5 15H4V4h11v1',
+  /** Arrows out to two corners: open full page. */
+  expand: 'M14 4h6v6 M10 20H4v-6 M20 4l-6 6 M4 20l6-6',
+  /** Arrows in from two corners: back from full page. */
+  collapse: 'M4 14h6v6 M20 10h-6V4 M14 10l6-6 M10 14l-6 6',
   // Errors
   'alert-circle': 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 8v5 M12 16h.01',
   'request-failed': 'M4 8h13l-3-3 M20 16H7l3 3 M4 4l16 16',

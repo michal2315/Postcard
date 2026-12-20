@@ -1,14 +1,15 @@
 import { httpResource } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal, signal } from '@angular/core';
-import type { AlertsOverview, AlertsStageId, BenchmarkCheckStatus, BenchmarkRun, AlertsTrace, AlertsTraceOutcome, DeadLetterReason, HealthStatus } from '@postcard/shared';
+import { ChangeDetectionStrategy, Component, computed, type ElementRef, linkedSignal, signal, viewChild } from '@angular/core';
+import type { AlertsOverview, AlertsStageId, AlertsTrace, AlertsTraceOutcome, BenchmarkRun, HealthStatus } from '@postcard/shared';
 import { injectListQuery } from '../../core/api/list-query';
-import { AppScopeState } from '../../core/app-scope/app-scope-state';
 import { reloadOnRefresh } from '../../core/refresh/refresh-ticker';
 import { Icon } from '../../shared/icon/icon';
 import type { IconName } from '../../shared/icon/icon-paths';
 import { PostcardLoader } from '../../shared/postcard-loader/postcard-loader';
-import { TimeChart, type TimeBand, type TimeSeries } from '../../shared/time-chart/time-chart';
+import { ScrollFade } from '../../shared/scroll-fade';
+import { TimeChart, type TimeSeries } from '../../shared/time-chart/time-chart';
 import { ExactTimePipe, RelativeTimePipe } from '../../shared/time-formatting';
+import { ProblemsExplorer } from './problems-explorer';
 
 export const HEALTH_LABELS: Record<HealthStatus, { label: string; color: string; iconName: IconName }> = {
   ok: { label: 'OK', color: 'var(--kind-idea)', iconName: 'check' },
@@ -33,28 +34,6 @@ const OUTCOME_LABELS: Record<AlertsTraceOutcome, { label: string; color: string 
   'dead-lettered': { label: 'Dead-lettered', color: 'var(--kind-bug)' },
 };
 
-/** RabbitMQ's x-death reasons, in plain words. */
-const DEAD_LETTER_REASONS: Record<DeadLetterReason, { label: string; hint: string }> = {
-  rejected: { label: 'Rejected', hint: 'The alerts server refused it: it could not be handled at all.' },
-  delivery_limit: { label: 'Too many tries', hint: 'It failed every time it was handed out, up to the delivery limit.' },
-  expired: { label: 'Expired', hint: 'It waited in the queue longer than its time-to-live.' },
-};
-
-const DETAILS_KEY = 'postcard.alerts.showDetails';
-
-const RUN_STATUSES: Record<BenchmarkRun['status'], { label: string; color: string; iconName: IconName }> = {
-  passed: { label: 'All checks passed', color: 'var(--kind-idea)', iconName: 'check' },
-  slow: { label: 'Passed, but slower than the limit', color: 'var(--kind-confusing)', iconName: 'hourglass' },
-  failed: { label: 'A check failed', color: 'var(--kind-bug)', iconName: 'ban' },
-};
-
-const CHECK_ICONS: Record<BenchmarkCheckStatus, IconName> = {
-  passed: 'check',
-  slow: 'hourglass',
-  failed: 'ban',
-  skipped: 'minus',
-};
-
 /** "0.8 s", "14 s", "4 min", "1.5 h" */
 export function formatSeconds(seconds: number): string {
   if (seconds < 10) return `${seconds.toFixed(seconds % 1 === 0 ? 0 : 1)} s`;
@@ -64,20 +43,19 @@ export function formatSeconds(seconds: number): string {
 }
 
 /**
- * The alerts pipeline of Smalltalk and Oneshot: new data → RabbitMQ → alerts server (matching,
- * with a Redis rules cache) → in-app notifications and email. Shows each stage's health now,
- * how the queue and delays moved over the picked dates, recent problems, and one item's journey.
+ * The alerts pipeline of Smalltalk and Oneshot, on one screen: how many messages went through,
+ * what was sent, Redis and the dead-letter queue right now, the benchmark, then problems and
+ * one item's journey through the pipeline.
  */
 @Component({
   selector: 'pc-alerts-page',
-  imports: [Icon, TimeChart, PostcardLoader, RelativeTimePipe, ExactTimePipe],
+  imports: [Icon, TimeChart, PostcardLoader, ScrollFade, ProblemsExplorer, RelativeTimePipe, ExactTimePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './alerts-page.html',
   styleUrl: './alerts-page.css',
 })
 export class AlertsPage {
   private readonly listQuery = injectListQuery();
-  protected readonly appTheme = inject(AppScopeState).selectedTheme;
 
   protected readonly overviewResource = httpResource<AlertsOverview>(() => ({ url: '/api/alerts', params: this.listQuery() }));
   /** Keeps the last overview while the next loads, so the page doesn't flash empty. */
@@ -85,9 +63,6 @@ export class AlertsPage {
     source: () => (this.overviewResource.hasValue() ? this.overviewResource.value() : undefined),
     computation: (overview, previous) => overview ?? previous?.value ?? null,
   });
-
-  /** The stage cards show the headline and trend; queue names and the fact lists are details. */
-  protected readonly showDetails = signal(localStorage.getItem(DETAILS_KEY) === 'true');
 
   protected readonly tracedItemId = signal<string | null>(null);
   /** The list only slides back in after a trace was opened, not on the first load. */
@@ -98,13 +73,9 @@ export class AlertsPage {
     return itemId ? { url: `/api/alerts/trace/${encodeURIComponent(itemId)}`, params: this.listQuery() } : undefined;
   });
 
-  protected readonly health = HEALTH_LABELS;
   protected readonly stageIcons = STAGE_ICONS;
   protected readonly outcomes = OUTCOME_LABELS;
   protected readonly formatSeconds = formatSeconds;
-  protected readonly deadLetterReasons = DEAD_LETTER_REASONS;
-  protected readonly runStatuses = RUN_STATUSES;
-  protected readonly checkIcons = CHECK_ICONS;
 
   /** The benchmark run shown on its card: the latest, unless another one was clicked. */
   protected readonly selectedRunId = signal<string | null>(null);
@@ -114,108 +85,67 @@ export class AlertsPage {
     return runs.find((run) => run.id === this.selectedRunId()) ?? this.latestRun();
   });
 
-  /** The main line of stages, left to right. The cache sits under the alerts server. */
-  protected readonly mainStages = computed(() =>
-    (this.overview()?.stages ?? []).filter((stage) => stage.id !== 'cache' && stage.id !== 'deadletter'),
-  );
-  protected readonly deadLetterStage = computed(() => this.overview()?.stages.find((stage) => stage.id === 'deadletter') ?? null);
-  protected readonly cacheStage = computed(() => this.overview()?.stages.find((stage) => stage.id === 'cache') ?? null);
-  protected readonly stagesNeedingALook = computed(() => (this.overview()?.stages ?? []).filter((stage) => stage.status !== 'ok'));
-
   protected readonly times = computed(() => (this.overview()?.hourly ?? []).map((point) => point.hour));
-  protected readonly backlogSeries = computed<TimeSeries[]>(() => [
-    { key: 'backlog', label: 'Waiting', color: 'var(--navy)', values: (this.overview()?.hourly ?? []).map((point) => point.backlog) },
+  /** The picked dates as local days (YYYY-MM-DD), for the problems' per-day chart. */
+  protected readonly days = computed(() => [...new Set(this.times().map((hour) => new Date(hour).toLocaleDateString('sv')))]);
+
+  private readonly page = viewChild<ElementRef<HTMLElement>>('page');
+  private readonly tiles = viewChild<ElementRef<HTMLElement>>('tiles');
+  private readonly bottom = viewChild<ElementRef<HTMLElement>>('bottom');
+  private readonly problemsPanel = viewChild<ElementRef<HTMLElement>>('problemsPanel');
+
+  /**
+   * Where the full-page problems view sits (over all the panels), and the clip that shrinks it
+   * to the Problems panel: it opens from there and closes back into it. Null while closed.
+   */
+  protected readonly explorerFrame = signal<{ top: number; left: number; width: number; height: number; clipFrom: string } | null>(null);
+
+  protected readonly publishedSeries = computed<TimeSeries[]>(() => [
+    { key: 'published', label: 'Messages', color: 'var(--status-in-progress)', values: (this.overview()?.hourly ?? []).map((point) => point.published) },
   ]);
-  protected readonly delaySeries = computed<TimeSeries[]>(() => {
-    const hourly = this.overview()?.hourly ?? [];
-    return [
-      { key: 'p50', label: 'Typical (median)', color: 'var(--status-in-progress)', values: hourly.map((point) => point.delayP50Seconds) },
-      { key: 'p95', label: 'Slowest 5%', color: 'var(--status-in-progress)', values: hourly.map((point) => point.delayP95Seconds), dashed: true },
-    ];
-  });
 
-  protected readonly deadLetterSeries = computed<TimeSeries[]>(() => [
-    { key: 'deadLettered', label: 'Dead-lettered', color: 'var(--kind-bug)', values: (this.overview()?.hourly ?? []).map((point) => point.deadLettered) },
-  ]);
-  /** Dead letters with the same reason and error, grouped: one bad publish shouldn't fill the list. */
-  protected readonly deadLetterGroups = computed(() => {
-    const groups = new Map<string, { key: string; reason: DeadLetterReason; error: string; count: number; newestAt: string; itemIds: string[]; deliveryCount: number }>();
-    for (const deadLetter of this.overview()?.deadLetters ?? []) {
-      const key = `${deadLetter.reason}|${deadLetter.error}`;
-      const group = groups.get(key);
-      if (group) {
-        group.count++;
-        if (deadLetter.itemId) group.itemIds.push(deadLetter.itemId);
-      } else {
-        groups.set(key, {
-          key,
-          reason: deadLetter.reason,
-          error: deadLetter.error,
-          count: 1,
-          newestAt: deadLetter.at,
-          itemIds: deadLetter.itemId ? [deadLetter.itemId] : [],
-          deliveryCount: deadLetter.deliveryCount,
-        });
-      }
-    }
-    return [...groups.values()];
-  });
 
-  protected readonly deadLettersInRange = computed(() => (this.overview()?.hourly ?? []).reduce((sum, point) => sum + point.deadLettered, 0));
+  protected openExplorer(): void {
+    const page = this.page()?.nativeElement.getBoundingClientRect();
+    const tiles = this.tiles()?.nativeElement.getBoundingClientRect();
+    const bottom = this.bottom()?.nativeElement.getBoundingClientRect();
+    const panel = this.problemsPanel()?.nativeElement.getBoundingClientRect();
+    if (!page || !tiles || !bottom || !panel) return;
+    const clipFrom = `inset(${panel.top - tiles.top}px ${tiles.right - panel.right}px ${bottom.bottom - panel.bottom}px ${panel.left - tiles.left}px round 12px)`;
+    this.explorerFrame.set({ top: tiles.top - page.top, left: tiles.left - page.left, width: tiles.width, height: bottom.bottom - tiles.top, clipFrom });
+  }
 
-  /** The cache chart counts per day: hourly rule changes are too jumpy to read over weeks. */
-  private readonly cacheDays = computed(() => {
-    const days: { day: string; updates: number; downMinutes: number }[] = [];
-    for (const point of this.overview()?.hourly ?? []) {
-      const day = new Date(point.hour);
-      day.setHours(0, 0, 0, 0);
-      const key = day.toISOString();
-      const last = days.at(-1);
-      if (last?.day === key) {
-        last.updates += point.cacheUpdates;
-        last.downMinutes += point.cacheDownMinutes;
-      } else {
-        days.push({ day: key, updates: point.cacheUpdates, downMinutes: point.cacheDownMinutes });
-      }
-    }
-    return days;
-  });
-  protected readonly cacheTimes = computed(() => this.cacheDays().map((day) => day.day));
-  protected readonly cacheSeries = computed<TimeSeries[]>(() => [
-    { key: 'updates', label: 'Rule changes applied', color: 'var(--navy)', values: this.cacheDays().map((day) => day.updates) },
-  ]);
-  /** Days Redis was down, merged into stretches, to shade on the chart. */
-  protected readonly cacheDownBands = computed<TimeBand[]>(() => {
-    const bands: TimeBand[] = [];
-    this.cacheDays().forEach((point, index) => {
-      if (point.downMinutes === 0) return;
-      const last = bands.at(-1);
-      if (last && last.endIndex === index - 1) {
-        last.endIndex = index;
-      } else {
-        bands.push({ startIndex: index, endIndex: index, label: `Redis unreachable for ${point.downMinutes} min` });
-      }
-    });
-    return bands;
-  });
-
-  protected readonly emailFailureRate = computed(() => {
-    const totals = this.overview()?.totals;
-    return totals ? (totals.emailsFailed / Math.max(1, totals.emailsSent + totals.emailsFailed)) * 100 : 0;
-  });
+  protected closeExplorer(): void {
+    this.explorerFrame.set(null);
+  }
 
   constructor() {
     reloadOnRefresh(this.overviewResource);
     reloadOnRefresh(this.traceResource);
   }
 
-  protected toggleDetails(): void {
-    this.showDetails.update((shown) => !shown);
-    localStorage.setItem(DETAILS_KEY, String(this.showDetails()));
+  /** Actual minus expected notifications: 0 means the alerts server got it exactly right. */
+  protected difference(run: BenchmarkRun): number {
+    return run.actualNotifications - run.expectedNotifications;
   }
 
-  protected passedCount(run: BenchmarkRun): number {
-    return run.checks.filter((check) => check.status === 'passed' || check.status === 'slow').length;
+  /** "0", "+4", "−12" */
+  protected signed(value: number): string {
+    return value > 0 ? `+${value}` : value < 0 ? `−${-value}` : '0';
+  }
+
+  /** "19 Dec, 00:00 – 20 Dec, 00:00" */
+  protected periodLabel(run: BenchmarkRun): string {
+    const format = (time: string) => new Date(time).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    return `${format(run.periodStart)} – ${format(run.periodEnd)}`;
+  }
+
+  /** "9 days", "5 h", "20 min" */
+  protected durationSince(time: string): string {
+    const minutes = Math.max(0, Math.round((Date.now() - Date.parse(time)) / 60_000));
+    if (minutes < 60) return `${minutes} min`;
+    if (minutes < 48 * 60) return `${Math.round(minutes / 60)} h`;
+    return `${Math.round(minutes / 1440)} days`;
   }
 
   protected traceTypedItem(): void {

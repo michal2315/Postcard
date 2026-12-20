@@ -461,6 +461,39 @@ const BENCHMARK_FAILURES: Record<AlertsAppId, readonly { runsAgo: number; check:
   ],
 };
 
+/** Runs where the replay produced a different number of notifications than expected. */
+const BENCHMARK_DIFFERENCES: Record<AlertsAppId, readonly { runsAgo: number; alerts: readonly import('@postcard/shared').BenchmarkAlertDifference[] }[]> = {
+  smalltalk: [
+    {
+      runsAgo: 5,
+      alerts: [
+        { alertName: 'Mentions of me', subscribers: 214, difference: -7 },
+        { alertName: '#ops-oncall: any message', subscribers: 38, difference: -3 },
+        { alertName: 'Keyword "outage"', subscribers: 61, difference: -2 },
+      ],
+    },
+  ],
+  oneshot: [
+    {
+      runsAgo: 1,
+      alerts: [{ alertName: 'Album contains "Haifa"', subscribers: 12, difference: -1 }],
+    },
+    {
+      runsAgo: 3,
+      alerts: [
+        { alertName: 'Tagged in a photo', subscribers: 480, difference: -21 },
+        { alertName: 'New image in a shared album', subscribers: 155, difference: -11 },
+        { alertName: 'Comment on my image', subscribers: 302, difference: -4 },
+        { alertName: 'Album "Product shots" changed', subscribers: 9, difference: -1 },
+      ],
+    },
+    {
+      runsAgo: 9,
+      alerts: [{ alertName: 'Album "Archive 2024" changed (deleted)', subscribers: 4, difference: 4 }],
+    },
+  ],
+};
+
 const BENCHMARK_HOUR = 6;
 
 function formatBenchmarkSeconds(seconds: number): string {
@@ -512,13 +545,26 @@ export function buildBenchmark(appId: AlertsAppId, start: number, end: number, n
         note: slow ? 'Worked, but took longer than the limit.' : null,
       };
     });
-    const status = checks.some((check) => check.status === 'failed') ? 'failed' : checks.some((check) => check.status === 'slow') ? 'slow' : 'passed';
+    // Each run replays the whole day before it.
+    const periodEnd = new Date(startedAt);
+    periodEnd.setHours(0, 0, 0, 0);
+    const periodStart = new Date(periodEnd);
+    periodStart.setDate(periodStart.getDate() - 1);
+    const durationSeconds = Math.round(1100 + random.nextFraction() * 700);
+    const profile = ALERTS_PROFILES[appId];
+    const expectedNotifications = Math.round(profile.publishedPerHour * 14 * profile.matchRate * profile.peoplePerMatch * (0.85 + random.nextFraction() * 0.3));
+    const difference = BENCHMARK_DIFFERENCES[appId].find((candidate) => candidate.runsAgo === runsAgo);
     runs.push({
       id: `run-${startedAt.toISOString().slice(0, 10)}`,
       startedAt: startedAt.toISOString(),
-      durationSeconds: Math.round(95 + random.nextFraction() * 40),
-      status,
+      durationSeconds,
+      status: difference ? 'failed' : 'passed',
       checks,
+      periodStart: periodStart.toISOString(),
+      periodEnd: periodEnd.toISOString(),
+      expectedNotifications,
+      actualNotifications: expectedNotifications + (difference?.alerts ?? []).reduce((total, alert) => total + alert.difference, 0),
+      alertDifferences: [...(difference?.alerts ?? [])].sort((first, second) => Math.abs(second.difference) - Math.abs(first.difference)),
     });
   }
 

@@ -154,7 +154,7 @@ export class ErrorsPage {
     const savedTriage = await this.errorsApi.updateStatus(fingerprint, status);
     this.errorGroupsResource.update((errorGroups) =>
       errorGroups?.map((errorGroup) =>
-        errorGroup.fingerprint === fingerprint ? { ...errorGroup, triage: savedTriage, isBackAgain: false } : errorGroup,
+        errorGroup.fingerprint === fingerprint ? { ...errorGroup, triage: savedTriage } : errorGroup,
       ),
     );
   }

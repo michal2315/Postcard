@@ -14,9 +14,6 @@
       <pc-icon [name]="sourceOption().iconName" [size]="13" [style.color]="sourceOption().color" />
       {{ sourceOption().label }}
     </span>
-    @if (errorGroup().isBackAgain) {
-      <span class="flag back-again"><pc-icon name="rotate-back" [size]="11" /> Back again</span>
-    }
     @if (showsApp()) {
       <pc-app-tag [appId]="errorGroup().appId" />
     }
@@ -28,11 +25,6 @@
       (selectionChange)="statusChange.emit($event)"
     />
   </div>
-  @if (errorGroup().isBackAgain && errorGroup().triage.statusChangedAt; as fixedAt) {
-    <p class="back-again-note">
-      Marked fixed {{ fixedAt | relativeTime }}, then happened again {{ errorGroup().lastSeenAt | relativeTime }}.
-    </p>
-  }
 </header>
 
 <dl class="stat-strip">

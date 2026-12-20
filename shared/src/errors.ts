@@ -78,10 +78,6 @@ export interface ErrorGroup {
   lastSeenAt: string;
   /** Occurrences per day for the last 14 days, oldest first. The list's small trend line. */
   last14Days: number[];
-  /** First seen in the last 3 days. */
-  isNew: boolean;
-  /** Was marked fixed, and has happened again since. */
-  isBackAgain: boolean;
   triage: ErrorTriage;
 }
 

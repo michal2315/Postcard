@@ -10,15 +10,12 @@
 .kind-icon, .status-icon { display: inline-flex; flex: none; }
 .title { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .flag { flex: none; font-size: 11px; font-weight: 500; }
-.flag.new { color: var(--status-in-progress); }
-.flag.back-again { color: var(--error-http); }
 
 .detail { padding-left: 23px; font-size: 13px; color: #3d3d5c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .meta {
   display: flex; align-items: center; gap: 6px; padding-left: 23px; margin-top: 2px;
   font-size: 12px; color: var(--gray); white-space: nowrap; min-width: 0;
 }
-.route { font-size: 11px; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .source, .last-seen { flex: none; }
 
 /* Counts in a column of their own, like Sentry's events and users. */

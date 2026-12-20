@@ -26,7 +26,7 @@
         @if (label.isNudged) {
           <line class="leader" [attr.x1]="label.lineX + 5" [attr.y1]="label.lineY" [attr.x2]="label.lineX + 12" [attr.y2]="label.labelY" />
         }
-        <circle class="end-dot" [attr.cx]="label.lineX" [attr.cy]="label.lineY" r="4" [attr.fill]="label.color" />
+        <circle class="end-dot" [attr.cx]="label.lineX" [attr.cy]="label.lineY" r="5" [attr.fill]="label.color" />
         <text class="end-label" [attr.x]="label.lineX + 14" [attr.y]="label.labelY" dominant-baseline="middle">
           <tspan class="end-value">{{ label.value }}</tspan> {{ label.label }}
         </text>
@@ -35,7 +35,7 @@
       @if (hovered(); as hovered) {
         <line class="crosshair" [attr.x1]="hovered.x" [attr.x2]="hovered.x" y1="0" [attr.y2]="plotHeight()" />
         @for (row of hovered.rows; track row.kind) {
-          <circle class="hover-dot" [attr.cx]="hovered.x" [attr.cy]="row.y" r="4" [attr.fill]="row.color" />
+          <circle class="hover-dot" [attr.cx]="hovered.x" [attr.cy]="row.y" r="5" [attr.fill]="row.color" />
         }
       }
 

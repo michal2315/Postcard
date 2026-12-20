@@ -65,7 +65,7 @@ const DAY_LABEL_WIDTH = 46;
           @if (hovered(); as hovered) {
             <line class="crosshair" [attr.x1]="hovered.x" [attr.x2]="hovered.x" y1="0" [attr.y2]="plotHeight()" />
             @for (row of hovered.rows; track row.key) {
-              <circle class="hover-dot" [attr.cx]="hovered.x" [attr.cy]="row.y" r="4" [attr.fill]="row.color" />
+              <circle class="hover-dot" [attr.cx]="hovered.x" [attr.cy]="row.y" r="5" [attr.fill]="row.color" />
             }
           }
           <rect class="hit-area" x="0" y="0" [attr.width]="plotWidth()" [attr.height]="plotHeight()"
@@ -97,8 +97,8 @@ const DAY_LABEL_WIDTH = 46;
     .grid { stroke: var(--line); stroke-width: 1; }
     .band { fill: var(--kind-bug); opacity: 0.3; }
     .axis-label { font-size: 11px; fill: var(--gray); font-variant-numeric: tabular-nums; }
-    .series-line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
-    .series-line.dashed { stroke-dasharray: 4 4; stroke-width: 1.6; }
+    .series-line { fill: none; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+    .series-line.dashed { stroke-dasharray: 5 5; stroke-width: 2.4; }
     .hover-dot { stroke: var(--surface); stroke-width: 2; }
     .crosshair { stroke: var(--gray); stroke-width: 1; }
     .hit-area { fill: transparent; cursor: crosshair; }

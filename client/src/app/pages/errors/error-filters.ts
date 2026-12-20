@@ -3,7 +3,6 @@ import type { IconName } from '../../shared/icon/icon-paths';
 import { allChoice, type FilterCategory } from '../../shared/filter-menu/filter-menu';
 import { ERROR_KIND_OPTIONS, ERROR_SOURCE_OPTIONS, ERROR_STATUS_OPTIONS } from '../../shared/labels';
 
-export type ErrorTag = 'new' | 'back-again';
 export type ErrorSortOrder = 'most-recent' | 'most-frequent' | 'most-people' | 'rising';
 
 /** `any` means "don't filter on this". */
@@ -11,7 +10,6 @@ export interface ErrorFilters {
   kind: ErrorKind | 'any';
   source: ErrorSource | 'any';
   status: ErrorStatus | 'any';
-  tag: ErrorTag | 'any';
   sort: ErrorSortOrder;
   /** Hides fixed and ignored errors, unless the status filter asks for one of them. */
   hideResolved: boolean;
@@ -21,7 +19,6 @@ export const DEFAULT_ERROR_FILTERS: ErrorFilters = {
   kind: 'any',
   source: 'any',
   status: 'any',
-  tag: 'any',
   sort: 'most-recent',
   hideResolved: true,
 };
@@ -30,15 +27,6 @@ export const ERROR_FILTER_CATEGORIES: readonly FilterCategory[] = [
   { key: 'kind', title: 'Kind', choices: [allChoice('All kinds'), ...ERROR_KIND_OPTIONS] },
   { key: 'source', title: 'What broke', choices: [allChoice('Anything'), ...ERROR_SOURCE_OPTIONS] },
   { key: 'status', title: 'Status', choices: [allChoice('All statuses'), ...ERROR_STATUS_OPTIONS] },
-  {
-    key: 'tag',
-    title: 'Show',
-    choices: [
-      allChoice('Everything'),
-      { value: 'new', label: 'New', color: 'var(--status-in-progress)', iconName: 'sparkles' },
-      { value: 'back-again', label: 'Back again', color: 'var(--kind-bug)', iconName: 'rotate-back' },
-    ],
-  },
 ];
 
 /** The sort button's choices, next to the filters. */
@@ -51,7 +39,7 @@ export const ERROR_SORT_OPTIONS: readonly { value: ErrorSortOrder; label: string
 
 /** Counts what differs from the defaults, except the sort order. */
 export function countActiveErrorFilters(filters: ErrorFilters): number {
-  return [filters.kind !== 'any', filters.source !== 'any', filters.status !== 'any', filters.tag !== 'any', !filters.hideResolved].filter(Boolean)
+  return [filters.kind !== 'any', filters.source !== 'any', filters.status !== 'any', !filters.hideResolved].filter(Boolean)
     .length;
 }
 
@@ -61,8 +49,6 @@ export function matchesErrorFilters(errorGroup: ErrorGroup, filters: ErrorFilter
   if (filters.source !== 'any' && errorGroup.source !== filters.source) return false;
   if (filters.status !== 'any' && status !== filters.status) return false;
   if (filters.status === 'any' && filters.hideResolved && (status === 'fixed' || status === 'ignored')) return false;
-  if (filters.tag === 'new' && !errorGroup.isNew) return false;
-  if (filters.tag === 'back-again' && !errorGroup.isBackAgain) return false;
   const searchTerm = searchText.trim().toLowerCase();
   return !searchTerm || `${errorGroup.message} ${errorGroup.mainRoutePattern}`.toLowerCase().includes(searchTerm);
 }

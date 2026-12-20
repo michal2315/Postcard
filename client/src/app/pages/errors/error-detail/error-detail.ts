@@ -54,9 +54,8 @@ export class ErrorDetail {
 
   /** The day it was marked fixed, for the chart's dashed line. */
   protected readonly fixedDay = computed(() => {
-    const { triage, isBackAgain } = this.errorGroup();
-    const wasFixed = triage.status === 'fixed' || isBackAgain;
-    return wasFixed && triage.statusChangedAt ? triage.statusChangedAt.slice(0, 10) : null;
+    const { triage } = this.errorGroup();
+    return triage.status === 'fixed' && triage.statusChangedAt ? triage.statusChangedAt.slice(0, 10) : null;
   });
 
   protected feedbackKindOption(kind: ErrorGroupDetail['relatedFeedback'][number]['kind']) {
