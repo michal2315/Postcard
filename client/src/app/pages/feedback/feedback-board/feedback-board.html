@@ -1,0 +1,57 @@
+<div class="board">
+  @for (column of columns(); track column.label) {
+    <section
+      class="column"
+      [class.drop-target]="dropTargetStatus() === column.value && draggedFeedbackId() !== null"
+      (dragover)="dragOver(column.value, $event)"
+      (dragleave)="dropTargetStatus.set(undefined)"
+      (drop)="drop(column.value, $event)"
+    >
+      <header class="column-header">
+        <span class="column-icon" [style.color]="column.color"><pc-icon [name]="column.iconName" [size]="16" /></span>
+        {{ column.label }}
+        <span class="column-count">{{ column.cards.length }}</span>
+      </header>
+
+      <!-- Shadows at the top and bottom show there is more to scroll that way. -->
+      <div class="cards-frame scroll-shadows" [class.shadow-top]="fade.canScrollUp()" [class.shadow-bottom]="fade.canScrollDown()">
+        <div class="cards" pcScrollFade #fade="pcScrollFade">
+          @for (feedback of column.cards; track feedback.id) {
+            <article
+              class="board-card"
+              draggable="true"
+              [class.dragging]="draggedFeedbackId() === feedback.id"
+              [class.open]="openFeedbackId() === feedback.id"
+              (dragstart)="startDrag(feedback.id, $event)"
+              (dragend)="endDrag()"
+              (click)="openFeedbackId.set(feedback.id)"
+            >
+              <div class="card-top">
+                <pc-kind-badge [kind]="feedback.kind" />
+                @if (showsApp()) {
+                  <pc-app-tag [appId]="feedback.appId" />
+                }
+              </div>
+              <p class="card-message">{{ feedback.message }}</p>
+              <div class="card-bottom">
+                <span>{{ feedback.reporter.fullName }}</span>
+                <span>{{ feedback.createdAt | relativeTime }}</span>
+              </div>
+            </article>
+          } @empty {
+            <p class="column-empty">Drop feedback here</p>
+          }
+        </div>
+      </div>
+    </section>
+  }
+</div>
+
+@if (openFeedback(); as feedback) {
+  <aside class="drawer" aria-label="Feedback detail">
+    <button type="button" class="icon-button drawer-close" aria-label="Close" (click)="openFeedbackId.set(null)">
+      <pc-icon name="close" />
+    </button>
+    <pc-feedback-detail [feedback]="feedback" [showsApp]="showsApp()" (triageChange)="triageChange.emit($event)" />
+  </aside>
+}

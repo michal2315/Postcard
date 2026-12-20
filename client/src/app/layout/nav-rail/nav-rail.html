@@ -1,0 +1,21 @@
+<nav class="nav-rail" aria-label="Pages">
+  <!-- One highlight for the open page. It slides to the new page instead of jumping. -->
+  @if (highlightTop() !== null) {
+    <span class="active-highlight" aria-hidden="true" [style.transform]="'translateY(' + highlightTop() + 'px)'"></span>
+  }
+
+  @for (page of navPages(); track page.id) {
+    <a
+      class="nav-button"
+      [class.bottom-button]="page.id === 'dashboard'"
+      [class.active]="page.id === currentPageState.currentPageId()"
+      [routerLink]="['/', page.id]"
+      queryParamsHandling="preserve"
+      [attr.data-tooltip]="page.label"
+      [attr.aria-label]="page.label"
+      [attr.aria-current]="page.id === currentPageState.currentPageId() ? 'page' : null"
+    >
+      <pc-icon [name]="page.iconName" [size]="20" />
+    </a>
+  }
+</nav>

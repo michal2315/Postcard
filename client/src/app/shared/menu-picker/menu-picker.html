@@ -1,0 +1,32 @@
+<div class="picker" (pcCloseOnOutsideClick)="isOpen.set(false)">
+  <button type="button" class="button" [attr.aria-expanded]="isOpen()" aria-haspopup="listbox" (click)="isOpen.set(!isOpen())">
+    <span class="muted">{{ label() }}</span>
+    @if (selectedOption().iconName; as iconName) {
+      <span class="option-icon" [style.color]="selectedOption().color"><pc-icon [name]="iconName" [size]="15" /></span>
+    } @else {
+      <span class="dot" [style.background]="selectedOption().color"></span>
+    }
+    {{ selectedOption().label }}
+    <pc-icon name="chevron-down" [size]="14" />
+  </button>
+
+  @if (isOpen()) {
+    <ul class="popover menu" role="listbox" [attr.aria-label]="label()">
+      @for (option of options(); track option.label) {
+        <li
+          role="option"
+          [attr.aria-selected]="option.value === selectedValue()"
+          [class.selected]="option.value === selectedValue()"
+          (click)="choose(option.value)"
+        >
+          @if (option.iconName; as iconName) {
+            <span class="option-icon" [style.color]="option.color"><pc-icon [name]="iconName" [size]="15" /></span>
+          } @else {
+            <span class="dot" [style.background]="option.color"></span>
+          }
+          {{ option.label }}
+        </li>
+      }
+    </ul>
+  }
+</div>

@@ -1,0 +1,178 @@
+<header class="detail-header">
+  <div class="headline">
+    <span class="kind-icon" [style.color]="kindOption().color" [title]="kindOption().label + ': ' + kindOption().hint">
+      <pc-icon [name]="kindOption().iconName" [size]="18" />
+    </span>
+    <h2 class="title">{{ errorTitle().title }}</h2>
+    <button type="button" class="button jira" disabled title="Jira isn't connected yet">Send to Jira</button>
+  </div>
+  @if (errorTitle().detail; as detail) {
+    <p class="error-detail-text">{{ detail }}</p>
+  }
+  <div class="byline">
+    <span class="source" [title]="sourceOption().hint">
+      <pc-icon [name]="sourceOption().iconName" [size]="13" [style.color]="sourceOption().color" />
+      {{ sourceOption().label }}
+    </span>
+    @if (errorGroup().isBackAgain) {
+      <span class="flag back-again"><pc-icon name="rotate-back" [size]="11" /> Back again</span>
+    }
+    @if (showsApp()) {
+      <pc-app-tag [appId]="errorGroup().appId" />
+    }
+    <pc-menu-picker
+      class="status-picker"
+      label="Status"
+      [options]="statusOptions"
+      [selectedValue]="errorGroup().triage.status"
+      (selectionChange)="statusChange.emit($event)"
+    />
+  </div>
+  @if (errorGroup().isBackAgain && errorGroup().triage.statusChangedAt; as fixedAt) {
+    <p class="back-again-note">
+      Marked fixed {{ fixedAt | relativeTime }}, then happened again {{ errorGroup().lastSeenAt | relativeTime }}.
+    </p>
+  }
+</header>
+
+<dl class="stat-strip">
+  <div class="stat">
+    <dt>Events</dt>
+    <dd>{{ errorGroup().occurrenceCount }}</dd>
+  </div>
+  <div class="stat">
+    <dt>Users</dt>
+    <dd>{{ errorGroup().affectedUserCount }}</dd>
+  </div>
+  <div class="stat">
+    <dt>First seen</dt>
+    <dd [title]="errorGroup().firstSeenAt | exactTime">{{ errorGroup().firstSeenAt | relativeTime }}</dd>
+  </div>
+  <div class="stat">
+    <dt>Last seen</dt>
+    <dd [title]="errorGroup().lastSeenAt | exactTime">{{ errorGroup().lastSeenAt | relativeTime }}</dd>
+  </div>
+  @if (currentDetail(); as detail) {
+    <div class="stat">
+      <dt>{{ detail.firstRelease === detail.lastRelease ? 'Release' : 'Releases' }}</dt>
+      <dd class="monospace">
+        {{ detail.firstRelease === detail.lastRelease ? detail.lastRelease : detail.firstRelease + ' → ' + detail.lastRelease }}
+      </dd>
+    </div>
+  }
+</dl>
+
+@if (currentDetail(); as detail) {
+  <section class="card section">
+    <h3 class="section-title">Events per day</h3>
+    <pc-occurrence-chart [days]="detail.occurrencesByDay" [color]="kindOption().color" [markerDay]="fixedDay()" markerLabel="Marked fixed" />
+  </section>
+
+  @if (latestOccurrence(); as occurrence) {
+    <section class="card section latest">
+      <h3 class="section-title">
+        Latest event
+        <span class="muted section-hint" [title]="occurrence.createdAt | exactTime">{{ occurrence.createdAt | relativeTime }}</span>
+      </h3>
+      <div class="event-meta">
+        <span><span class="muted">User</span> {{ occurrence.reporter.fullName }} <span class="muted">· {{ occurrence.reporter.department }}</span></span>
+        <span><span class="muted">Page</span> <span class="monospace">{{ occurrence.route }}</span></span>
+        <span><span class="muted">Release</span> <span class="monospace">{{ occurrence.release }}</span></span>
+        @if (occurrence.requestId; as requestId) {
+          <span class="request-id">
+            <span class="muted">Request</span>
+            <span class="monospace">{{ requestId }}</span>
+            <button type="button" class="icon-button" title="Copy, to look it up in the server logs" (click)="copyRequestId(requestId)">
+              <pc-icon [name]="copiedRequestId() === requestId ? 'check' : 'copy'" [size]="13" />
+            </button>
+          </span>
+        }
+      </div>
+
+      @if (occurrence.failedRequest; as request) {
+        <div class="failed-request monospace">
+          <strong>{{ request.method }}</strong> {{ request.url }}
+          &nbsp;<span class="muted">→</span>&nbsp;
+          <strong class="status-code">{{ request.status ? request.status + ' ' + request.statusText : 'No response' }}</strong>
+          <span class="muted">· {{ formatMs(request.durationMs) }}</span>
+          @if (request.error) {
+            <div class="muted">{{ request.error }}</div>
+          }
+        </div>
+      }
+
+      @if (detail.latestTrace; as trace) {
+        <div class="subsection">
+          <h4 class="subsection-title">
+            Trace
+            <span class="muted monospace trace-id" [title]="'Trace ' + trace.traceId + ', from Elastic APM'">{{ trace.traceId.slice(0, 16) }}</span>
+            <span class="muted">· {{ formatMs(trace.totalMs) }}</span>
+          </h4>
+          @if (trace.note) {
+            <p class="trace-note muted">{{ trace.note }}</p>
+          }
+          @if (trace.spans.length > 0) {
+            <pc-trace-waterfall [trace]="trace" />
+          }
+        </div>
+      }
+
+      @if (occurrence.stack) {
+        <div class="subsection">
+          <h4 class="subsection-title">Stack trace</h4>
+          <pre class="stack">{{ occurrence.stack }}</pre>
+        </div>
+      }
+    </section>
+  }
+
+  <div class="columns">
+    <section class="card section">
+      <h3 class="section-title">Pages</h3>
+      <pc-bar-list [items]="pageItems()" [compact]="true" />
+    </section>
+
+    <section class="card section">
+      <h3 class="section-title">
+        Feedback around then
+        <span class="muted section-hint">same page, within a day</span>
+      </h3>
+      @for (feedback of detail.relatedFeedback; track feedback.id) {
+        <a class="related" [routerLink]="['/feedback']" [queryParams]="{ open: feedback.id }" queryParamsHandling="merge">
+          <span class="related-kind" [style.color]="feedbackKindOption(feedback.kind).color" [title]="feedbackKindOption(feedback.kind).label">
+            <pc-icon [name]="feedbackKindOption(feedback.kind).iconName" [size]="15" />
+          </span>
+          <span class="related-main">
+            <span class="related-message">{{ feedback.message }}</span>
+            <span class="related-meta muted">
+              {{ feedback.reporterName }} · {{ feedback.createdAt | relativeTime }} · {{ formatGap(feedback.minutesFromNearestOccurrence) }} of one
+            </span>
+          </span>
+        </a>
+      } @empty {
+        <p class="muted empty-note">Nobody sent feedback from these pages around then.</p>
+      }
+    </section>
+  </div>
+
+  <section class="card section">
+    <h3 class="section-title">Recent events</h3>
+    <table class="occurrences">
+      <thead>
+        <tr><th>When</th><th>User</th><th>Page</th><th>Release</th></tr>
+      </thead>
+      <tbody>
+        @for (occurrence of detail.recentOccurrences; track occurrence.id) {
+          <tr>
+            <td [title]="occurrence.createdAt | exactTime">{{ occurrence.createdAt | relativeTime }}</td>
+            <td>{{ occurrence.reporter.fullName }}</td>
+            <td class="monospace page-cell" [title]="occurrence.route">{{ occurrence.route }}</td>
+            <td class="monospace">{{ occurrence.release }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </section>
+} @else if (isLoading()) {
+  <pc-postcard-loader [compact]="true" />
+}

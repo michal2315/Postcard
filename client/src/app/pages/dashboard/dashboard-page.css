@@ -1,0 +1,24 @@
+:host { display: block; }
+.dashboard { display: flex; flex-direction: column; gap: 12px; padding: 16px 24px; }
+
+/* The chart and the status numbers side by side, the same height. */
+.overview { display: grid; grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); gap: 12px; }
+
+.panel { padding: 16px; }
+.panel-heading { display: flex; align-items: baseline; gap: 12px; margin-bottom: 8px; }
+.panel-heading .panel-title { margin-bottom: 0; }
+.panel-title { font-size: 13px; margin-bottom: 8px; white-space: nowrap; }
+.chart-title { user-select: none; }
+.panel-subtitle { font-size: 12px; }
+
+.chart-panel { height: 340px; display: flex; flex-direction: column; }
+.chart { flex: 1; min-height: 0; }
+
+.status-panel { display: flex; flex-direction: column; }
+.total { display: flex; align-items: baseline; gap: 8px; margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.total-value { font-size: 28px; font-weight: 500; line-height: 1; font-variant-numeric: tabular-nums; }
+.total .muted { font-size: 12px; }
+
+@media (max-width: 1000px) {
+  .overview { grid-template-columns: 1fr; }
+}

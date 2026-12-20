@@ -1,0 +1,71 @@
+:host { display: block; height: 100%; }
+.feedback-page { position: relative; height: 100%; display: flex; flex-direction: column; }
+
+.toolbar {
+  position: relative; z-index: 3; display: flex; align-items: center; gap: 8px; height: 58px; padding: 10px 12px; flex: none;
+  width: 460px; background: var(--surface); border-right: 1px solid var(--divider); border-bottom: 1px solid var(--line);
+  transition: width 0.42s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.board-mode .toolbar { width: 100%; border-right: 0; }
+
+.view-toggle { display: inline-flex; border: 1px solid var(--line); border-radius: 9px; overflow: hidden; flex: none; }
+.view-toggle button { display: inline-flex; padding: 7px 9px; border: 0; background: var(--surface); color: var(--gray); }
+.view-toggle button + button { border-left: 1px solid var(--line); }
+.view-toggle button.active { background: var(--navy); color: #fff; }
+
+.search {
+  flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; padding: 0 10px;
+  border-radius: 9px; background: var(--background); color: var(--gray);
+}
+.search input { flex: 1; min-width: 0; border: 0; background: transparent; padding: 8px 0; outline: none; color: var(--navy); }
+
+/* Holds the list or the board. The board leaving is laid over the list while it shrinks away. */
+/* overflow-x: clip keeps the sideways slides from making the page scroll sideways. */
+.view-area { position: relative; flex: 1; min-height: 0; display: flex; overflow-x: clip; }
+.master-detail { flex: 1; display: flex; min-height: 0; min-width: 0; }
+
+/* Same timing as the toolbar, so the toolbar and the content move together. */
+/* Queue → board: the board sweeps in from the left over the queue, which stays put underneath. */
+.view-sweep-in {
+  position: relative; z-index: 2; background: var(--background);
+  animation: view-sweep-in 0.42s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.view-hold-under {
+  position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  animation: view-hold 0.42s linear;
+}
+@keyframes view-sweep-in { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+/* Does nothing visible: it just keeps the old view on screen until the new one has covered it. */
+@keyframes view-hold { to { opacity: 1; } }
+
+/* Board → queue: the board slides out to the left as the queue slides in from the right. */
+.view-slide-in-from-right { animation: view-slide-in-from-right 0.42s cubic-bezier(0.4, 0, 0.2, 1); }
+.view-slide-out-left {
+  position: absolute; inset: 0; z-index: 1; pointer-events: none; background: var(--background);
+  animation: view-slide-out-left 0.42s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+@keyframes view-slide-in-from-right { from { transform: translateX(100%); } }
+@keyframes view-slide-out-left { to { transform: translateX(-100%); } }
+.list-pane {
+  width: 460px; flex: none; display: flex; flex-direction: column;
+  background: var(--surface); border-right: 1px solid var(--divider);
+  box-shadow: 2px 0 6px rgba(5, 4, 61, 0.05); position: relative; z-index: 1;
+}
+/* The list scrolls (thin scrollbar kept) between the toolbar and the footer, with scroll shadows. */
+.list-frame { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.list-scroll.scroll-fade { flex: 1; min-height: 0; scrollbar-width: auto; }
+.list-scroll.scroll-fade::-webkit-scrollbar { display: block; }
+.list-footer { flex: none; padding: 8px 14px; border-top: 1px solid var(--line); font-size: 11px; color: var(--gray); background: var(--surface); }
+kbd {
+  font-family: ui-monospace, Consolas, monospace; font-size: 10px; padding: 0 4px;
+  border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; background: var(--background);
+}
+/* Reaches up beside the toolbar (58px tall, only as wide as the list), so there is no empty strip above it. */
+.detail-pane { flex: 1; min-width: 0; overflow-y: auto; padding: 20px 24px; margin-top: -58px; }
+
+@media (max-width: 880px) {
+  .toolbar, .list-pane { width: 100%; }
+  .master-detail { flex-direction: column; }
+  .list-pane { max-height: 40vh; border-right: 0; }
+  .detail-pane { margin-top: 0; }
+}

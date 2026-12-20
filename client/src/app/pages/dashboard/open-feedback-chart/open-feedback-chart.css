@@ -1,0 +1,33 @@
+:host { display: flex; flex-direction: column; min-height: 0; }
+
+.chart-header { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--navy); }
+.legend-item { display: inline-flex; align-items: center; gap: 6px; }
+.legend-key { display: inline-block; width: 14px; height: 3px; border-radius: 2px; }
+
+.chart-area { position: relative; flex: 1; min-height: 160px; }
+svg { position: absolute; inset: 0; display: block; overflow: visible; }
+.grid { stroke: var(--line); stroke-width: 1; }
+.day-tick { stroke: var(--line); stroke-width: 1; }
+.axis-label { font-size: 11px; fill: var(--gray); font-variant-numeric: tabular-nums; }
+
+.series-line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.end-dot, .hover-dot { stroke: var(--surface); stroke-width: 2; }
+.leader { stroke: var(--gray); stroke-width: 1; }
+.end-label { font-size: 12px; fill: var(--gray); }
+.end-value { font-weight: 600; fill: var(--navy); font-variant-numeric: tabular-nums; }
+
+.crosshair { stroke: var(--gray); stroke-width: 1; }
+.hit-area { fill: transparent; cursor: crosshair; }
+
+.tooltip {
+  position: absolute; width: 160px; pointer-events: none; z-index: 5;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-small);
+  box-shadow: var(--popover-shadow); padding: 8px 10px; font-size: 12px;
+}
+.tooltip-time { font-weight: 600; margin-bottom: 6px; }
+.tooltip-row { display: grid; grid-template-columns: 14px 1fr auto; align-items: center; gap: 6px; padding: 1px 0; }
+.tooltip-value { font-weight: 600; font-variant-numeric: tabular-nums; }
+.tooltip-total { border-top: 1px solid var(--line); margin-top: 4px; padding-top: 5px; color: var(--gray); }
+.tooltip-total .tooltip-value { color: var(--navy); }
+

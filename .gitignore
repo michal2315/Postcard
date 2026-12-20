@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.angular/
+*.log
+
+# Local-only folders
+Build Instructions/
+.unslop-backup/

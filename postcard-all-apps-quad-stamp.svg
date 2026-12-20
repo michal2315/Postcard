@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 140" width="140" height="140" role="img" aria-label="Postcard - All apps (quad stamp)">
+  <title>Postcard - All apps (quad stamp)</title>
+  <rect width="140" height="140" rx="28" fill="#01004F"/>
+  <rect x="18" y="35" width="104" height="70" rx="6" fill="#FFFFFF"/>
+  <rect x="24" y="41" width="44" height="58" rx="3" fill="#D0EBFF"/>
+  <circle cx="56" cy="53" r="6" fill="#FFC94A"/>
+  <polygon points="24,99 38,66 54,99" fill="#7950F2"/>
+  <polygon points="38,99 54,76 68,88 68,99" fill="#14B89A"/>
+  <rect x="24" y="94" width="44" height="5" fill="#FA2D2D"/>
+  <rect x="96" y="43" width="9" height="10" fill="#FFC94A"/>
+  <rect x="105" y="43" width="9" height="10" fill="#FA2D2D"/>
+  <rect x="96" y="53" width="9" height="10" fill="#14B89A"/>
+  <rect x="105" y="53" width="9" height="10" fill="#7950F2"/>
+  <line x1="76" y1="76" x2="112" y2="76" stroke="#C9CED6" stroke-width="2" stroke-linecap="round"/>
+  <line x1="76" y1="84" x2="112" y2="84" stroke="#C9CED6" stroke-width="2" stroke-linecap="round"/>
+  <line x1="76" y1="92" x2="102" y2="92" stroke="#C9CED6" stroke-width="2" stroke-linecap="round"/>
+</svg>

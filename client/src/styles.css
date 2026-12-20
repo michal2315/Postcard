@@ -1,0 +1,194 @@
+/*
+ * Postcard design system.
+ * Every colour comes from these variables. The --theme-* ones change with
+ * the selected app (see core/app-scope/app-themes.ts).
+ */
+:root {
+  --theme-gradient-start: #01004f;
+  --theme-gradient-end: #3b3bb3;
+  --theme-accent: #3b3bb3;
+  --theme-accent-soft: #eeeefb;
+  /* The app colour, darkened enough to use for icons and text on light surfaces. */
+  --theme-accent-ink: color-mix(in srgb, var(--theme-accent) 68%, #05043d);
+
+  --navy: #05043d;
+  /* Muted text and icons: dark enough to read (about 4.8:1 on white). */
+  --gray: #6e7187;
+  --line: #ececf2;
+  /* A stronger line, for dividing side-by-side panes. */
+  --divider: #d9d9e4;
+  --background: #f7f7f9;
+  --surface: #ffffff;
+
+  --kind-bug: #e74d3d;
+  --kind-confusing: #e0a100;
+  --kind-idea: #2dbd6a;
+  --kind-other: #8a8aa3;
+  --error-http: #c0392b;
+  --status-in-progress: #2f6fed;
+  --source-extension: #7b5cd6;
+
+  --radius-small: 8px;
+  --radius-medium: 10px;
+  --radius-large: 12px;
+  --popover-shadow: 0 10px 28px rgba(20, 24, 50, 0.16);
+  --theme-transition: 0.28s ease;
+
+  font-family: system-ui, 'Segoe UI', Arial, sans-serif;
+  font-size: 14px;
+  color: var(--navy);
+}
+
+* { box-sizing: border-box; }
+
+/* Thin, quiet scrollbars everywhere, without the arrow buttons. */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #d3d3de; border-radius: 8px; border: 2px solid transparent; background-clip: padding-box; }
+::-webkit-scrollbar-thumb:hover { background-color: var(--gray); }
+::-webkit-scrollbar-button { display: none; }
+::-webkit-scrollbar-corner { background: transparent; }
+/* Browsers without the -webkit- scrollbar styling (Firefox) get the standard thin one. */
+@supports not selector(::-webkit-scrollbar) {
+  * { scrollbar-width: thin; scrollbar-color: #d3d3de transparent; }
+}
+html, body { margin: 0; height: 100%; }
+body { background: var(--background); }
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+pre, code, .monospace { font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+h1, h2, h3 { margin: 0; }
+
+/* ---------- Buttons ---------- */
+.button {
+  display: inline-flex; align-items: center; gap: 6px;
+  border: 1px solid var(--line); background: var(--surface); color: var(--navy);
+  border-radius: var(--radius-small); padding: 6px 12px; white-space: nowrap;
+}
+.button:hover:not(:disabled) { border-color: var(--gray); }
+.button:disabled { opacity: 0.5; cursor: not-allowed; }
+.button.primary { background: var(--navy); border-color: var(--navy); color: #fff; }
+.button.jira { color: #5b21b6; border-color: #d9c2f0; }
+.icon-button {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 32px; height: 32px; border: 0; border-radius: var(--radius-small); background: transparent; color: inherit;
+}
+.icon-button:hover { background: rgba(5, 4, 61, 0.06); }
+
+/* ---------- Surfaces ---------- */
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-large); }
+.popover {
+  position: absolute; z-index: 30; background: var(--surface); color: var(--navy);
+  border: 1px solid var(--line); border-radius: var(--radius-large); box-shadow: var(--popover-shadow);
+}
+.muted { color: var(--gray); }
+.empty-state { color: var(--gray); text-align: center; padding: 48px 24px; }
+
+/* ---------- Badges ---------- */
+/* A soft tint of the kind's colour with darker text in the same hue: it reads as a label, not a button. */
+.badge {
+  --badge: var(--kind-other);
+  display: inline-flex; align-items: center; gap: 4px; border-radius: 6px; padding: 1px 6px;
+  font-size: 11px; font-weight: 500; white-space: nowrap;
+  background: color-mix(in srgb, var(--badge) 13%, #fff); color: color-mix(in srgb, var(--badge) 62%, #000);
+}
+.badge.bug, .badge.error { --badge: var(--kind-bug); }
+.badge.confusing, .badge.rage-click { --badge: var(--kind-confusing); }
+.badge.idea, .badge.accepted { --badge: var(--kind-idea); }
+.badge.other, .badge.dead-click { --badge: var(--kind-other); }
+.badge.http, .badge.rejected { --badge: var(--error-http); }
+.badge.edited { --badge: var(--status-in-progress); }
+.chip {
+  display: inline-flex; align-items: center; border-radius: 10px; padding: 1px 8px;
+  font-size: 11px; background: var(--background); border: 1px solid var(--line); color: var(--navy);
+}
+
+/* ---------- Inputs ---------- */
+.text-input {
+  border: 1px solid var(--line); border-radius: var(--radius-small); padding: 7px 10px; background: var(--surface);
+}
+.text-input:focus, .note-input:focus { outline: 2px solid var(--theme-accent-soft); border-color: var(--theme-accent); }
+
+/* ---------- Tables ---------- */
+.data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.data-table th { text-align: left; font-size: 12px; color: var(--gray); font-weight: 500; }
+.data-table th, .data-table td { padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.data-table tr.failed td { background: #fff4f3; }
+.data-table tr.warning td { background: #fffbea; }
+
+/* ---------- Page layout ---------- */
+.page-content { padding: 20px 24px 40px; }
+.page-header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+.page-title { font-size: 18px; font-weight: 600; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* ---------- View transitions ----------
+ * Set up in core/transitions/page-transitions.ts, which marks <html data-transition="…">
+ * for as long as an animation runs. Browsers without view transitions simply switch instantly.
+ */
+
+/* Page change: only the page area animates; the header and navigation stay live
+   (so the nav highlight can slide on its own). */
+:root[data-transition^='page'] { view-transition-name: none; }
+:root[data-transition^='page'] .page-slot { view-transition-name: page; }
+::view-transition-group(page) { overflow: clip; animation-duration: 0.32s; }
+
+:root[data-transition='page-down']::view-transition-old(page) { animation: 0.2s ease-in both page-out-up; }
+:root[data-transition='page-down']::view-transition-new(page) { animation: 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) both page-in-from-below; }
+:root[data-transition='page-up']::view-transition-old(page) { animation: 0.2s ease-in both page-out-down; }
+:root[data-transition='page-up']::view-transition-new(page) { animation: 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) both page-in-from-above; }
+
+@keyframes page-out-up { to { opacity: 0; transform: translateY(-32px); } }
+@keyframes page-out-down { to { opacity: 0; transform: translateY(32px); } }
+@keyframes page-in-from-below { from { opacity: 0; transform: translateY(48px); } }
+@keyframes page-in-from-above { from { opacity: 0; transform: translateY(-48px); } }
+
+/* App change: the new app's colours spread out in a circle from the app button.
+   The origin and radius are set by setColourRevealOrigin(). */
+:root {
+  --reveal-x: 200px;
+  --reveal-y: 24px;
+  --reveal-radius: 150vmax;
+  /* How long the new app colours take to cover the screen. */
+  --reveal-duration: 1.4s;
+}
+:root[data-transition='app']::view-transition-old(root) { animation: none; }
+:root[data-transition='app']::view-transition-new(root) {
+  animation: var(--reveal-duration) cubic-bezier(0.65, 0, 0.35, 1) both colour-reveal;
+}
+@keyframes colour-reveal {
+  from { clip-path: circle(0 at var(--reveal-x) var(--reveal-y)); }
+  to { clip-path: circle(var(--reveal-radius) at var(--reveal-x) var(--reveal-y)); }
+}
+
+/* ---------- Scroll fade (see shared/scroll-fade.ts) ----------
+ * A scrolling area with no scrollbar. Its edges fade out while there is more to scroll that way.
+ */
+@property --fade-top { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --fade-bottom { syntax: '<length>'; inherits: false; initial-value: 0px; }
+.scroll-fade {
+  overflow-y: auto; scrollbar-width: none;
+  --fade-top: 0px; --fade-bottom: 0px;
+  mask-image: linear-gradient(to bottom, transparent 0, #000 var(--fade-top), #000 calc(100% - var(--fade-bottom)), transparent 100%);
+  transition: --fade-top 0.2s ease, --fade-bottom 0.2s ease;
+}
+.scroll-fade::-webkit-scrollbar { display: none; }
+.scroll-fade.fade-top { --fade-top: 32px; }
+.scroll-fade.fade-bottom { --fade-bottom: 64px; }
+
+/* Scroll shadows: put on the (non-scrolling) box around a ScrollFade area, with
+   [class.shadow-top]="fade.canScrollUp()" and [class.shadow-bottom]="fade.canScrollDown()".
+   A soft shadow at an edge shows there is more to scroll that way. */
+.scroll-shadows { position: relative; }
+.scroll-shadows::before, .scroll-shadows::after {
+  content: ''; position: absolute; left: 0; right: 0; height: 48px; z-index: 2; pointer-events: none;
+  opacity: 0; transition: opacity 0.2s ease;
+}
+.scroll-shadows::before { top: 0; background: linear-gradient(to bottom, rgba(5, 4, 61, 0.12), rgba(5, 4, 61, 0)); }
+.scroll-shadows::after { bottom: 0; background: linear-gradient(to top, rgba(5, 4, 61, 0.15), rgba(5, 4, 61, 0)); }
+.scroll-shadows.shadow-top::before, .scroll-shadows.shadow-bottom::after { opacity: 1; }
+/* With shadows the edge fade isn't needed. */
+.scroll-shadows > .scroll-fade { mask-image: none; }

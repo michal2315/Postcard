@@ -1,0 +1,116 @@
+<div class="tab-strip" role="tablist" aria-label="Captured context">
+  @for (tab of tabs(); track tab.id) {
+    <button
+      type="button"
+      role="tab"
+      class="tab"
+      [class.active]="tab.id === activeTabId()"
+      [attr.aria-selected]="tab.id === activeTabId()"
+      (click)="activeTabId.set(tab.id)"
+    >
+      {{ tab.label }}
+      @if (tab.count !== null) {
+        <span class="count">{{ tab.count }}</span>
+      }
+    </button>
+  }
+</div>
+
+<div class="tab-panel card" role="tabpanel">
+  @switch (activeTabId()) {
+    @case ('console') {
+      <table class="data-table">
+        <thead><tr><th>Level</th><th>Time</th><th>Message</th><th>Page</th></tr></thead>
+        <tbody>
+          @for (entry of detail().context.console; track $index) {
+            <tr [class.failed]="isErrorLevel(entry.level)" [class.warning]="entry.level === 'warn'">
+              <td [class.error-text]="isErrorLevel(entry.level)" [class.warning-text]="entry.level === 'warn'">{{ entry.level }}</td>
+              <td class="monospace">{{ timeOf(entry.time) }}</td>
+              <td>{{ entry.message }}</td>
+              <td class="monospace">{{ entry.page }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+    @case ('network') {
+      <table class="data-table">
+        <thead><tr><th>Method</th><th>Status</th><th>Time</th><th>Duration</th><th>Url</th></tr></thead>
+        <tbody>
+          @for (request of sortedRequests(); track $index) {
+            <tr [class.failed]="isFailedRequest(request)">
+              <td><span class="chip">{{ request.method }}</span></td>
+              <td [class.error-text]="isFailedRequest(request)">{{ request.status || request.error }}</td>
+              <td class="monospace">{{ timeOf(request.startedAt) }}</td>
+              <td>{{ request.durationMs }} ms</td>
+              <td class="monospace">{{ request.url }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+    @case ('actions') {
+      <table class="data-table">
+        <thead><tr><th>Time</th><th>Action</th><th>Detail</th><th>Page</th></tr></thead>
+        <tbody>
+          @for (action of detail().context.actions; track $index) {
+            <tr>
+              <td class="monospace">{{ timeOf(action.at) }}</td>
+              <td><span class="chip">{{ action.action }}</span></td>
+              <td>{{ action.detail }}</td>
+              <td class="monospace">{{ action.route }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+    @case ('storage') {
+      @if (detail().context.storage.privateMode) {
+        <p class="storage-flag">The browser was in private mode.</p>
+      }
+      @for (storageArea of storageAreas(); track storageArea.name) {
+        <h3 class="storage-title">
+          {{ storageArea.name }}
+          <span class="muted">
+            {{ storageArea.area.count }} items · {{ (storageArea.area.quotaUsedBytes / 1024).toFixed(0) }} KB used
+          </span>
+        </h3>
+        @if (storageArea.area.items.length === 0) {
+          <p class="storage-flag">Empty.</p>
+        } @else {
+          <table class="data-table">
+            <tbody>
+              @for (item of storageArea.area.items; track item.key) {
+                <tr><td class="monospace">{{ item.key }}</td><td class="monospace">{{ shorten(item.value) }}</td></tr>
+              }
+            </tbody>
+          </table>
+        }
+      }
+    }
+    @case ('failed-requests') {
+      @for (request of detail().context.failedRequests; track $index) {
+        <div class="failed-request">
+          <div class="failed-request-header">
+            <span class="chip">{{ request.method }}</span>
+            <span class="error-text">{{ request.status || 'No response' }} {{ request.statusText }}</span>
+            <span class="monospace">{{ request.url }}</span>
+            <button type="button" class="button copy-button" (click)="copyAsCurl(request)">Copy as curl</button>
+          </div>
+          <div class="muted">
+            {{ request.durationMs }} ms · on {{ request.route }}
+            @if (request.error) { · {{ request.error }} }
+          </div>
+        </div>
+      } @empty {
+        <p class="storage-flag">No requests failed.</p>
+      }
+    }
+    @case ('raw-context') {
+      <div class="raw-actions">
+        <button type="button" class="button" (click)="copyRawContext()">Copy JSON</button>
+      </div>
+      <pre class="raw-json">{{ detail() | json }}</pre>
+    }
+  }
+</div>

@@ -1,0 +1,3 @@
+:host { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.postcard { --postcard-width: 520px; width: 100%; }
+.button { text-decoration: none; }

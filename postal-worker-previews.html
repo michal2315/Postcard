@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Postal worker animations</title>
+<style>
+:root { --accent: #3b3bb3; --accent-dark: #26267f; --accent-soft: #eeeefb; --navy: #05043d; --gray: #74748c; --line: #e4e4ee; }
+[data-app='summer'] { --accent: #ff9f1c; --accent-dark: #d97800; --accent-soft: #fff4df; }
+[data-app='smalltalk'] { --accent: #14a88d; --accent-dark: #0a7f69; --accent-soft: #e6f7f2; }
+[data-app='redbook'] { --accent: #e5142a; --accent-dark: #a8001a; --accent-soft: #ffeeee; }
+[data-app='oneshot'] { --accent: #7950f2; --accent-dark: #4f2fc0; --accent-soft: #f0ecff; }
+* { box-sizing: border-box; }
+body { margin: 0; padding: 28px 20px 48px; background: #f7f7f9; color: var(--navy); font-family: system-ui, 'Segoe UI', Arial, sans-serif; }
+main { max-width: 1320px; margin: auto; }
+h1 { font-size: 22px; margin: 0 0 16px; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-bottom: 20px; }
+.choices { display: flex; flex-wrap: wrap; gap: 4px; }
+.choices button { font: inherit; font-size: 14px; padding: 7px 14px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--navy); cursor: pointer; }
+.choices button[aria-pressed='true'] { background: var(--navy); border-color: var(--navy); color: #fff; }
+.scenes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 370px), 1fr)); gap: 16px; }
+.scene { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 16px 16px 24px; text-align: center; }
+.scene h2 { font-size: 15px; margin: 0 0 8px; text-align: left; }
+.stage { min-height: 120px; display: flex; align-items: center; justify-content: center; }
+.stage svg { width: 100%; max-width: 560px; display: block; overflow: visible; }
+.small .stage svg { width: 230px; }
+.caption { color: var(--gray); margin: 10px 0 0; }
+.caption strong { display: block; color: var(--navy); font-size: 20px; }
+
+/* ---------- The postal worker ---------- */
+.uniform { fill: var(--accent); } .uniform-dark { fill: var(--accent-dark); } .navy { fill: var(--navy); }
+.sleeve { fill: none; stroke: var(--accent-dark); stroke-width: 15; stroke-linecap: round; stroke-linejoin: round; }
+.skin { fill: #f5c6a0; } .nose { fill: #eba27c; } .moustache { fill: #6b5344; } .hair { fill: #6b5344; }
+.paper { fill: #fff; stroke: #b9bdd0; stroke-width: 1; } .fold { fill: none; stroke: #b9bdd0; stroke-width: 1.2; stroke-linejoin: round; }
+.backdrop { fill: var(--accent-soft); }
+
+/* ---------- Loading: frantic sorting ---------- */
+.letter { --round: 2.4s; animation: show-letter var(--round) linear infinite both; animation-delay: var(--start); }
+.letter-across { animation: move-across var(--round) linear infinite both; animation-delay: var(--start); }
+.letter-up-down { animation: move-up-down var(--round) linear infinite both; animation-delay: var(--start); }
+@keyframes show-letter { 0% { opacity: 0; } 5%, 40% { opacity: 1; } 41%, 100% { opacity: 0; } }
+@keyframes move-across { 0%, 18% { transform: translateX(var(--hand-x)); } 40%, 100% { transform: translateX(var(--pile-x)); } }
+@keyframes move-up-down {
+  0% { transform: translateY(-14px) rotate(-30deg); animation-timing-function: ease-in; }
+  13% { transform: translateY(128px) rotate(4deg); }
+  18% { transform: translateY(124px) rotate(0deg); animation-timing-function: ease-out; }
+  28% { transform: translateY(var(--peak-y)) rotate(calc(var(--spin) * 0.6)); animation-timing-function: ease-in; }
+  40%, 100% { transform: translateY(var(--pile-y)) rotate(var(--spin)); }
+}
+.forearm { animation: toss 0.8s ease-in-out infinite; animation-delay: var(--start); }
+@keyframes toss { 0%, 28% { transform: rotate(0deg); } 40% { transform: rotate(-12deg); } 62% { transform: rotate(38deg); } 100% { transform: rotate(0deg); } }
+.pile { animation: squash var(--every) ease-out infinite; animation-delay: var(--start); }
+@keyframes squash { 0% { transform: scale(1.05, 0.82); } 14% { transform: scale(0.99, 1.05); } 24%, 100% { transform: none; } }
+.busy-body { animation: jiggle 0.4s ease-in-out infinite alternate; }
+@keyframes jiggle { from { transform: translateY(1.5px) rotate(-1.2deg); } to { transform: translateY(-1.5px) rotate(1.2deg); } }
+.busy-head { animation: look-about 0.8s ease-in-out infinite alternate; }
+@keyframes look-about { from { transform: translateX(-4px) rotate(-6deg); } to { transform: translateX(4px) rotate(6deg); } }
+.busy-head .pupils { animation: dart 0.8s ease-in-out infinite alternate; }
+@keyframes dart { from { transform: translateX(-2.4px); } to { transform: translateX(2.4px); } }
+.busy-head .cap { animation: cap-bounce 0.4s ease-out infinite alternate; }
+@keyframes cap-bounce { from { transform: none; } to { transform: translateY(-5px) rotate(3deg); } }
+.sweat { fill: #6cc3f5; opacity: 0; animation: sweat 1.2s ease-out infinite; animation-delay: var(--start); }
+@keyframes sweat { 0% { transform: translate(0, 0); opacity: 0; } 15% { opacity: 1; } 100% { transform: translate(var(--away), 4px); opacity: 0; } }
+
+/* ---------- Empty: fast asleep ---------- */
+.belly { animation: breathe 4s ease-in-out infinite; }
+@keyframes breathe { 0%, 100% { transform: none; } 45% { transform: scale(1.09, 1.11); } }
+.resting-arm { animation: arm-breathe 4s ease-in-out infinite; }
+@keyframes arm-breathe { 0%, 100% { transform: none; } 45% { transform: translate(2.5px, -4px); } }
+.sleepy-head { animation: nod 4s ease-in-out infinite; }
+@keyframes nod { 0%, 100% { transform: none; } 45% { transform: rotate(-6deg); } }
+.snore { animation: snore 4s ease-in-out infinite; }
+@keyframes snore { 0%, 100% { transform: scale(0.5); } 45% { transform: scale(1.15); } }
+.sleepy-head .moustache { animation: flutter 4s linear infinite; }
+@keyframes flutter { 0%, 52%, 80%, 100% { transform: none; } 57%, 67%, 77% { transform: scaleY(1.25); } 62%, 72% { transform: scaleY(0.9); } }
+.snooze { fill: var(--accent); font-weight: 800; animation: float-away 4s ease-out infinite both; animation-delay: var(--start); }
+@keyframes float-away {
+  0% { transform: translate(0, 0) scale(0.3); opacity: 0; } 15% { opacity: 1; }
+  35% { transform: translate(24px, -16px) scale(0.6) rotate(10deg); } 65% { transform: translate(26px, -36px) scale(0.85) rotate(-8deg); opacity: 1; }
+  100% { transform: translate(52px, -58px) scale(1.15) rotate(8deg); opacity: 0; }
+}
+.foot { animation: twitch 8s ease-in-out infinite; }
+@keyframes twitch { 0%, 60%, 72%, 100% { transform: none; } 63%, 69% { transform: rotate(9deg); } 66% { transform: rotate(-3deg); } }
+.steam { fill: none; stroke: #b9bdd0; stroke-width: 2; stroke-linecap: round; animation: steam 3s ease-in-out infinite; }
+@keyframes steam { 0% { transform: translateY(3px); opacity: 0; } 50% { opacity: 0.9; } 100% { transform: translateY(-5px); opacity: 0; } }
+
+/* ---------- 404: buried ---------- */
+.raised-arm { animation: wave-sign 5s ease-in-out infinite; }
+@keyframes wave-sign {
+  0%, 100% { transform: rotate(-7deg); } 10% { transform: rotate(7deg); } 20% { transform: rotate(-7deg); } 30% { transform: rotate(5deg); }
+  40% { transform: none; } 43% { transform: translateY(16px); } 50%, 58% { transform: translateY(10px) rotate(-2deg); }
+  66% { transform: translateY(-5px) rotate(3deg); } 72% { transform: none; } 80% { transform: rotate(7deg); } 90% { transform: rotate(-7deg); }
+}
+.heap { animation: heap-squash 5s ease-out infinite; }
+@keyframes heap-squash { 0%, 39.5%, 52%, 63%, 69%, 100% { transform: none; } 42% { transform: scale(1.025, 0.94); } 47% { transform: scale(0.995, 1.015); } 65% { transform: rotate(-0.7deg); } 67% { transform: rotate(0.7deg); } }
+.last-straw { animation: last-straw 5s linear infinite; }
+@keyframes last-straw {
+  0%, 12% { transform: translate(84px, -20px) rotate(-20deg); opacity: 0; } 16% { opacity: 1; }
+  20% { transform: translate(112px, 36px) rotate(18deg); } 27% { transform: translate(78px, 76px) rotate(-16deg); } 34% { transform: translate(120px, 116px) rotate(12deg); }
+  40%, 62% { transform: translate(122px, 150px) rotate(-30deg); opacity: 1; animation-timing-function: ease-in; }
+  76% { transform: translate(44px, 226px) rotate(-38deg); animation-timing-function: ease-out; }
+  82%, 92% { transform: translate(26px, 238px) rotate(0deg); opacity: 1; } 97%, 100% { transform: translate(26px, 238px); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { svg * { animation: none !important; } .letter, .last-straw { opacity: 0; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Postal worker animations</h1>
+  <div class="controls">
+    <div class="choices" id="app-choices" role="group" aria-label="App color">
+      <button data-value="tavor" aria-pressed="true">Tavor</button><button data-value="summer" aria-pressed="false">Summer</button><button data-value="smalltalk" aria-pressed="false">Smalltalk</button><button data-value="redbook" aria-pressed="false">Redbook</button><button data-value="oneshot" aria-pressed="false">Oneshot</button>
+    </div>
+    <div class="choices" id="size-choices" role="group" aria-label="Size">
+      <button data-value="large" aria-pressed="true">Large</button><button data-value="small" aria-pressed="false">Small, as in the app</button>
+    </div>
+  </div>
+  <div class="scenes">
+    <section class="scene"><h2>Loading</h2><div class="stage" id="loading"></div><p class="caption">Loading…</p></section>
+    <section class="scene"><h2>Empty</h2><div class="stage" id="empty"></div><p class="caption">No feedback matches.</p></section>
+    <section class="scene"><h2>404</h2><div class="stage" id="not-found"></div><p class="caption"><strong>Page not found</strong>There's nothing at this address.</p></section>
+  </div>
+</main>
+<script>
+const cap = `<g class="cap">
+  <path class="uniform" d="M-28 -12 C-38 -34 -20 -43 0 -43 C20 -43 38 -34 28 -12 Z"/>
+  <path class="uniform-dark" d="M-28.500 -18 Q0 -26 28.500 -18 L27 -8 Q0 -15 -27 -8 Z"/>
+  <path class="navy" d="M-26 -9 Q0 -17 26 -9 Q21 1 0 0 Q-21 1 -26 -9 Z"/>
+  <rect x="-8" y="-35" width="16" height="11" rx="1.500" fill="#ffd35c"/><path d="M-8 -34 L0 -28 L8 -34" fill="none" stroke="#b27a00" stroke-width="1.300"/>
+</g>`;
+const eyesOpen = `<circle cx="-9" cy="5" r="5.500" fill="#fff"/><circle cx="9" cy="5" r="5.500" fill="#fff"/><g class="pupils navy"><circle cx="-9" cy="5.500" r="2.600"/><circle cx="9" cy="5.500" r="2.600"/></g>`;
+const eyesClosed = `<path d="M-14 5 Q-9 10 -4 5 M4 5 Q9 10 14 5" fill="none" stroke="#05043d" stroke-width="2.200" stroke-linecap="round"/>`;
+const snoringMouth = `<g transform="translate(0 24)"><ellipse class="snore" rx="4.500" ry="4" fill="#7c2d2d"/></g>`;
+const head = (eyes, mouth = '') => `
+  <circle class="skin" cx="-26" cy="7" r="6"/><circle class="skin" cx="26" cy="7" r="6"/>
+  <ellipse class="skin" cy="4" rx="26" ry="28"/>
+  <path class="hair" d="M-27 -8 H-21 V6 Q-25 8 -27 4 Z M27 -8 H21 V6 Q25 8 27 4 Z"/>
+  <circle cx="-17" cy="14" r="4.500" fill="#f29b86" opacity=".55"/><circle cx="17" cy="14" r="4.500" fill="#f29b86" opacity=".55"/>
+  ${eyes}${mouth}
+  <g transform="translate(0 16)"><path class="moustache" d="M0 -2 C-5 -6 -17 -4 -22 5 C-15 8 -5 7 0 3 C5 7 15 8 22 5 C17 -4 5 -6 0 -2 Z"/></g>
+  <ellipse class="nose" cy="12" rx="5.500" ry="5"/>${cap}`;
+const envelope = (color, paper = '#fff') => `<rect class="paper" x="-18" y="-12" width="36" height="24" rx="2" style="fill:${paper}"/><path class="fold" d="M-17 -11 L0 3 L17 -11"/><circle cy="2.500" r="3.600" fill="${color}"/>`;
+
+const bug = '#e74d3d', idea = '#2dbd6a', comment = '#2f6fed';
+
+/* ---------- Loading ---------- */
+const piles = {
+  bugs: { x: 76, height: 7, color: bug, every: '1.2s' },
+  ideas: { x: 200, height: 3, color: idea, every: '1.2s' },
+  comments: { x: 324, height: 6, color: comment, every: '1.2s' },
+};
+const deskTop = 192;
+/* One letter every 0.4s, caught by the left and right hand in turn. Every pile gets one each 1.2s. */
+const flyingLetters = ['bugs', 'comments', 'ideas', 'bugs', 'comments', 'ideas'].map((name, index) => {
+  const pile = piles[name];
+  const handX = index % 2 ? 256 : 144;
+  const style = `--start:${(index * 0.4 - 2.4).toFixed(1)}s;--hand-x:${handX}px;--pile-x:${pile.x}px;--pile-y:${deskTop - pile.height * 6 - 5}px;--peak-y:${name === 'ideas' ? 112 : 72}px;--spin:${pile.x < handX ? -360 : 360}deg`;
+  return `<g class="letter" style="${style}"><g class="letter-across"><g class="letter-up-down">${envelope(pile.color)}</g></g></g>`;
+}).join('');
+const pileDrawing = (name) => {
+  const { x, height, color, every } = piles[name];
+  /* A letter lands 40% into its 2.4s round, so each pile squashes at that moment. */
+  const firstLetter = ['bugs', 'comments', 'ideas'].indexOf(name);
+  const landing = (firstLetter * 0.4 + 0.96 - 3.6).toFixed(2);
+  const sheets = Array.from({ length: height }, (_, level) => `<rect class="paper" x="${-24 + [0, 3, -2, 2, -3, 1, -1][level % 7]}" y="${-6 * (level + 1)}" width="48" height="6" rx="1.500"/><rect x="${-5 + level * 3 % 7}" y="${-6 * level - 4.5}" width="9" height="3" rx="1" fill="${color}"/>`).join('');
+  return `<g transform="translate(${x} ${deskTop})"><g class="pile" style="--every:${every};--start:${landing}s">${sheets}</g></g>`;
+};
+const label = (name) => `<g transform="translate(${piles[name].x} 222)"><rect x="-47" y="-13" width="94" height="26" rx="5" fill="#fff"/><text y="5" text-anchor="middle" font-size="15" font-weight="700" fill="${piles[name].color}">${name}</text></g>`;
+const busyArm = (side, start) => `<g transform="scale(${side} 1)"><path class="sleeve" d="M27 -46 L46 -20"/><g transform="translate(46 -20)"><g class="forearm" style="--start:${start}"><path class="sleeve" d="M0 0 L8 -22"/><circle class="skin" cx="10" cy="-33" r="8.500"/></g></g></g>`;
+document.getElementById('loading').innerHTML = `<svg viewBox="0 0 400 270" role="img" aria-label="A postal worker frantically sorting letters into piles of bugs, ideas and comments">
+  <ellipse class="backdrop" cx="200" cy="140" rx="178" ry="116"/>
+  <g transform="translate(200 194)"><g class="busy-body">
+    <path class="uniform" d="M-36 4 C-38 -40 -32 -58 -14 -60 H14 C32 -58 38 -40 36 4 Z"/><path d="M-13 -61 H13 L0 -40 Z" fill="#fff"/><path class="navy" d="M-4 -52 H4 L6 -26 L0 -18 L-6 -26 Z"/>
+    <g transform="translate(0 -82)"><g class="busy-head">${head(eyesOpen)}</g></g>
+    ${busyArm(-1, '-2.400s')}${busyArm(1, '-2.000s')}
+  </g></g>
+  ${[[-34, -0.2, -22], [34, -0.6, 22], [-30, -0.9, -26], [30, -1.1, 26]].map(([x, start, away], index) => `<g transform="translate(${200 + x} ${index < 2 ? 92 : 104})"><path class="sweat" style="--start:${start}s;--away:${away}px" d="M0 -5 C3 -1 4 1 4 3 A4 4 0 0 1 -4 3 C-4 1 -3 -1 0 -5 Z"/></g>`).join('')}
+  <rect x="26" y="200" width="348" height="52" rx="3" fill="#c98f55"/><rect x="12" y="${deskTop}" width="376" height="11" rx="4" fill="#e0ac72"/>
+  ${Object.keys(piles).map(pileDrawing).join('')}${Object.keys(piles).map(label).join('')}
+  ${flyingLetters}
+</svg>`;
+
+/* ---------- Empty ---------- */
+const shoe = `<path class="navy" d="M-9 2 V-18 Q-7 -36 3 -40 Q13 -41 13 -28 V2 Z"/><rect x="11" y="-39" width="5" height="42" rx="2.500" fill="#8a5a34"/>`;
+document.getElementById('empty').innerHTML = `<svg viewBox="0 0 400 270" role="img" aria-label="The postal worker asleep with feet up on the desk">
+  <ellipse class="backdrop" cx="200" cy="140" rx="178" ry="116"/><ellipse cx="200" cy="252" rx="180" ry="7" fill="#05043d" opacity=".08"/>
+  <g fill="none" stroke="#05043d" stroke-linecap="round"><path d="M62 108 L92 206" stroke-width="10"/><path d="M90 209 H160" stroke-width="11"/><path d="M126 212 V240" stroke-width="7"/><path d="M98 244 H154" stroke-width="7"/></g><circle class="navy" cx="98" cy="248" r="5"/><circle class="navy" cx="154" cy="248" r="5"/>
+  <path d="M136 188 L200 152 L276 154" fill="none" stroke="#1b1a45" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(286 168)">${shoe}</g>
+  <path d="M126 180 L100 130" fill="none" stroke="var(--accent)" stroke-width="54" stroke-linecap="round"/>
+  <g transform="translate(124 166)"><g class="belly"><ellipse class="uniform" rx="35" ry="31"/></g></g>
+  <path d="M130 190 L190 160 L256 156" fill="none" stroke="#2f2e60" stroke-width="21" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(264 168)"><g class="foot">${shoe}</g></g>
+  <g class="resting-arm"><path class="sleeve" d="M94 132 L112 168 L142 158"/><circle class="skin" cx="150" cy="155" r="8.500"/></g>
+  <g transform="translate(88 92)"><g class="sleepy-head"><g transform="rotate(-14)">${head(eyesClosed, snoringMouth)}</g></g></g>
+  ${[0, 1, 2].map((index) => `<g transform="translate(122 72)"><text class="snooze" font-size="32" style="--start:${(-index * 4 / 3).toFixed(2)}s">Z</text></g>`).join('')}
+  <rect x="242" y="178" width="9" height="72" fill="#c98f55"/><rect x="300" y="178" width="74" height="72" rx="2" fill="#c98f55"/><path d="M308 210 H366" stroke="#a87040" stroke-width="2"/><circle cx="337" cy="196" r="3" fill="#7a4d27"/><circle cx="337" cy="228" r="3" fill="#7a4d27"/>
+  <rect x="230" y="170" width="156" height="11" rx="4" fill="#e0ac72"/>
+  <path class="steam" d="M322 140 q-4 -5 0 -10 t0 -10"/><path class="steam" style="animation-delay:-1.500s" d="M331 140 q-4 -5 0 -10 t0 -10"/>
+  <path d="M336 150 h4 a6 6 0 0 1 0 12 h-4" fill="none" stroke="var(--accent)" stroke-width="3.500"/><path class="uniform" d="M316 146 H337 V166 Q337 170 333 170 H320 Q316 170 316 166 Z"/>
+</svg>`;
+
+/* ---------- 404 ---------- */
+let seed = 11;
+const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const sealColors = [bug, idea, comment, '#ffb52e', '#7950f2'];
+const papers = ['#fff', '#fff', '#fff', '#fff6dc', '#e6eeff', '#ffe9e6'];
+const heapRow = (y) => {
+  const halfWidth = 138 * Math.pow((y - 116) / 122, 0.8);
+  const count = Math.max(2, Math.round(halfWidth * 2 / 27));
+  return Array.from({ length: count }, (_, index) => {
+    const x = -halfWidth + (halfWidth * 2 * index) / (count - 1) + (random() - 0.5) * 10;
+    const lean = (x / 138) * 26 + (random() - 0.5) * 50;
+    return { order: random(), svg: `<g transform="translate(${x.toFixed(1)} ${(y - 250 + (random() - 0.5) * 7).toFixed(1)}) rotate(${lean.toFixed(0)}) scale(1.25)">${envelope(sealColors[Math.floor(random() * 5)], papers[Math.floor(random() * 6)])}</g>` };
+  }).sort((first, second) => first.order - second.order).map((item) => item.svg).join('');
+};
+const heapRows = [134, 147, 160, 173, 186, 199, 212, 225, 236].map(heapRow);
+document.getElementById('not-found').innerHTML = `<svg viewBox="0 0 400 270" role="img" aria-label="The postal worker buried under a mountain of envelopes, one hand holding up a 404 sign">
+  <ellipse class="backdrop" cx="200" cy="140" rx="178" ry="116"/><ellipse cx="200" cy="252" rx="180" ry="7" fill="#05043d" opacity=".08"/>
+  <g transform="translate(200 250)"><g class="heap"><path d="M-140 0 C-110 -40 -50 -110 0 -116 C50 -110 110 -40 140 0 Z" fill="#c9cde0"/>${heapRows[0]}</g></g>
+  <g transform="translate(200 168)"><g class="raised-arm">
+    <rect x="-3" y="-112" width="6" height="64" rx="2" fill="#b98350"/>
+    <rect x="-52" y="-154" width="104" height="52" rx="7" fill="#fff" stroke="var(--accent)" stroke-width="5"/><text y="-114" text-anchor="middle" font-size="40" font-weight="800" fill="var(--accent)" letter-spacing="2">404</text>
+    <path d="M0 10 V-32" stroke="var(--accent)" stroke-width="23" stroke-linecap="butt"/><rect x="-13.500" y="-40" width="27" height="10" rx="3" class="uniform-dark"/><rect x="-7.500" y="-50" width="15" height="12" class="skin"/>
+    <rect x="-12" y="-67" width="24" height="22" rx="9" class="skin"/><path d="M-10 -61 H7 M-10 -55.500 H7 M-9 -50 H6" stroke="#dc9a70" stroke-width="1.600" stroke-linecap="round"/><rect x="5" y="-66" width="8" height="17" rx="4" fill="#eeb58b"/>
+  </g></g>
+  <g transform="translate(200 250)"><g class="heap">${heapRows.slice(1).join('')}<g transform="translate(74 -82) rotate(24)">${cap}</g></g></g>
+  <g class="last-straw"><g transform="scale(1.250)">${envelope(bug)}</g></g>
+</svg>`;
+
+/* ---------- Controls ---------- */
+const connectChoices = (groupId, choose) => document.getElementById(groupId).addEventListener('click', (event) => {
+  const chosen = event.target.closest('button');
+  if (!chosen) return;
+  for (const button of chosen.parentElement.children) button.setAttribute('aria-pressed', button === chosen);
+  choose(chosen.dataset.value);
+});
+connectChoices('app-choices', (app) => { document.documentElement.dataset.app = app; });
+connectChoices('size-choices', (size) => { document.body.classList.toggle('small', size === 'small'); });
+</script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+:host { display: block; margin-top: 8px; }
+.tab-strip { display: flex; gap: 2px; flex-wrap: wrap; border-bottom: 1px solid var(--line); }
+.tab {
+  display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border: 0; background: none;
+  color: var(--gray); border-bottom: 2px solid transparent; margin-bottom: -1px;
+}
+.tab:hover { color: var(--navy); }
+.tab.active { color: var(--navy); font-weight: 600; border-bottom-color: var(--theme-accent); }
+.count { font-size: 11px; padding: 0 6px; border-radius: 9px; background: var(--background); color: var(--gray); }
+.tab-panel { margin-top: 10px; padding: 6px 10px; overflow-x: auto; }
+
+.error-text { color: var(--kind-bug); font-weight: 600; }
+.warning-text { color: var(--kind-confusing); font-weight: 600; }
+.storage-title { font-size: 13px; margin: 12px 0 6px; display: flex; gap: 10px; align-items: baseline; }
+.storage-flag { color: var(--gray); margin: 8px 0; }
+.failed-request { padding: 10px 4px; border-bottom: 1px solid var(--line); }
+.failed-request-header { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; flex-wrap: wrap; }
+.copy-button { margin-left: auto; font-size: 12px; padding: 3px 8px; }
+.raw-actions { display: flex; justify-content: flex-end; padding: 6px 0; }
+.raw-json { margin: 0; max-height: 480px; overflow: auto; padding: 10px; background: var(--background); border-radius: 8px; }

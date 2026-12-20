@@ -1,0 +1,16 @@
+:host { display: inline-flex; }
+
+.logo { filter: drop-shadow(0 1px 2px rgba(5, 4, 61, 0.25)); border-radius: 8px; user-select: none; animation: logo-returns 0.4s ease-out; }
+.logo.away { visibility: hidden; animation: none; }
+@keyframes logo-returns { from { opacity: 0; scale: 0.4; } 70% { scale: 1.1; } }
+
+.airplane {
+  position: fixed; top: 0; left: 0; z-index: 100; width: 36px; height: 36px; pointer-events: none;
+  filter: drop-shadow(0 3px 4px rgba(5, 4, 61, 0.35));
+}
+.paper { position: relative; width: 100%; height: 100%; }
+.paper img { display: block; }
+.creases { position: absolute; inset: 0; width: 100%; height: 100%; }
+.lit-wing { fill: rgba(255, 255, 255, 0.3); }
+.keel { fill: rgba(5, 4, 61, 0.45); }
+.shaded-wing { fill: rgba(5, 4, 61, 0.12); }

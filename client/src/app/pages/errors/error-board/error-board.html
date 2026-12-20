@@ -1,0 +1,74 @@
+<div class="board">
+  @for (column of columns(); track column.value) {
+    <section
+      class="column"
+      [class.drop-target]="dropTargetStatus() === column.value && draggedFingerprint() !== null"
+      (dragover)="dragOver(column.value, $event)"
+      (dragleave)="dropTargetStatus.set(null)"
+      (drop)="drop(column.value, $event)"
+    >
+      <header class="column-header">
+        <span class="column-icon" [style.color]="column.color"><pc-icon [name]="column.iconName" [size]="15" /></span>
+        {{ column.label }}
+        <span class="column-count">{{ column.cards.length }}</span>
+      </header>
+
+      <!-- Shadows at the top and bottom show there is more to scroll that way. -->
+      <div class="cards-frame scroll-shadows" [class.shadow-top]="fade.canScrollUp()" [class.shadow-bottom]="fade.canScrollDown()">
+        <div class="cards" pcScrollFade #fade="pcScrollFade">
+          @for (errorGroup of column.cards; track errorGroup.fingerprint) {
+            <article
+              class="board-card"
+              draggable="true"
+              [class.dragging]="draggedFingerprint() === errorGroup.fingerprint"
+              [class.open]="openFingerprint() === errorGroup.fingerprint"
+              (dragstart)="startDrag(errorGroup.fingerprint, $event)"
+              (dragend)="endDrag()"
+              (click)="openChange.emit(errorGroup.fingerprint)"
+            >
+              <div class="card-title">
+                <span class="kind-icon" [style.color]="kindOption(errorGroup).color" [title]="kindOption(errorGroup).label">
+                  <pc-icon [name]="kindOption(errorGroup).iconName" [size]="14" />
+                </span>
+                <span class="title">{{ titleOf(errorGroup).title }}</span>
+                @if (errorGroup.isBackAgain) {
+                  <span class="flag back-again" title="Marked fixed, then happened again"><pc-icon name="rotate-back" [size]="11" /></span>
+                } @else if (errorGroup.isNew) {
+                  <span class="flag new">New</span>
+                }
+              </div>
+              @if (titleOf(errorGroup).detail; as detail) {
+                <p class="card-detail">{{ detail }}</p>
+              }
+              <div class="card-meta">
+                <span><strong>{{ errorGroup.occurrenceCount }}</strong> events</span>
+                <span>{{ errorGroup.affectedUserCount }} {{ errorGroup.affectedUserCount === 1 ? 'user' : 'users' }}</span>
+                <span class="last-seen">{{ errorGroup.lastSeenAt | relativeTime }}</span>
+                @if (showsApp()) {
+                  <pc-app-tag [appId]="errorGroup.appId" />
+                }
+              </div>
+            </article>
+          } @empty {
+            <p class="column-empty">Drop errors here</p>
+          }
+        </div>
+      </div>
+    </section>
+  }
+</div>
+
+@if (openErrorGroup(); as errorGroup) {
+  <aside class="drawer" aria-label="Error detail">
+    <button type="button" class="icon-button drawer-close" aria-label="Close" (click)="openChange.emit(null)">
+      <pc-icon name="close" />
+    </button>
+    <pc-error-detail
+      [errorGroup]="errorGroup"
+      [detail]="detail()"
+      [isLoading]="isDetailLoading()"
+      [showsApp]="showsApp()"
+      (statusChange)="statusChange.emit({ fingerprint: errorGroup.fingerprint, status: $event })"
+    />
+  </aside>
+}

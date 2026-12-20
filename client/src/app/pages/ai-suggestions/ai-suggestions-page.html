@@ -1,0 +1,89 @@
+<div class="page-content">
+  <div class="page-header">
+    <h1 class="page-title">AI suggestions</h1>
+    <span class="muted">What people did with the summaries' AI suggestions.</span>
+  </div>
+
+  <div class="action-filters">
+    <button type="button" class="action-chip" [class.on]="actionFilter() === 'any'" (click)="actionFilter.set('any')">
+      All <strong>{{ eventsResource.value()?.length ?? 0 }}</strong>
+    </button>
+    @for (option of countsByAction(); track option.value) {
+      <button type="button" class="action-chip" [class.on]="actionFilter() === option.value" (click)="actionFilter.set(option.value)">
+        <span class="chip-icon" [style.color]="actionFilter() === option.value ? '#fff' : option.color">
+          <pc-icon [name]="actionIcon(option.value)" [size]="14" />
+        </span>
+        {{ option.label }} <strong>{{ option.count }}</strong>
+      </button>
+    }
+
+    @if (outcomeSummary().total > 0) {
+      <div class="outcome-summary" aria-label="Outcomes">
+        <div class="kept" title="Accepted or edited: kept in some form">
+          <strong>{{ outcomeSummary().keptPercent }}%</strong>
+          <span class="muted">kept</span>
+        </div>
+        <div class="outcome-breakdown">
+          <div class="outcome-bar">
+            @for (segment of outcomeSummary().segments; track segment.value) {
+              @if (segment.count > 0) {
+                <span
+                  class="outcome-segment"
+                  [style.flex-grow]="segment.share"
+                  [style.background]="segment.color"
+                  [title]="segment.label + ': ' + segment.count + ' (' + segment.percent + '%)'"
+                ></span>
+              }
+            }
+          </div>
+          <div class="outcome-legend">
+            @for (segment of outcomeSummary().segments; track segment.value) {
+              <span class="legend-item" [title]="segment.label + ': ' + segment.count" [attr.aria-label]="segment.label + ' ' + segment.percent + '%'">
+                <span class="legend-icon" [style.color]="segment.color"><pc-icon [name]="actionIcon(segment.value)" [size]="12" /></span>
+                <strong>{{ segment.percent }}%</strong>
+              </span>
+            }
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+
+  @for (event of visibleEvents(); track event.id) {
+    <article class="suggestion card">
+      <header class="suggestion-header">
+        <span class="badge" [class]="event.action">
+          <pc-icon [name]="actionIcon(event.action)" [size]="12" />
+          {{ actionLabel(event.action) }}
+        </span>
+        <a class="subject" [href]="event.subjectUrl" target="_blank" rel="noopener" title="Open this summary in Summer">
+          {{ event.subjectTitle }}
+        </a>
+        <span class="muted suggestion-meta" [title]="event.createdAt | exactTime">
+          {{ event.reporter.fullName }} · {{ event.createdAt | relativeTime }}
+        </span>
+        <a class="open-link" [href]="event.subjectUrl" target="_blank" rel="noopener">
+          Open summary <pc-icon name="external-link" [size]="13" />
+        </a>
+      </header>
+      <div class="texts" [class.single]="event.action !== 'edited'">
+        <div>
+          <div class="text-label">Suggested</div>
+          <p class="suggested-text" [class.struck]="event.action === 'rejected'">{{ event.suggestedText }}</p>
+        </div>
+        @if (event.action === 'edited') {
+          <div>
+            <div class="text-label">After their edit</div>
+            <p class="final-text">{{ event.finalText }}</p>
+          </div>
+        }
+      </div>
+    </article>
+  } @empty {
+    @if (eventsResource.status() === 'loading') {
+      <pc-postcard-loader />
+    } @else {
+      <pc-random-postcard kind="no-results" />
+    }
+  }
+</div>

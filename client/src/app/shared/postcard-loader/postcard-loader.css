@@ -1,0 +1,5 @@
+:host { display: block; animation: appear 0.25s ease 0.2s both; }
+.postcard { --postcard-width: 260px; }
+:host(.compact) .postcard { --postcard-width: 170px; padding: 16px; }
+
+@keyframes appear { from { opacity: 0; } }

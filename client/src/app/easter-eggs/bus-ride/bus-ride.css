@@ -1,0 +1,8 @@
+:host { pointer-events: none; filter: drop-shadow(0 1px 1.5px rgba(5, 4, 61, 0.35)); }
+.body { fill: #d6001c; }
+.stripe { fill: #fff3d1; }
+.window { fill: #dff1ff; }
+.door { fill: #8f0013; }
+.headlight { fill: #ffc94a; }
+.wheel { fill: #05043d; }
+.hub { fill: #c9ced6; }

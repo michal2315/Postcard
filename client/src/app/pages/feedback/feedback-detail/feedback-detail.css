@@ -1,0 +1,32 @@
+:host { display: block; }
+
+.headline { display: flex; align-items: flex-start; gap: 12px; }
+.message {
+  margin: 0; font-size: 20px; font-weight: 500; line-height: 1.4; white-space: pre-wrap; overflow-wrap: anywhere; min-width: 0;
+}
+/* Lined up with the message's first line. */
+.kind { flex: none; margin-top: 5px; }
+.header-actions { margin-left: auto; padding-left: 12px; display: flex; gap: 8px; flex: none; }
+.byline { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 8px 0 16px; font-size: 13px; color: var(--gray); }
+/* Right-aligned, under Send to Jira. */
+.status-picker { margin-left: auto; font-size: 14px; color: var(--navy); }
+.reporter-name { color: var(--navy); font-weight: 500; }
+.dot { opacity: 0.6; }
+
+.screenshot-section { margin: 16px 0; }
+.toggle-caret { transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1); }
+.toggle-caret.open { transform: rotate(180deg); }
+.screenshot {
+  display: block; max-width: min(100%, 960px); max-height: 70vh; margin-top: 12px; object-fit: contain; cursor: zoom-in;
+  border: 1px solid var(--line); border-radius: 10px; background: var(--surface);
+}
+.screenshot-in { animation: screenshot-in 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes screenshot-in { from { opacity: 0; transform: translateY(-6px); } }
+.no-screenshot { margin: 0; font-size: 13px; }
+
+.lightbox {
+  position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 32px;
+  background: rgba(5, 4, 61, 0.85); cursor: zoom-out;
+}
+.lightbox img { max-width: 100%; max-height: 100%; border-radius: 8px; background: #fff; }
+

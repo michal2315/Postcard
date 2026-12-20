@@ -1,0 +1,27 @@
+:host {
+  display: flex; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); border-left: 3px solid transparent; cursor: pointer;
+}
+:host(:hover) { background: var(--background); }
+:host(.selected) { background: var(--theme-accent-soft); border-left-color: var(--theme-accent); }
+:host(.resolved) { opacity: 0.5; }
+
+.main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.title-line { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.kind-icon, .status-icon { display: inline-flex; flex: none; }
+.title { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.flag { flex: none; font-size: 11px; font-weight: 500; }
+.flag.new { color: var(--status-in-progress); }
+.flag.back-again { color: var(--error-http); }
+
+.detail { padding-left: 23px; font-size: 13px; color: #3d3d5c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.meta {
+  display: flex; align-items: center; gap: 6px; padding-left: 23px; margin-top: 2px;
+  font-size: 12px; color: var(--gray); white-space: nowrap; min-width: 0;
+}
+.route { font-size: 11px; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.source, .last-seen { flex: none; }
+
+/* Counts in a column of their own, like Sentry's events and users. */
+.numbers { flex: none; width: 64px; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; padding-top: 1px; }
+.events { font-size: 15px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.users { font-size: 12px; color: var(--gray); white-space: nowrap; font-variant-numeric: tabular-nums; }

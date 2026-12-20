@@ -1,0 +1,42 @@
+.action-filters { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+.action-chip {
+  display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--surface); color: var(--navy);
+}
+.action-chip.on { border-color: var(--navy); background: var(--navy); color: #fff; }
+.chip-icon { display: inline-flex; }
+
+.suggestion { padding: 12px 16px; margin-bottom: 10px; }
+.suggestion-header { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.suggestion-header .badge { display: inline-flex; align-items: center; gap: 4px; }
+.subject { font-weight: 600; color: var(--navy); text-decoration: none; }
+.subject:hover { text-decoration: underline; }
+.suggestion-meta { margin-left: auto; font-size: 12px; }
+.open-link {
+  display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 7px;
+  border: 1px solid var(--line); font-size: 12px; font-weight: 600; color: var(--navy); text-decoration: none;
+}
+.open-link:hover { border-color: var(--gray); background: var(--background); }
+
+.texts { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 10px; }
+.texts.single { grid-template-columns: 1fr; }
+.text-label { font-size: 11px; color: var(--gray); margin-bottom: 4px; }
+.suggested-text, .final-text { margin: 0; padding: 8px 10px; border-radius: 8px; background: var(--background); line-height: 1.5; }
+.final-text { background: #eef8f1; }
+.struck { text-decoration: line-through; color: var(--gray); }
+
+/* Right end of the filter row: how much was kept, and the split by outcome. */
+.outcome-summary {
+  margin-left: auto; display: flex; align-items: center; gap: 14px; padding: 5px 12px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+}
+.kept { display: flex; flex-direction: column; align-items: center; line-height: 1.1; }
+.kept strong { font-size: 18px; }
+.kept span { font-size: 11px; }
+.outcome-breakdown { display: flex; flex-direction: column; gap: 6px; width: 200px; }
+.outcome-bar { display: flex; gap: 2px; height: 8px; }
+.outcome-segment { flex-basis: 0; min-width: 4px; border-radius: 4px; }
+.outcome-legend { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; color: var(--gray); }
+.legend-item { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.legend-item strong { color: var(--navy); }
+.legend-icon { display: inline-flex; }

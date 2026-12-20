@@ -1,0 +1,24 @@
+.date-range-picker { position: relative; }
+.range-button {
+  display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: 8px; padding: 5px 10px 5px 12px;
+  background: var(--surface); color: var(--navy); white-space: nowrap; font-variant-numeric: tabular-nums;
+}
+.range-button:hover { border-color: var(--gray); }
+.caret { transition: transform 0.15s ease; }
+.caret.open { transform: rotate(180deg); }
+
+.date-popover { top: calc(100% + 8px); right: 0; width: 300px; padding: 6px; }
+.presets { display: grid; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+.preset {
+  display: flex; align-items: center; justify-content: space-between; border: 0; background: transparent;
+  text-align: left; padding: 7px 10px; border-radius: 6px;
+}
+.preset:hover { background: var(--background); }
+.preset.selected { background: var(--theme-accent-soft); font-weight: 600; }
+
+.custom { display: grid; gap: 8px; padding: 10px; }
+.custom-title { font-size: 12px; font-weight: 600; color: var(--gray); }
+.custom-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+label { display: grid; gap: 4px; font-size: 12px; color: var(--gray); }
+label .text-input { min-width: 0; padding: 6px 8px; color: var(--navy); }
+.popover-actions { display: flex; justify-content: flex-end; }

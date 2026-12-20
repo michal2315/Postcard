@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 140" width="140" height="140" role="img" aria-label="Postcard - All apps (app scenes)">
+  <title>Postcard - All apps (app scenes)</title>
+  <defs><clipPath id="c"><rect x="0" y="0" width="21" height="28" rx="2"/></clipPath></defs>
+  <rect width="140" height="140" rx="28" fill="#01004F"/>
+  <rect x="18" y="35" width="104" height="70" rx="6" fill="#FFFFFF"/>
+  <rect x="96" y="43" width="18" height="20" rx="2" fill="#FFFFFF" stroke="#01004F" stroke-width="2" stroke-dasharray="3 2"/>
+  <line x1="76" y1="76" x2="112" y2="76" stroke="#C9CED6" stroke-width="2" stroke-linecap="round"/>
+  <line x1="76" y1="84" x2="112" y2="84" stroke="#C9CED6" stroke-width="2" stroke-linecap="round"/>
+  <line x1="76" y1="92" x2="102" y2="92" stroke="#C9CED6" stroke-width="2" stroke-linecap="round"/>
+  <!-- Summer: sunset sea -->
+  <g transform="translate(24 41)" clip-path="url(#c)">
+    <rect width="21" height="28" fill="#FFF3D1"/>
+    <circle cx="10.5" cy="16" r="6" fill="#FF9155"/>
+    <rect y="16" width="21" height="12" fill="#FF4056"/>
+    <path d="M3 21 q2 -1.5 4 0 t4 0 t4 0 t4 0" fill="none" stroke="#FFFFFF" stroke-width="1.2" stroke-linecap="round"/>
+  </g>
+  <!-- Redbook: postbox -->
+  <g transform="translate(47 41)" clip-path="url(#c)">
+    <rect width="21" height="28" fill="#FFE5E5"/>
+    <rect y="22" width="21" height="6" fill="#F5BDBD"/>
+    <path d="M6 9 Q10.5 3 15 9 Z" fill="#E00012"/>
+    <rect x="6" y="8.5" width="9" height="14" fill="#FA2D2D"/>
+    <rect x="8" y="12" width="5" height="1.5" rx="0.7" fill="#7A0010"/>
+  </g>
+  <!-- Smalltalk: birds on a wire -->
+  <g transform="translate(24 71)" clip-path="url(#c)">
+    <rect width="21" height="28" fill="#D4F5EC"/>
+    <path d="M0 17 Q10.5 21 21 17" fill="none" stroke="#0A7F69" stroke-width="1"/>
+    <ellipse cx="5" cy="15" rx="3.5" ry="3.5" fill="#14B89A"/><circle cx="7" cy="10.5" r="2.3" fill="#14B89A"/>
+    <polygon points="9.3,10 10.8,10.8 9.3,11.6" fill="#0A7F69"/>
+    <ellipse cx="17" cy="15" rx="3.5" ry="3.5" fill="#0A7F69"/><circle cx="15" cy="10.5" r="2.3" fill="#0A7F69"/>
+    <polygon points="12.7,10 11.2,10.8 12.7,11.6" fill="#14B89A"/>
+  </g>
+  <!-- Oneshot: shooting star -->
+  <g transform="translate(47 71)" clip-path="url(#c)">
+    <rect width="21" height="28" fill="#3A5BB8"/>
+    <line x1="15" y1="6.5" x2="3" y2="14" stroke="#7ED9A0" stroke-width="2" stroke-linecap="round"/>
+    <path d="M16 2.5 L17 5 L19.5 6 L17 7 L16 9.5 L15 7 L12.5 6 L15 5 Z" fill="#FFFFFF"/>
+    <ellipse cx="5" cy="29" rx="12" ry="8" fill="#7950F2"/>
+    <ellipse cx="17" cy="30" rx="10" ry="7" fill="#7ED9A0"/>
+  </g>
+</svg>

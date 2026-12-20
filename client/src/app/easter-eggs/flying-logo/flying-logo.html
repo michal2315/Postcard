@@ -1,0 +1,14 @@
+<img #logo class="logo" [class.away]="isFlying()" [src]="logoPath()" alt="" width="36" height="36" draggable="false" (click)="countClick()" />
+
+@if (isFlying()) {
+  <div #airplane class="airplane" aria-hidden="true">
+    <div #paper class="paper">
+      <img [src]="logoPath()" alt="" width="36" height="36" />
+      <svg #creases class="creases" viewBox="0 0 100 100">
+        <polygon class="lit-wing" points="98,6 2,44 34,60" />
+        <polygon class="keel" points="98,6 34,60 38,94 52,70" />
+        <polygon class="shaded-wing" points="98,6 52,70 80,90" />
+      </svg>
+    </div>
+  </div>
+}

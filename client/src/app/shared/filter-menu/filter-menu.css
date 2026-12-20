@@ -1,0 +1,61 @@
+.filter-wrap { position: relative; flex: none; }
+.filter-button {
+  display: inline-flex; align-items: center; gap: 6px; padding: 7px 10px; border-radius: 9px;
+  border: 1px solid var(--line); background: var(--surface); color: var(--navy);
+}
+.filter-button:hover { border-color: var(--gray); }
+.filter-button.active { border-color: var(--navy); }
+.filter-count {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 17px; height: 17px; padding: 0 4px;
+  border-radius: 9px; background: var(--navy); color: #fff; font-size: 11px; line-height: 1;
+}
+
+.filter-popover { top: calc(100% + 6px); right: 0; width: 360px; overflow: hidden; }
+.panes { display: grid; grid-template-columns: 134px 1fr; min-height: 196px; }
+
+/* Left pane: the categories, each with what is picked now. */
+.categories { display: flex; flex-direction: column; gap: 2px; padding: 8px; background: var(--background); border-right: 1px solid var(--line); }
+.category {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 7px 10px;
+  border: 0; border-radius: 8px; background: transparent; text-align: left;
+}
+.category:hover { background: rgba(5, 4, 61, 0.05); }
+.category.open { background: var(--surface); box-shadow: 0 1px 3px rgba(5, 4, 61, 0.1); }
+.category-name { font-size: 13px; font-weight: 600; }
+.category-value { font-size: 11px; color: var(--gray); max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.category-value.filtered { color: var(--navy); font-weight: 600; }
+.category-value.filtered::before {
+  content: ''; display: inline-block; width: 6px; height: 6px; margin-right: 5px; border-radius: 50%;
+  background: var(--theme-accent); vertical-align: 1px;
+}
+
+/* Right pane: the choices. Coloured icons make each one quick to spot. */
+.options { display: flex; flex-direction: column; gap: 1px; padding: 8px; }
+.option {
+  display: flex; align-items: center; gap: 10px; padding: 6px 8px; border: 0; border-radius: 8px;
+  background: transparent; text-align: left; font-size: 13px;
+}
+.option:hover { background: var(--background); }
+.option.on { background: var(--theme-accent-soft); font-weight: 600; }
+.option-icon { display: inline-flex; }
+.tick { margin-left: auto; color: var(--navy); }
+
+.filter-footer {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 8px 12px 8px 14px; border-top: 1px solid var(--line);
+}
+.switch-row { display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; }
+.switch {
+  appearance: none; position: relative; width: 30px; height: 17px; margin: 0; border-radius: 999px; cursor: pointer;
+  background: var(--line); transition: background 0.18s ease;
+}
+.switch::after {
+  content: ''; position: absolute; top: 2px; left: 2px; width: 13px; height: 13px; border-radius: 50%;
+  background: #fff; box-shadow: 0 1px 2px rgba(5, 4, 61, 0.25); transition: transform 0.18s ease;
+}
+.switch:checked { background: var(--navy); }
+.switch:checked::after { transform: translateX(13px); }
+.switch:focus-visible { outline: 2px solid var(--theme-accent); outline-offset: 2px; }
+.clear-all { border: 0; background: none; padding: 4px 6px; border-radius: 6px; color: var(--navy); font-size: 12px; }
+.clear-all:hover:not(:disabled) { background: var(--background); }
+.clear-all:disabled { color: var(--gray); opacity: 0.6; cursor: default; }

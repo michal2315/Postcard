@@ -1,0 +1,26 @@
+{
+  "name": "@postcard/server",
+  "private": true,
+  "description": "Postcard API (NestJS). Serves mock data for now, plus the built Angular client.",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "watch": "tsc -p tsconfig.json --watch --preserveWatchOutput",
+    "start": "node dist/server/src/main.js",
+    "start:watch": "node --watch dist/server/src/main.js"
+  },
+  "dependencies": {
+    "@nestjs/common": "^12.7.2",
+    "@nestjs/core": "^12.7.2",
+    "@nestjs/platform-express": "^12.7.2",
+    "@nestjs/serve-static": "^12.1.1",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.3",
+    "@types/node": "^24.10.0"
+  }
+}

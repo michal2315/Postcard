@@ -1,0 +1,19 @@
+<div class="row-top">
+  <span class="kind-icon" [style.color]="kindOption().color" [title]="kindOption().label">
+    <pc-icon [name]="kindOption().iconName" [size]="16" />
+  </span>
+  <span class="message">{{ feedback().message }}</span>
+</div>
+
+<div class="row-bottom">
+  <span class="reporter">{{ feedback().reporter.fullName }}</span>
+  <span>· {{ feedback().createdAt | relativeTime }}</span>
+  @if (showsApp()) {
+    <pc-app-tag [appId]="feedback().appId" />
+  }
+  <span class="flags">
+    <span class="status-icon" [style.color]="statusOption().color" [title]="statusOption().label">
+      <pc-icon [name]="statusOption().iconName" [size]="15" />
+    </span>
+  </span>
+</div>

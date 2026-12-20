@@ -1,0 +1,75 @@
+<div class="chart-header">
+  <div class="legend">
+    @for (series of series; track series.kind) {
+      <span class="legend-item"><span class="legend-key" [style.background]="series.color"></span>{{ series.label }}</span>
+    }
+  </div>
+</div>
+
+<div class="chart-area" #chartArea>
+  <svg [attr.width]="width()" [attr.height]="height()" role="img" aria-label="Open feedback per hour over the picked dates, by kind">
+    <g [attr.transform]="'translate(' + margin.left + ',' + margin.top + ')'">
+      @for (tick of yTicks(); track tick.value) {
+        <line class="grid" x1="0" [attr.x2]="plotWidth()" [attr.y1]="tick.y" [attr.y2]="tick.y" />
+        <text class="axis-label" x="-8" [attr.y]="tick.y" text-anchor="end" dominant-baseline="middle">{{ tick.value }}</text>
+      }
+      @for (tick of dayTicks(); track tick.x) {
+        <line class="day-tick" [attr.x1]="tick.x" [attr.x2]="tick.x" [attr.y1]="plotHeight()" [attr.y2]="plotHeight() + 4" />
+        <text class="axis-label" [attr.x]="tick.x" [attr.y]="plotHeight() + 18" text-anchor="middle">{{ tick.label }}</text>
+      }
+
+      @for (line of lines(); track line.kind) {
+        <path class="series-line" [attr.d]="line.path" [attr.stroke]="line.color" />
+      }
+
+      @for (label of endLabels(); track label.kind) {
+        @if (label.isNudged) {
+          <line class="leader" [attr.x1]="label.lineX + 5" [attr.y1]="label.lineY" [attr.x2]="label.lineX + 12" [attr.y2]="label.labelY" />
+        }
+        <circle class="end-dot" [attr.cx]="label.lineX" [attr.cy]="label.lineY" r="4" [attr.fill]="label.color" />
+        <text class="end-label" [attr.x]="label.lineX + 14" [attr.y]="label.labelY" dominant-baseline="middle">
+          <tspan class="end-value">{{ label.value }}</tspan> {{ label.label }}
+        </text>
+      }
+
+      @if (hovered(); as hovered) {
+        <line class="crosshair" [attr.x1]="hovered.x" [attr.x2]="hovered.x" y1="0" [attr.y2]="plotHeight()" />
+        @for (row of hovered.rows; track row.kind) {
+          <circle class="hover-dot" [attr.cx]="hovered.x" [attr.cy]="row.y" r="4" [attr.fill]="row.color" />
+        }
+      }
+
+      @if (isBusDriving()) {
+        <g pcBusRide [road]="busRoad()" (finished)="isBusDriving.set(false)"></g>
+      }
+
+      <rect
+        class="hit-area"
+        x="0"
+        y="0"
+        [attr.width]="plotWidth()"
+        [attr.height]="plotHeight()"
+        (pointermove)="onPointerMove($event)"
+        (pointerleave)="hoveredIndex.set(null)"
+      />
+    </g>
+  </svg>
+
+  @if (hovered(); as hovered) {
+    <div class="tooltip" [style.left.px]="hovered.tooltipLeft" [style.top.px]="margin.top">
+      <div class="tooltip-time">{{ hovered.time }}</div>
+      @for (row of hovered.rows; track row.kind) {
+        <div class="tooltip-row">
+          <span class="legend-key" [style.background]="row.color"></span>
+          <span>{{ row.label }}</span>
+          <span class="tooltip-value">{{ row.value }}</span>
+        </div>
+      }
+      <div class="tooltip-row tooltip-total">
+        <span></span>
+        <span>Total open</span>
+        <span class="tooltip-value">{{ hovered.total }}</span>
+      </div>
+    </div>
+  }
+</div>

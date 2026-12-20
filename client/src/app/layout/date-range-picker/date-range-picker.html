@@ -1,0 +1,51 @@
+<div class="date-range-picker" (pcCloseOnOutsideClick)="isOpen.set(false)">
+  <button
+    type="button"
+    class="range-button"
+    aria-haspopup="dialog"
+    [attr.aria-expanded]="isOpen()"
+    [attr.aria-label]="'Date range: ' + dateRangeState.label()"
+    (click)="toggle()"
+  >
+    <pc-icon name="clock" [size]="16" />
+    <span>{{ dateRangeState.label() }}</span>
+    <pc-icon name="chevron-down" [size]="14" class="caret" [class.open]="isOpen()" />
+  </button>
+
+  @if (isOpen()) {
+    <div class="popover date-popover" role="dialog" aria-label="Date range for every page">
+      <div class="presets">
+        @for (preset of presets; track preset.label) {
+          <button
+            type="button"
+            class="preset"
+            [class.selected]="dateRangeState.isPresetSelected(preset.days)"
+            (click)="choosePreset(preset.days)"
+          >
+            {{ preset.label }}
+            @if (dateRangeState.isPresetSelected(preset.days)) {
+              <pc-icon name="check" [size]="14" />
+            }
+          </button>
+        }
+      </div>
+
+      <div class="custom">
+        <div class="custom-title">Custom range</div>
+        <div class="custom-fields">
+          <label>
+            From
+            <input type="date" class="text-input" [value]="draftFrom()" [max]="draftTo() || null" (input)="draftFrom.set($any($event.target).value)" />
+          </label>
+          <label>
+            To
+            <input type="date" class="text-input" [value]="draftTo()" [min]="draftFrom() || null" (input)="draftTo.set($any($event.target).value)" />
+          </label>
+        </div>
+        <div class="popover-actions">
+          <button type="button" class="button primary" [disabled]="!draftFrom() && !draftTo()" (click)="applyCustom()">Apply</button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

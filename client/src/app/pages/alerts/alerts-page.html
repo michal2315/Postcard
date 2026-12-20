@@ -1,0 +1,351 @@
+<div class="page-content alerts-page">
+  <div class="page-header">
+    <h1 class="page-title">Alerts</h1>
+    <span class="muted">From new data in {{ appTheme().displayName }} to the alert reaching people.</span>
+    @if (overview(); as overview) {
+      <span class="overall" [style.color]="health[overview.status].color">
+        <pc-icon [name]="health[overview.status].iconName" [size]="15" />
+        @if (overview.status === 'ok') {
+          All good
+        } @else {
+          {{ stagesNeedingALook().length }} {{ stagesNeedingALook().length === 1 ? 'thing needs' : 'things need' }} a look
+        }
+      </span>
+      <button type="button" class="button" [attr.aria-pressed]="showDetails()" (click)="toggleDetails()">
+        <pc-icon name="layers" [size]="14" /> {{ showDetails() ? 'Hide details' : 'Show details' }}
+      </button>
+    }
+  </div>
+
+  @if (overview(); as overview) {
+    <!-- The pipeline, left to right, as it is right now. -->
+    <section class="pipeline" aria-label="Pipeline, right now">
+      <div class="source">
+        <pc-icon name="database" [size]="18" />
+        <strong>{{ appTheme().displayName }} DB</strong>
+        <span class="muted">new data</span>
+      </div>
+      @for (stage of mainStages(); track stage.id) {
+        <div class="arrow" aria-hidden="true"><pc-icon name="arrow-right" [size]="16" /></div>
+        <article class="stage card" [class.warning]="stage.status === 'warning'" [class.down]="stage.status === 'down'" [class.matcher]="stage.id === 'matcher'">
+          <header class="stage-header">
+            <span class="stage-icon"><pc-icon [name]="stageIcons[stage.id]" [size]="16" /></span>
+            <span class="stage-title" [title]="stage.subtitle">{{ stage.title }}</span>
+            <span class="stage-status" [style.color]="health[stage.status].color" [title]="health[stage.status].label">
+              <pc-icon [name]="health[stage.status].iconName" [size]="15" />
+            </span>
+          </header>
+          @if (showDetails()) {
+            <div class="stage-subtitle monospace">{{ stage.subtitle }}</div>
+          }
+          <div class="stage-headline">{{ stage.headline }}</div>
+          @if (stage.statusNote) {
+            <p class="stage-note">{{ stage.statusNote }}</p>
+          }
+          @if (showDetails()) {
+            <dl class="facts">
+              @for (fact of stage.facts; track fact.label) {
+                <dt>{{ fact.label }}</dt>
+                <dd>{{ fact.value }}</dd>
+              }
+            </dl>
+          }
+        </article>
+      }
+
+      @if (deadLetterStage(); as stage) {
+        <!-- Dead letters hang off the queue: messages it gave up on. -->
+        <div class="link deadletter-link" aria-hidden="true"><span>gives up</span></div>
+        <article class="stage card under deadletter" [class.warning]="stage.status === 'warning'" [class.down]="stage.status === 'down'">
+          <header class="stage-header">
+            <span class="stage-icon"><pc-icon [name]="stageIcons[stage.id]" [size]="16" /></span>
+            <span class="stage-title" [title]="stage.subtitle">{{ stage.title }}</span>
+            <span class="stage-status" [style.color]="health[stage.status].color" [title]="health[stage.status].label">
+              <pc-icon [name]="health[stage.status].iconName" [size]="15" />
+            </span>
+          </header>
+          @if (showDetails()) {
+            <div class="stage-subtitle monospace">{{ stage.subtitle }}</div>
+          }
+          <div class="stage-headline">{{ stage.headline }}</div>
+          @if (stage.statusNote) {
+            <p class="stage-note">{{ stage.statusNote }}</p>
+          }
+          @if (showDetails()) {
+            <dl class="facts">
+              @for (fact of stage.facts; track fact.label) {
+                <dt>{{ fact.label }}</dt>
+                <dd>{{ fact.value }}</dd>
+              }
+            </dl>
+          }
+        </article>
+      }
+
+      @if (cacheStage(); as stage) {
+        <!-- The rules cache sits under the alerts server, which reads from it while matching. -->
+        <div class="link cache-link" aria-hidden="true"><span>reads rules</span></div>
+        <article class="stage card under cache" [class.warning]="stage.status === 'warning'" [class.down]="stage.status === 'down'">
+          <header class="stage-header">
+            <span class="stage-icon"><pc-icon [name]="stageIcons[stage.id]" [size]="16" /></span>
+            <span class="stage-title" [title]="stage.subtitle">{{ stage.title }}</span>
+            <span class="stage-status" [style.color]="health[stage.status].color" [title]="health[stage.status].label">
+              <pc-icon [name]="health[stage.status].iconName" [size]="15" />
+            </span>
+          </header>
+          @if (showDetails()) {
+            <div class="stage-subtitle monospace">{{ stage.subtitle }}</div>
+          }
+          <div class="stage-headline">{{ stage.headline }}</div>
+          @if (stage.statusNote) {
+            <p class="stage-note">{{ stage.statusNote }}</p>
+          }
+          @if (showDetails()) {
+            <dl class="facts">
+              @for (fact of stage.facts; track fact.label) {
+                <dt>{{ fact.label }}</dt>
+                <dd>{{ fact.value }}</dd>
+              }
+            </dl>
+          }
+        </article>
+      }
+
+      <!-- The scheduled benchmark: test data sent through the whole pipeline, checked at each end. -->
+      <article class="stage card under benchmark" [class.warning]="selectedRun()?.status === 'slow'" [class.down]="selectedRun()?.status === 'failed'">
+        <header class="stage-header">
+          <span class="stage-icon"><pc-icon name="flask" [size]="16" /></span>
+          <span class="stage-title">Benchmark</span>
+          @if (selectedRun(); as run) {
+            <span class="stage-status" [style.color]="runStatuses[run.status].color" [title]="runStatuses[run.status].label">
+              <pc-icon [name]="runStatuses[run.status].iconName" [size]="15" />
+            </span>
+          }
+        </header>
+        @if (showDetails()) {
+        <div class="stage-subtitle">
+          {{ overview.benchmark.schedule }}
+          @if (overview.benchmark.nextRunAt) {
+            · next run {{ overview.benchmark.nextRunAt | exactTime }}
+          }
+        </div>
+        }
+        @if (selectedRun(); as run) {
+          <div class="benchmark-headline">
+            <span class="stage-headline">{{ passedCount(run) }} of {{ run.checks.length }} passed</span>
+            <span class="muted run-when" [title]="run.startedAt | exactTime">
+              {{ run === latestRun() ? 'last run' : 'run' }} {{ run.startedAt | relativeTime }} · took {{ formatSeconds(run.durationSeconds) }}
+            </span>
+          </div>
+          <div class="runs" role="list" aria-label="Benchmark runs in these dates, oldest first">
+            @for (candidate of overview.benchmark.runs; track candidate.id) {
+              <button type="button" role="listitem" class="run" [class]="candidate.status" [class.selected]="candidate === run"
+                [title]="(candidate.startedAt | exactTime) + ' · ' + passedCount(candidate) + ' of ' + candidate.checks.length + ' passed'"
+                [attr.aria-label]="(candidate.startedAt | exactTime) + ', ' + runStatuses[candidate.status].label"
+                (click)="selectedRunId.set(candidate.id)"></button>
+            }
+          </div>
+          @if (showDetails()) {
+          <ul class="checks">
+            @for (check of run.checks; track check.id) {
+              <li class="check" [class]="check.status" [title]="check.description + (check.note ? '\n\n' + check.note : '')">
+                <pc-icon [name]="checkIcons[check.status]" [size]="13" class="check-icon" />
+                <span class="check-name">{{ check.name }}</span>
+                <span class="check-measured">{{ check.measured ?? 'skipped' }}</span>
+              </li>
+            }
+          </ul>
+          }
+          @for (check of run.checks; track check.id) {
+            @if (check.status === 'failed' || check.status === 'slow') {
+              <p class="check-note" [style.color]="check.status === 'failed' ? 'var(--kind-bug)' : '#8a6200'"><strong>{{ check.name }}:</strong> {{ check.note }}</p>
+            }
+          }
+        } @else {
+          <p class="muted empty">No benchmark runs in these dates.</p>
+        }
+      </article>
+    </section>
+
+    <!-- Over the picked dates. -->
+    <section class="charts">
+      <article class="card panel">
+        <header class="panel-header">
+          <h3>Waiting in the queue</h3>
+          <span class="muted">{{ overview.totals.published.toLocaleString('en-US') }} published</span>
+        </header>
+        <pc-time-chart [times]="times()" [series]="backlogSeries()" ariaLabel="Messages waiting in the queue, per hour" />
+      </article>
+      <article class="card panel">
+        <header class="panel-header">
+          <h3>Time to alert</h3>
+          <span class="muted">
+            typical <strong>{{ formatSeconds(overview.totals.medianDelaySeconds) }}</strong> · worst hour
+            <strong>{{ formatSeconds(overview.totals.p95DelaySeconds) }}</strong>
+          </span>
+        </header>
+        <pc-time-chart [times]="times()" [series]="delaySeries()" [formatValue]="formatSeconds" ariaLabel="Time from new data to alert, per hour" />
+      </article>
+    </section>
+
+    <section class="charts">
+      <article class="card panel">
+        <header class="panel-header">
+          <h3>Dead letters</h3>
+          <span class="muted">{{ deadLettersInRange() }} in these dates · {{ overview.deadLetters.length }} still in {{ overview.deadLetterQueueName }}</span>
+        </header>
+        <pc-time-chart class="small-chart" [times]="times()" [series]="deadLetterSeries()" ariaLabel="Messages dead-lettered per hour" />
+        <div class="dead-letters">
+          @for (group of deadLetterGroups(); track group.key) {
+            <div class="dead-letter">
+              <span class="reason" [title]="deadLetterReasons[group.reason].hint">{{ deadLetterReasons[group.reason].label }}</span>
+              <span class="dead-letter-main">
+                <span class="dead-letter-error">
+                  {{ group.error }}
+                  @if (group.count > 1) {
+                    <span class="problem-count">×{{ group.count }}</span>
+                  }
+                </span>
+                <span class="muted dead-letter-meta monospace">
+                  {{ group.itemIds.length > 0 ? group.itemIds.slice(0, 3).join(', ') + (group.itemIds.length > 3 ? '…' : '') : 'no item id' }}
+                  · {{ group.deliveryCount }} {{ group.deliveryCount === 1 ? 'try' : 'tries' }}
+                </span>
+              </span>
+              <span class="muted problem-time" [title]="group.newestAt | exactTime">{{ group.newestAt | relativeTime }}</span>
+            </div>
+          } @empty {
+            <p class="muted empty">The dead-letter queue is empty.</p>
+          }
+        </div>
+        @if (overview.deadLetters.length > 0) {
+          <footer class="panel-actions">
+            <button type="button" class="button" disabled title="Coming later: needs a way to move messages back in RabbitMQ">Replay all</button>
+            <button type="button" class="button" disabled title="Coming later">Discard all</button>
+          </footer>
+        }
+      </article>
+
+      <article class="card panel">
+        <header class="panel-header">
+          <h3>Redis rules cache</h3>
+          <span class="muted">rule changes applied per day · <span class="down-key"></span> unreachable</span>
+        </header>
+        <pc-time-chart class="small-chart" [times]="cacheTimes()" [series]="cacheSeries()" [bands]="cacheDownBands()" ariaLabel="Rule changes applied to the Redis cache per hour, with outages shaded" />
+        <div class="outages">
+          @for (outage of overview.cacheOutages; track outage.start) {
+            <div class="outage">
+              <span class="outage-icon"><pc-icon name="ban" [size]="15" /></span>
+              <span>
+                <strong>Unreachable for {{ outage.minutes }} min</strong>
+                <span class="muted"> · the change stream caught up on {{ outage.changesCaughtUp }} rule changes once it was back</span>
+              </span>
+              <span class="muted problem-time" [title]="outage.start | exactTime">{{ outage.start | relativeTime }}</span>
+            </div>
+          } @empty {
+            <p class="muted empty">No outages in these dates.</p>
+          }
+        </div>
+      </article>
+    </section>
+
+    <section class="bottom">
+      <article class="card panel">
+        <header class="panel-header">
+          <h3>Problems</h3>
+          <span class="muted">
+            {{ overview.totals.notifications.toLocaleString('en-US') }} notifications ·
+            {{ overview.totals.emailsSent.toLocaleString('en-US') }} emails ({{ emailFailureRate().toFixed(1) }}% failed)
+          </span>
+        </header>
+        <div class="problems">
+          @for (problem of overview.problems; track problem.id) {
+            <div class="problem">
+              <span class="problem-icon" [style.color]="problem.severity === 'error' ? 'var(--kind-bug)' : 'var(--kind-confusing)'">
+                <pc-icon [name]="stageIcons[problem.stage]" [size]="15" />
+              </span>
+              <span class="problem-message">
+                {{ problem.message }}
+                @if (problem.count > 1) {
+                  <span class="problem-count">×{{ problem.count }}</span>
+                }
+              </span>
+              <span class="muted problem-time" [title]="problem.at | exactTime">{{ problem.at | relativeTime }}</span>
+            </div>
+          } @empty {
+            <p class="muted empty">No problems in these dates.</p>
+          }
+        </div>
+      </article>
+
+      <article class="card panel">
+        <header class="panel-header">
+          <h3>Trace an item</h3>
+          <span class="muted">Why did (or didn't) someone get an alert?</span>
+        </header>
+
+        <!-- The list and an item's journey slide sideways: the journey comes in from the right, Back slides it away again. -->
+        <div class="trace-views">
+          @if (tracedItemId()) {
+            <div class="trace-view" animate.enter="trace-in-from-right" animate.leave="trace-out-to-right">
+              <button type="button" class="button back-button" (click)="closeTrace()">
+                <pc-icon name="arrow-right" [size]="14" class="back-arrow" /> Back to recent items
+              </button>
+              @if (traceResource.value(); as trace) {
+                <div class="trace-title">
+                  <strong>{{ trace.itemTitle }}</strong>
+                  <span class="monospace muted">{{ trace.itemId }}</span>
+                  <span class="outcome" [style.color]="outcomes[trace.outcome].color">{{ outcomes[trace.outcome].label }}</span>
+                </div>
+                <ol class="timeline">
+                  @for (step of trace.steps; track $index) {
+                    <li class="step" [class]="step.status">
+                      <span class="step-dot"><pc-icon [name]="stageIcons[step.stage]" [size]="13" /></span>
+                      <span class="step-time monospace">{{ sinceStart(trace, step.at) }}</span>
+                      <div class="step-text">
+                        <div class="step-title">{{ step.title }}</div>
+                        @if (step.detail) {
+                          <div class="step-detail">{{ step.detail }}</div>
+                        }
+                      </div>
+                    </li>
+                  }
+                </ol>
+              } @else if (traceResource.error()) {
+                <p class="muted empty">No recent item with that id in the picked dates.</p>
+              } @else {
+                <pc-postcard-loader [compact]="true" />
+              }
+            </div>
+          } @else {
+            <div class="trace-view" [animate.enter]="hasOpenedTrace() ? 'trace-in-from-left' : ''" animate.leave="trace-out-to-left">
+              <form class="trace-search" (submit)="$event.preventDefault(); traceTypedItem()">
+                <label class="search">
+                  <pc-icon name="search" [size]="15" />
+                  <input type="search" placeholder="Item id, e.g. {{ overview.recentItems[0]?.itemId }}" aria-label="Item id"
+                    [value]="traceSearch()" (input)="traceSearch.set($any($event.target).value)" />
+                </label>
+                <button type="submit" class="button">Trace</button>
+              </form>
+              <div class="recent">
+                @for (item of overview.recentItems; track item.itemId) {
+                  <button type="button" class="recent-item" (click)="openTrace(item.itemId)">
+                    <span class="recent-main">
+                      <span class="recent-title">{{ item.itemTitle }}</span>
+                      <span class="muted recent-meta"><span class="monospace">{{ item.itemId }}</span> · {{ item.createdAt | relativeTime }}</span>
+                    </span>
+                    <span class="outcome" [style.color]="outcomes[item.outcome].color">{{ outcomes[item.outcome].label }}</span>
+                    <pc-icon name="arrow-right" [size]="14" class="recent-arrow" />
+                  </button>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      </article>
+    </section>
+  } @else if (overviewResource.error()) {
+    <p class="muted">Alerts are only available for Smalltalk and Oneshot.</p>
+  } @else {
+    <pc-postcard-loader />
+  }
+</div>

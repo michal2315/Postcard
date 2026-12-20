@@ -1,0 +1,17 @@
+:host {
+  display: block; padding: 10px 14px; border-bottom: 1px solid var(--line); border-left: 3px solid transparent; cursor: pointer;
+}
+:host(:hover) { background: var(--background); }
+:host(.selected) { background: var(--theme-accent-soft); border-left-color: var(--theme-accent); }
+:host(.done) { opacity: 0.45; }
+
+.row-top { display: flex; gap: 8px; align-items: flex-start; }
+.kind-icon { margin-top: 1px; }
+.message {
+  flex: 1; min-width: 0; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  line-height: 1.4;
+}
+.row-bottom { display: flex; align-items: center; gap: 6px; margin-top: 6px; padding-left: 24px; font-size: 11px; color: var(--gray); }
+.reporter { color: var(--navy); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.flags { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; color: var(--gray); }
+.status-icon { display: inline-flex; }

@@ -1,0 +1,21 @@
+{
+  "name": "postcard",
+  "private": true,
+  "description": "Postcard: one place to read and triage feedback from all of the team's apps.",
+  "engines": {
+    "node": ">=24"
+  },
+  "workspaces": [
+    "server",
+    "client"
+  ],
+  "scripts": {
+    "build": "npm run build -w client && npm run build -w server",
+    "start": "npm run build && npm run start -w server",
+    "dev": "npm run build && concurrently --names client,server,api --prefix-colors magenta,blue,green \"npm run watch -w client\" \"npm run watch -w server\" \"npm run start:watch -w server\""
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1",
+    "typescript": "~6.0.0"
+  }
+}

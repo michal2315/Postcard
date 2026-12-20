@@ -1,0 +1,39 @@
+<div class="app-switcher" (pcCloseOnOutsideClick)="isOpen.set(false)">
+  <!-- The logo and "Postcards from" go back to the dashboard. -->
+  <a class="home-link" routerLink="/feedback" queryParamsHandling="preserve" title="Feedback queue">
+    <pc-flying-logo [logoPath]="appScopeState.selectedTheme().logoPath" />
+    <span class="product-name">Postcards from</span>
+  </a>
+  <button
+    #appButton
+    type="button"
+    class="current-app"
+    aria-haspopup="listbox"
+    aria-label="Choose an app"
+    [attr.aria-expanded]="isOpen()"
+    (click)="isOpen.set(!isOpen())"
+  >
+    <span class="app-name">{{ appScopeState.selectedTheme().displayName }}</span>
+    <pc-icon name="chevron-down" [size]="16" class="caret" [class.open]="isOpen()" />
+  </button>
+
+  @if (isOpen()) {
+    <ul class="popover menu" role="listbox" aria-label="Choose an app">
+      @for (entry of menuEntries; track entry.appScope) {
+        <li
+          role="option"
+          [attr.aria-selected]="entry.appScope === appScopeState.selectedScope()"
+          [class.selected]="entry.appScope === appScopeState.selectedScope()"
+          (click)="choose(entry.appScope)"
+        >
+          <img [src]="entry.theme.logoPath" alt="" width="28" height="28" />
+          <span class="entry-name">{{ entry.theme.displayName }}</span>
+          @if (entry.description) {
+            <span class="muted">{{ entry.description }}</span>
+          }
+          <span class="swatch" [style.background]="'linear-gradient(120deg, ' + entry.theme.gradientStart + ', ' + entry.theme.gradientEnd + ')'"></span>
+        </li>
+      }
+    </ul>
+  }
+</div>

@@ -1,0 +1,13 @@
+/* A faint, flat wash of the app's colour: tells you which app you are in without shouting. */
+.top-bar {
+  display: flex; align-items: center; gap: 12px; padding: 8px 16px; color: var(--navy); position: relative; z-index: 20;
+  background: var(--theme-accent-soft); border-bottom: 1px solid color-mix(in srgb, var(--theme-accent) 18%, transparent);
+  transition: background var(--theme-transition), border-color var(--theme-transition);
+}
+.spacer { flex: 1; }
+.refresh-button {
+  display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: 8px; padding: 5px 12px;
+  background: var(--surface); color: var(--navy); transition: border-color 0.15s ease, background 0.15s ease;
+}
+.refresh-button:hover { border-color: var(--gray); }
+.last-refreshed { font-size: 12px; color: var(--gray); min-width: 84px; white-space: nowrap; font-variant-numeric: tabular-nums; }

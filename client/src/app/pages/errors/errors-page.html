@@ -1,0 +1,138 @@
+<div class="errors-page" [class.board-mode]="viewMode() === 'board'">
+  <div class="toolbar">
+    <div class="view-toggle" role="group" aria-label="View">
+      <button type="button" [class.active]="viewMode() === 'list'" (click)="switchView('list')" title="List">
+        <pc-icon name="list" [size]="16" />
+      </button>
+      <button type="button" [class.active]="viewMode() === 'board'" (click)="switchView('board')" title="Board">
+        <pc-icon name="board" [size]="16" />
+      </button>
+    </div>
+
+    <label class="search">
+      <pc-icon name="search" [size]="15" />
+      <input
+        type="search"
+        placeholder="Search message or page…"
+        aria-label="Search errors"
+        [value]="searchText()"
+        (input)="searchText.set($any($event.target).value)"
+      />
+    </label>
+
+    <div class="sort-wrap" (pcCloseOnOutsideClick)="isSortMenuOpen.set(false)">
+      <button
+        type="button"
+        class="sort-button"
+        [class.active]="filters().sort !== 'most-recent'"
+        [title]="'Sort: ' + currentSort().label"
+        [attr.aria-label]="'Sort: ' + currentSort().label"
+        aria-haspopup="listbox"
+        [attr.aria-expanded]="isSortMenuOpen()"
+        (click)="isSortMenuOpen.set(!isSortMenuOpen())"
+      >
+        <pc-icon name="sort" [size]="16" />
+      </button>
+      @if (isSortMenuOpen()) {
+        <div class="popover sort-menu" role="listbox" aria-label="Sort by">
+          @for (option of sortOptions; track option.value) {
+            <button
+              type="button"
+              role="option"
+              class="sort-option"
+              [class.on]="option.value === filters().sort"
+              [attr.aria-selected]="option.value === filters().sort"
+              (click)="chooseSort(option.value)"
+            >
+              <pc-icon [name]="option.iconName" [size]="15" />
+              <span class="sort-text">
+                <span>{{ option.label }}</span>
+                <span class="muted sort-hint">{{ option.hint }}</span>
+              </span>
+              @if (option.value === filters().sort) {
+                <pc-icon name="check" [size]="14" class="tick" />
+              }
+            </button>
+          }
+        </div>
+      }
+    </div>
+
+    <pc-filter-menu
+      [categories]="filterCategories"
+      [values]="filters()"
+      switchLabel="Hide fixed & ignored"
+      [isSwitchOn]="filters().hideResolved"
+      [activeCount]="activeFilterCount()"
+      (valueChange)="changeFilter($event.key, $event.value)"
+      (switchChange)="changeFilter('hideResolved', $event)"
+      (clearAll)="clearFilters()"
+    />
+  </div>
+
+  <!-- Same view switch as the feedback page: the board sweeps in from the left; going back, the list slides in from the right. -->
+  <div class="view-area">
+    @if (viewMode() === 'list') {
+      <div class="master-detail" [animate.enter]="hasSwitchedView() ? 'view-slide-in-from-right' : ''" animate.leave="view-hold-under">
+        <div class="list-pane">
+          <div class="list-frame scroll-shadows" [class.shadow-top]="listFade.canScrollUp()" [class.shadow-bottom]="listFade.canScrollDown()">
+            <div class="list-scroll" role="listbox" aria-label="Errors" pcScrollFade #listFade="pcScrollFade">
+              @for (errorGroup of visibleErrorGroups(); track errorGroup.fingerprint) {
+                <pc-error-list-item
+                  [id]="'error-' + errorGroup.fingerprint"
+                  [errorGroup]="errorGroup"
+                  [isSelected]="errorGroup.fingerprint === selectedFingerprint()"
+                  [showsApp]="isShowingAllApps()"
+                  (click)="selectedFingerprint.set(errorGroup.fingerprint)"
+                />
+              } @empty {
+                @if (errorGroupsResource.status() === 'loading') {
+                  <pc-postcard-loader />
+                } @else {
+                  <pc-random-postcard kind="no-results" />
+                }
+              }
+            </div>
+          </div>
+          <div class="list-footer">
+            {{ visibleErrorGroups().length }} shown
+            @if (hiddenResolvedCount() > 0) {
+              · <button type="button" class="link-button" (click)="changeFilter('hideResolved', false)">{{ hiddenResolvedCount() }} fixed or ignored hidden</button>
+            }
+            · <kbd>↑</kbd> <kbd>↓</kbd> move
+          </div>
+        </div>
+
+        <div class="detail-pane">
+          @if (selectedErrorGroup(); as errorGroup) {
+            <pc-error-detail
+              [errorGroup]="errorGroup"
+              [detail]="latestDetail()"
+              [isLoading]="detailResource.isLoading()"
+              [showsApp]="isShowingAllApps()"
+              (statusChange)="changeStatus({ fingerprint: errorGroup.fingerprint, status: $event })"
+            />
+          } @else {
+            <div class="empty-state">
+              <pc-icon name="errors" [size]="28" />
+              <p>Pick an error on the left.</p>
+              <p class="muted">These are caught by the apps on their own: nobody had to report them.</p>
+            </div>
+          }
+        </div>
+      </div>
+    } @else {
+      <pc-error-board
+        [animate.enter]="hasSwitchedView() ? 'view-sweep-in' : ''"
+        animate.leave="view-slide-out-left"
+        [errorGroups]="boardErrorGroups()"
+        [showsApp]="isShowingAllApps()"
+        [openFingerprint]="boardOpenFingerprint()"
+        [detail]="latestDetail()"
+        [isDetailLoading]="detailResource.isLoading()"
+        (openChange)="boardOpenFingerprint.set($event)"
+        (statusChange)="changeStatus($event)"
+      />
+    }
+  </div>
+</div>

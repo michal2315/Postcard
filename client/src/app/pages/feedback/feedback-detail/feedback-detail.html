@@ -1,0 +1,61 @@
+<!-- The feedback itself leads; who sent it and when is secondary. -->
+<header class="detail-header">
+  <div class="headline">
+    <h2 class="message">{{ feedback().message }}</h2>
+    <pc-kind-badge class="kind" [kind]="feedback().kind" />
+    <div class="header-actions">
+      <button type="button" class="button jira" disabled title="Jira isn't connected yet">Send to Jira</button>
+    </div>
+  </div>
+  <div class="byline">
+    <span class="reporter-name">{{ feedback().reporter.fullName }}</span>
+    <span class="dot">·</span>
+    <span>{{ feedback().reporter.department }}</span>
+    <span class="dot">·</span>
+    <span [title]="feedback().createdAt | exactTime">{{ feedback().createdAt | relativeTime }}, {{ feedback().createdAt | exactTime }}</span>
+    @if (showsApp()) {
+      <pc-app-tag [appId]="feedback().appId" />
+    }
+    <pc-menu-picker
+      class="status-picker"
+      label="Status"
+      [options]="statusOptions"
+      [selectedValue]="feedback().triage.status"
+      (selectionChange)="changeStatus($event)"
+    />
+  </div>
+</header>
+
+@if (detailResource.value(); as detail) {
+  <pc-context-tabs [detail]="detail" />
+} @else if (detailResource.isLoading()) {
+  <pc-postcard-loader [compact]="true" />
+}
+
+<!-- The screenshot is there when wanted, out of the way otherwise. -->
+<section class="screenshot-section">
+  @if (feedback().hasScreenshot) {
+    <button type="button" class="button screenshot-toggle" [attr.aria-expanded]="isScreenshotShown()" (click)="isScreenshotShown.update((shown) => !shown)">
+      <pc-icon name="image" [size]="15" />
+      {{ isScreenshotShown() ? 'Hide screenshot' : 'Show screenshot' }}
+      <pc-icon name="chevron-down" [size]="14" class="toggle-caret" [class.open]="isScreenshotShown()" />
+    </button>
+    @if (isScreenshotShown()) {
+      <img
+        class="screenshot"
+        animate.enter="screenshot-in"
+        [src]="screenshotUrl()"
+        alt="Screenshot of the page when the feedback was sent"
+        (click)="isScreenshotEnlarged.set(true)"
+      />
+    }
+  } @else {
+    <p class="muted no-screenshot">No screenshot was captured.</p>
+  }
+</section>
+
+@if (isScreenshotEnlarged()) {
+  <div class="lightbox" (click)="isScreenshotEnlarged.set(false)">
+    <img [src]="screenshotUrl()" alt="Screenshot, enlarged" />
+  </div>
+}

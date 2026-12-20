@@ -1,0 +1,90 @@
+<div class="feedback-page" [class.board-mode]="viewMode() === 'board'">
+  <div class="toolbar">
+    <div class="view-toggle" role="group" aria-label="View">
+      <button type="button" [class.active]="viewMode() === 'list'" (click)="switchView('list')" title="Queue">
+        <pc-icon name="list" [size]="16" />
+      </button>
+      <button type="button" [class.active]="viewMode() === 'board'" (click)="switchView('board')" title="Board">
+        <pc-icon name="board" [size]="16" />
+      </button>
+    </div>
+
+    <label class="search">
+      <pc-icon name="search" [size]="15" />
+      <input
+        type="search"
+        placeholder="Search message, person, page…"
+        aria-label="Search feedback"
+        [value]="searchText()"
+        (input)="searchText.set($any($event.target).value)"
+      />
+    </label>
+
+    <pc-filter-menu
+      [categories]="filterCategories"
+      [values]="filters()"
+      switchLabel="Hide done"
+      [isSwitchOn]="filters().hideHandled"
+      [activeCount]="activeFilterCount()"
+      (valueChange)="changeFilter($event.key, $event.value)"
+      (switchChange)="changeFilter('hideHandled', $event)"
+      (clearAll)="filters.set(NO_FILTERS)"
+    />
+  </div>
+
+  <!--
+    Switching views. Queue → board: the board sweeps in from the left over the queue.
+    Board → queue: the board slides out to the left while the queue slides in from the right.
+    Nothing animates on the first load.
+  -->
+  <div class="view-area">
+    @if (viewMode() === 'list') {
+      <div class="master-detail" [animate.enter]="hasSwitchedView() ? 'view-slide-in-from-right' : ''" animate.leave="view-hold-under">
+        <div class="list-pane">
+          <div class="list-frame scroll-shadows" [class.shadow-top]="listFade.canScrollUp()" [class.shadow-bottom]="listFade.canScrollDown()">
+            <div class="list-scroll" role="listbox" aria-label="Feedback" pcScrollFade #listFade="pcScrollFade">
+              @for (feedback of visibleFeedback(); track feedback.id) {
+                <pc-feedback-list-item
+                  [id]="'feedback-' + feedback.id"
+                  [feedback]="feedback"
+                  [isSelected]="feedback.id === selectedFeedbackId()"
+                  [showsApp]="isShowingAllApps()"
+                  (click)="selectedFeedbackId.set(feedback.id)"
+                />
+              } @empty {
+                @if (feedbackResource.status() === 'loading') {
+                  <pc-postcard-loader />
+                } @else {
+                  <pc-random-postcard kind="no-results" />
+                }
+              }
+            </div>
+          </div>
+          <div class="list-footer">
+            {{ visibleFeedback().length }} shown · <kbd>↑</kbd> <kbd>↓</kbd> move · <kbd>D</kbd> done
+          </div>
+        </div>
+
+          <div class="detail-pane">
+            @if (selectedFeedback(); as feedback) {
+              <pc-feedback-detail
+                [feedback]="feedback"
+                [showsApp]="isShowingAllApps()"
+                (triageChange)="updateTriage($event)"
+              />
+            } @else {
+              <div class="empty-state">Pick a message on the left.</div>
+            }
+          </div>
+        </div>
+      } @else {
+        <pc-feedback-board
+          [animate.enter]="hasSwitchedView() ? 'view-sweep-in' : ''"
+          animate.leave="view-slide-out-left"
+          [feedbackList]="visibleFeedback()"
+          [showsApp]="isShowingAllApps()"
+          (triageChange)="updateTriage($event)"
+        />
+      }
+    </div>
+  </div>

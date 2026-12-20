@@ -1,0 +1,68 @@
+<div class="filter-wrap" (pcCloseOnOutsideClick)="isOpen.set(false)">
+  <button
+    type="button"
+    class="filter-button"
+    [class.active]="activeCount() > 0"
+    aria-label="Filters"
+    title="Filters"
+    [attr.aria-expanded]="isOpen()"
+    (click)="isOpen.set(!isOpen())"
+  >
+    <pc-icon name="filter" [size]="16" />
+    @if (activeCount() > 0) {
+      <span class="filter-count">{{ activeCount() }}</span>
+    }
+  </button>
+
+  @if (isOpen()) {
+    <div class="popover filter-popover" role="dialog" aria-label="Filters">
+      <div class="panes">
+        <!-- Left: what to filter by, with what is picked now. -->
+        <nav class="categories" aria-label="Filter by">
+          @for (category of categorySummaries(); track category.key) {
+            <button type="button" class="category" [class.open]="category.isOpen" (click)="openCategoryKey.set(category.key)">
+              <span class="category-name">{{ category.title }}</span>
+              <span class="category-value" [class.filtered]="category.isFiltered">{{ category.currentLabel }}</span>
+            </button>
+          }
+        </nav>
+
+        <!-- Right: the choices for that one. -->
+        <div class="options" role="listbox" [attr.aria-label]="openCategoryTitle()">
+          @for (option of openOptions(); track option.label) {
+            <button
+              type="button"
+              role="option"
+              class="option"
+              [class.on]="option.isSelected"
+              [attr.aria-selected]="option.isSelected"
+              (click)="choose(option.value)"
+            >
+              <span class="option-icon" [style.color]="option.color">
+                <pc-icon [name]="option.iconName" [size]="15" />
+              </span>
+              {{ option.label }}
+              @if (option.isSelected) {
+                <pc-icon name="check" [size]="14" class="tick" />
+              }
+            </button>
+          }
+        </div>
+      </div>
+
+      <footer class="filter-footer">
+        <label class="switch-row">
+          <input
+            type="checkbox"
+            role="switch"
+            class="switch"
+            [checked]="isSwitchOn()"
+            (change)="switchChange.emit($any($event.target).checked)"
+          />
+          {{ switchLabel() }}
+        </label>
+        <button type="button" class="clear-all" [disabled]="activeCount() === 0" (click)="clearAll.emit()">Clear all</button>
+      </footer>
+    </div>
+  }
+</div>

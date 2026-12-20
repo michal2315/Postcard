@@ -1,0 +1,28 @@
+<div class="dashboard">
+  @if (summary(); as summary) {
+    <div class="overview">
+      <section class="card panel chart-panel">
+        <div class="panel-heading">
+          <h2 class="panel-title chart-title" (dblclick)="openFeedbackChart.startBusRide()">Open feedback over time</h2>
+          <span class="muted panel-subtitle">Counted every hour</span>
+        </div>
+        <pc-open-feedback-chart #openFeedbackChart class="chart" [points]="summary.openFeedbackByHour" />
+      </section>
+
+      <section class="card panel status-panel">
+        <h2 class="panel-title">Open by status</h2>
+        <div class="total">
+          <span class="total-value">{{ summary.stats.openFeedback }}</span>
+          <span class="muted">open, of {{ summary.stats.reported }} reported in these dates</span>
+        </div>
+        <pc-bar-list [items]="openByStatus()" />
+      </section>
+    </div>
+  } @else if (isServerOutdated()) {
+    <div class="empty-state">The server is running an older version. Restart it to see the dashboard.</div>
+  } @else if (summaryResource.error()) {
+    <div class="empty-state">Couldn't load the dashboard. Check that the server is running.</div>
+  } @else {
+    <pc-postcard-loader />
+  }
+</div>
