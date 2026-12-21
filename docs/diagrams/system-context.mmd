@@ -1,0 +1,22 @@
+flowchart LR
+  subgraph apps["Tracked apps (Summer, Smalltalk, Redbook, Oneshot)"]
+    browser["App in the browser<br/>Angular + postcard-common widget"]
+    appserver["App server<br/>NestJS, logs to stdout"]
+  end
+  team(["Team members"])
+  um["user-monitor service"]
+  collector["OpenShift log collector"]
+  es[("Elasticsearch<br/>logs-openshift.otel-*<br/>events index")]
+  jira[("Jira Server / Data Center<br/>feedback and statuses")]
+  mongo[("MongoDB<br/>teams collection")]
+  subgraph postcard["Postcard (one Node process)"]
+    client["Angular client<br/>served by the server"]
+    server["NestJS server<br/>/api"]
+  end
+  browser -- "POST /api/feedback" --> server
+  browser -- "user events" --> um --> es
+  appserver -- "JSON log lines" --> collector --> es
+  team --> client --> server
+  server -- "_search (read only)" --> es
+  server -- "REST v2: create, read, transition, edit" --> jira
+  server -- "teams" --> mongo

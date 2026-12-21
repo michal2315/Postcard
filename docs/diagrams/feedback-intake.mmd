@@ -1,0 +1,20 @@
+sequenceDiagram
+  actor U as App user
+  participant W as Feedback widget (in the app)
+  participant P as Postcard server
+  participant T as TeamsService
+  participant J as Jira
+  participant M as user-monitor service
+  U->>W: Feedback button
+  W->>W: captureScreenshot() if configured
+  U->>W: kind, message, point at element, Send
+  W->>P: POST /api/feedback (FeedbackSubmission JSON)
+  P->>P: readSubmission, readScreenshot (400 on bad input)
+  P->>T: jiraFor(app)
+  T-->>P: projectKey (503 if none)
+  P->>J: POST /rest/api/2/issue
+  J-->>P: key
+  P->>J: POST /issue/{key}/attachments (screenshot, context.json)
+  P-->>W: 201 { id, issueKey, issueUrl }
+  W->>M: POST /api/event "feedback submitted"
+  W-->>U: Thanks! The team got it (KEY)

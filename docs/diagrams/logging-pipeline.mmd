@@ -1,0 +1,10 @@
+flowchart LR
+  subgraph app["App server pod"]
+    code["Nest code"] --> logger["winston + ecsFormat<br/>or PostcardLogger"]
+  end
+  logger -- "one JSON line per call, stdout" --> col["OpenShift collector"]
+  col -- "wraps line: parsed.*, body.text,<br/>resource.attributes" --> idx[("logs-openshift.otel-&lt;project&gt;-&lt;env&gt;")]
+  idx -- "level in warn, error, fatal<br/>project in apps + summer-extension" --> els["ElasticLogStore"]
+  ev[("events index<br/>parsed.event.name, parsed.event.data")] -- "client error, request failed,<br/>rage click, dead click" --> els
+  els --> occ["occurrencesFromLogs<br/>template + fingerprint"]
+  occ --> grp["ErrorsService<br/>groups by fingerprint"]
