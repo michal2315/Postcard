@@ -5,6 +5,7 @@ import type { FeedbackSummary, Triage } from '@postcard/shared';
 import { injectListQuery } from '../../core/api/list-query';
 import { AppScopeState } from '../../core/app-scope/app-scope-state';
 import { reloadOnRefresh } from '../../core/refresh/refresh-ticker';
+import { BoardLink } from '../../shared/board-link/board-link';
 import { Icon } from '../../shared/icon/icon';
 import { FeedbackApi, type TriageChange } from './feedback-api';
 import { FeedbackBoard } from './feedback-board/feedback-board';
@@ -14,7 +15,7 @@ import { FilterMenu } from '../../shared/filter-menu/filter-menu';
 import { FeedbackListItem } from './feedback-list-item/feedback-list-item';
 import { RandomPostcard } from '../../shared/random-postcard/random-postcard';
 import { PostcardLoader } from '../../shared/postcard-loader/postcard-loader';
-import { SaveError, statusErrorMessage } from '../../shared/save-error/save-error';
+import { jiraErrorMessage, SaveError } from '../../shared/save-error/save-error';
 import { ScrollFade } from '../../shared/scroll-fade';
 
 type ViewMode = 'list' | 'board';
@@ -25,7 +26,7 @@ type ViewMode = 'list' | 'board';
  */
 @Component({
   selector: 'pc-feedback-page',
-  imports: [Icon, FeedbackListItem, FeedbackDetail, FeedbackBoard, FilterMenu, PostcardLoader, RandomPostcard, SaveError, ScrollFade],
+  imports: [BoardLink, Icon, FeedbackListItem, FeedbackDetail, FeedbackBoard, FilterMenu, PostcardLoader, RandomPostcard, SaveError, ScrollFade],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './feedback-page.html',
   styleUrl: './feedback-page.css',
@@ -111,7 +112,7 @@ export class FeedbackPage {
     try {
       savedTriage = await this.feedbackApi.updateTriage(feedbackId, update);
     } catch (error) {
-      this.statusError.set(statusErrorMessage(error));
+      this.statusError.set(jiraErrorMessage(error));
       return;
     }
     this.feedbackResource.update((feedbackList) =>

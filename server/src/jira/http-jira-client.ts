@@ -350,3 +350,5 @@ function toIssue(raw: RawIssue, epicField: string | null): JiraIssue {
 }
 
 function browseUrl(key: string): string {
+  return `${JIRA_CONFIG.url}/browse/${key}`;
+}

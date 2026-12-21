@@ -1,0 +1,53 @@
+<div class="wrap" (pcCloseOnOutsideClick)="isOpen() && close()">
+  <button #trigger type="button" class="trigger" [disabled]="disabled()" [attr.aria-label]="'Change ' + label().toLowerCase()" [attr.aria-expanded]="isOpen()" aria-haspopup="listbox" (click)="toggle()">
+    <ng-content />
+  </button>
+
+  @if (isOpen()) {
+    <div class="popover menu" (keydown)="onKeyDown($event)">
+      <label class="search">
+        <pc-icon name="search" [size]="14" />
+        <input
+          #searchBox
+          type="text"
+          autocomplete="off"
+          role="combobox"
+          aria-expanded="true"
+          [attr.aria-label]="'Search ' + label().toLowerCase()"
+          placeholder="Search…"
+          [value]="text()"
+          (input)="type(searchBox.value)"
+        />
+      </label>
+
+      <ul role="listbox" [attr.aria-label]="label()" [class.loading]="state() === 'loading'">
+        @for (option of options(); track option.value) {
+          <li
+            role="option"
+            [attr.aria-selected]="option.value === selectedValue()"
+            [class.active]="$index === activeIndex()"
+            [class.selected]="option.value === selectedValue()"
+            (mouseenter)="activeIndex.set($index)"
+            (click)="pick(option)"
+          >
+            @if (iconFor()?.(option); as icon) {
+              <pc-icon [name]="icon.name" [size]="14" [style.color]="icon.color" />
+            }
+            <span class="option-label">{{ option.label }}</span>
+            @if (option.hint; as hint) {
+              <span class="option-hint" [title]="hint">{{ hint }}</span>
+            }
+          </li>
+        } @empty {
+          @if (state() !== 'loading') {
+            <li class="message">{{ state() === 'failed' ? "Jira didn't answer." : 'Nothing found.' }}</li>
+          }
+        }
+      </ul>
+
+      @if (clearLabel() && selectedValue() !== null) {
+        <button type="button" class="clear" (click)="clear()">{{ clearLabel() }}</button>
+      }
+    </div>
+  }
+</div>

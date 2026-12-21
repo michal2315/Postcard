@@ -15,6 +15,7 @@ import type {
 } from '@postcard/shared';
 import { AppTag } from '../../../shared/app-tag/app-tag';
 import { Icon } from '../../../shared/icon/icon';
+import { JiraFields } from '../../../shared/jira-fields/jira-fields';
 import { JiraLink } from '../../../shared/jira-link/jira-link';
 import { KindBadge } from '../../../shared/kind-badge/kind-badge';
 import { TRIAGE_STATUS_OPTIONS } from '../../../shared/labels';
@@ -27,7 +28,7 @@ import { PostcardLoader } from '../../../shared/postcard-loader/postcard-loader'
 /** Everything about one piece of feedback, plus the triage controls. */
 @Component({
   selector: 'pc-feedback-detail',
-  imports: [JiraLink, KindBadge, MenuPicker, ContextTabs, AppTag, Icon, ExactTimePipe, RelativeTimePipe, PostcardLoader],
+  imports: [JiraFields, JiraLink, KindBadge, MenuPicker, ContextTabs, AppTag, Icon, ExactTimePipe, RelativeTimePipe, PostcardLoader],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './feedback-detail.html',
   styleUrl: './feedback-detail.css',

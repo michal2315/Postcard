@@ -1,16 +1,11 @@
 import type { OptionalPageId } from '@postcard/shared';
 
-/**
- * What the admin page manages. Client-only for now: there is no backend yet,
- * so these live in the browser (see admin-directory.ts).
- */
+export type { Team } from '@postcard/shared';
 
-/** People get a team's access through its AD group, which ADFS sends at login. */
-export interface Team {
-  id: string;
-  name: string;
-  adGroup: string;
-}
+/**
+ * What the admin page manages. Teams come from the server; apps have no backend yet,
+ * so they live in the browser (see admin-directory.ts).
+ */
 
 export interface ManagedApp {
   id: string;

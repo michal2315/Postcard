@@ -15,6 +15,10 @@ npm run dev        # same, but rebuilds and restarts when files change
 
 Set `PORT` to use another port.
 
+Without settings, Postcard runs on made-up data. To connect it, copy `server/.env.example` to `server/.env`:
+Mongo (teams), Jira (feedback, error statuses) and Elasticsearch (error events) each switch from fake to real when
+their address is set.
+
 ## How it's laid out
 
 | Folder | What's in it |
@@ -26,6 +30,13 @@ Set `PORT` to use another port.
 | `client/src/app/layout` | Top bar, app switcher, side navigation, page settings dialog |
 | `client/src/app/pages` | One folder per page |
 | `client/src/app/shared` | Small reusable pieces: icons, labels, badges, pickers |
+
+## Jira
+
+- Each feedback item and each error group is one Jira issue. Error issues are only opened for production.
+- The component is the app. The team that owns the app decides the project (Admin → Teams).
+- The description has the team's notes on top and what Postcard captured below. Postcard only edits the notes.
+- Board filters: `labels = postcard-feedback` and `labels = postcard-error`, plus the project.
 
 ## Common changes
 
@@ -39,5 +50,5 @@ Set `PORT` to use another port.
 
 ## Not done yet
 
-- No login: anyone who can reach the server can use it.
+- No login: anyone who can reach the server can use it, and change teams.
 - Triage notes and page settings live in memory, so they reset when the server restarts.

@@ -2,8 +2,8 @@
   <div class="page-header">
     <h1 class="page-title">Admin</h1>
     <span class="muted">The apps Postcard tracks and the teams that own them.</span>
-    <span class="mock-note" title="There's no backend yet: changes last until you reload the page.">
-      <pc-icon name="flask" [size]="13" /> Sample data
+    <span class="mock-note" title="Teams are saved. Apps and admins have no backend yet: changes to those last until you reload the page.">
+      <pc-icon name="flask" [size]="13" /> Apps and admins are sample data
     </span>
     <!-- Mock only, until there's a real login: see core/auth/current-user.ts. -->
     <label class="view-as" title="There's no login yet: pick a made-up user to see the page as them">
@@ -81,6 +81,9 @@
         }
       </div>
 
+      @if (directory.couldNotLoadTeams()) {
+        <p class="muted">Couldn't load the teams. Try refreshing the page.</p>
+      }
       <div class="card teams">
         @if (editingTeamId() === 'new') {
           <ng-container *ngTemplateOutlet="teamForm; context: { teamId: 'new' }" />
@@ -106,6 +109,14 @@
                   </span>
                 } @empty {
                   <span class="muted no-apps">No apps yet</span>
+                }
+              </div>
+              <div class="team-jira" title="Jira project and boards">
+                @if (team.jira.projectKey; as projectKey) {
+                  <span class="monospace">{{ projectKey }}</span>
+                  <span class="muted">{{ boardNames(team) }}</span>
+                } @else {
+                  <span class="muted">No Jira project</span>
                 }
               </div>
               @if (canEdit()) {
@@ -169,6 +180,24 @@
       <span>AD group</span>
       <input class="text-input monospace" [value]="teamDraft().adGroup" (input)="updateTeamDraft({ adGroup: valueOf($event) })" placeholder="e.g. Team-Atlas" />
     </label>
+    <div class="field picker-field">
+      <span>Jira project</span>
+      <pc-autocomplete label="Jira project" clearLabel="No project" [search]="findProjects" [selectedValue]="teamDraft().jira.projectKey" (picked)="setProject($event.value)" (cleared)="setProject(null)">
+        <span class="picker-box">{{ teamDraft().jira.projectKey ?? 'Pick a project' }}</span>
+      </pc-autocomplete>
+    </div>
+    <div class="field picker-field">
+      <span>Feedback board</span>
+      <pc-autocomplete label="Feedback board" clearLabel="No board" [disabled]="!teamDraft().jira.projectKey" [search]="findBoards" [selectedValue]="boardValue(teamDraft().jira.feedbackBoard)" (picked)="setBoard('feedbackBoard', $event)" (cleared)="setBoard('feedbackBoard', null)">
+        <span class="picker-box">{{ teamDraft().jira.feedbackBoard?.name ?? 'Pick a board' }}</span>
+      </pc-autocomplete>
+    </div>
+    <div class="field picker-field">
+      <span>Errors board</span>
+      <pc-autocomplete label="Errors board" clearLabel="No board" [disabled]="!teamDraft().jira.projectKey" [search]="findBoards" [selectedValue]="boardValue(teamDraft().jira.errorsBoard)" (picked)="setBoard('errorsBoard', $event)" (cleared)="setBoard('errorsBoard', null)">
+        <span class="picker-box">{{ teamDraft().jira.errorsBoard?.name ?? 'Pick a board' }}</span>
+      </pc-autocomplete>
+    </div>
     <span class="form-actions">
       @if (teamId !== 'new') {
         <button
@@ -182,7 +211,11 @@
         </button>
       }
       <button type="button" class="button" (click)="editingTeamId.set(null)">Cancel</button>
-      <button type="submit" class="button primary" [disabled]="!canSaveTeam()">{{ teamId === 'new' ? 'Add team' : 'Save' }}</button>
+      <button type="submit" class="button primary" [disabled]="!canSaveTeam() || isSavingTeam()">{{ teamId === 'new' ? 'Add team' : 'Save' }}</button>
     </span>
   </form>
 </ng-template>
+
+@if (teamError(); as message) {
+  <pc-save-error [message]="message" (dismissed)="teamError.set(null)" />
+}

@@ -1,17 +1,21 @@
-import { Injectable, signal } from '@angular/core';
-import { MOCK_ADMIN_USERNAMES, MOCK_APPS, MOCK_TEAMS } from './admin-mock-data';
+import { HttpClient, httpResource } from '@angular/common/http';
+import { computed, inject, Injectable, signal } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
+import { MOCK_ADMIN_USERNAMES, MOCK_APPS } from './admin-mock-data';
 import type { ManagedApp, Team } from './admin-models';
 
 /**
- * Teams, apps and Postcard admins, held in the browser until there is a backend (the database's collections).
- * Changes last until the page is reloaded.
+ * Teams, apps and Postcard admins. Teams are in the server's database; apps and admins are held in the
+ * browser until they have a backend too, so changes to those last until the page is reloaded.
  */
 @Injectable({ providedIn: 'root' })
 export class AdminDirectory {
-  private readonly teamsSignal = signal<Team[]>(structuredClone(MOCK_TEAMS));
+  private readonly httpClient = inject(HttpClient);
+  private readonly teamsResource = httpResource<Team[]>(() => '/api/teams');
   private readonly appsSignal = signal<ManagedApp[]>(structuredClone(MOCK_APPS));
 
-  readonly teams = this.teamsSignal.asReadonly();
+  readonly teams = computed(() => (this.teamsResource.hasValue() ? this.teamsResource.value() : []));
+  readonly couldNotLoadTeams = computed(() => this.teamsResource.error() !== undefined);
   readonly apps = this.appsSignal.asReadonly();
 
   private readonly adminUsernamesSignal = signal<string[]>([...MOCK_ADMIN_USERNAMES]);
@@ -32,20 +36,23 @@ export class AdminDirectory {
     }
   }
 
-  addTeam(team: Omit<Team, 'id'>): void {
-    this.teamsSignal.update((teams) => [...teams, { ...team, id: uniqueId(team.name, teams) }]);
+  async addTeam(team: Omit<Team, 'id'>): Promise<void> {
+    await firstValueFrom(this.httpClient.post<Team>('/api/teams', team));
+    this.teamsResource.reload();
   }
 
-  saveTeam(changedTeam: Team): void {
-    this.teamsSignal.update((teams) => teams.map((team) => (team.id === changedTeam.id ? changedTeam : team)));
+  async saveTeam(changedTeam: Team): Promise<void> {
+    const saved = await firstValueFrom(this.httpClient.put<Team>(`/api/teams/${encodeURIComponent(changedTeam.id)}`, changedTeam));
+    this.teamsResource.update((teams) => teams?.map((team) => (team.id === saved.id ? saved : team)));
   }
 
   /** Only a team that owns no apps can be removed: move its apps first. */
-  removeTeam(teamId: string): void {
+  async removeTeam(teamId: string): Promise<void> {
     if (this.appsSignal().some((app) => app.ownerTeamId === teamId)) {
       return;
     }
-    this.teamsSignal.update((teams) => teams.filter((team) => team.id !== teamId));
+    await firstValueFrom(this.httpClient.delete(`/api/teams/${encodeURIComponent(teamId)}`));
+    this.teamsResource.reload();
   }
 
   addApp(app: Omit<ManagedApp, 'id'>): void {

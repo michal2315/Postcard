@@ -30,6 +30,10 @@
   </div>
 </header>
 
+@if (errorGroup().jira; as issue) {
+  <pc-jira-fields class="jira-fields" [issueKey]="issue.key" />
+}
+
 <dl class="stat-strip">
   <div class="stat">
     <dt>Events</dt>

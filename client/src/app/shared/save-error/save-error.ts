@@ -26,10 +26,15 @@ export class SaveError {
   readonly dismissed = output<void>();
 }
 
-/** What to tell people: Jira's own reason when the move isn't allowed, otherwise that it didn't work. */
-export function statusErrorMessage(error: unknown): string {
-  if (error instanceof HttpErrorResponse && error.status === 409 && typeof error.error?.message === 'string') {
+/** What to tell people: Jira's own reason when it refused, otherwise that it didn't work. */
+export function jiraErrorMessage(error: unknown): string {
+  if (error instanceof HttpErrorResponse && [400, 409].includes(error.status) && typeof error.error?.message === 'string') {
     return error.error.message;
   }
-  return "The status wasn't changed: Jira didn't answer. Try again in a moment.";
+  return "It wasn't saved: Jira didn't answer. Try again in a moment.";
+}
+
+export function teamErrorMessage(error: unknown): string {
+  const reason = error instanceof HttpErrorResponse ? error.error?.message : null;
+  return typeof reason === 'string' ? reason : "It wasn't saved: Postcard's server didn't answer. Try again in a moment.";
 }

@@ -27,6 +27,8 @@
   </div>
 </header>
 
+<pc-jira-fields [issueKey]="feedback().jira.key" />
+
 @if (detailResource.value(); as detail) {
   <pc-context-tabs [detail]="detail" />
 } @else if (detailResource.isLoading()) {

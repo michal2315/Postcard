@@ -5,6 +5,7 @@ import { AppTag } from '../../../shared/app-tag/app-tag';
 import type { BarListItem } from '../../../shared/bar-list/bar-list';
 import { BarList } from '../../../shared/bar-list/bar-list';
 import { Icon } from '../../../shared/icon/icon';
+import { JiraFields } from '../../../shared/jira-fields/jira-fields';
 import { JiraLink } from '../../../shared/jira-link/jira-link';
 import { ERROR_KIND_OPTIONS, ERROR_SOURCE_OPTIONS, ERROR_STATUS_OPTIONS, FEEDBACK_KIND_OPTIONS, findOption } from '../../../shared/labels';
 import { MenuPicker } from '../../../shared/menu-picker/menu-picker';
@@ -20,7 +21,7 @@ import { formatMs, TraceWaterfall } from './trace-waterfall';
  */
 @Component({
   selector: 'pc-error-detail',
-  imports: [Icon, JiraLink, AppTag, MenuPicker, BarList, OccurrenceChart, TraceWaterfall, PostcardLoader, RouterLink, RelativeTimePipe, ExactTimePipe],
+  imports: [Icon, JiraFields, JiraLink, AppTag, MenuPicker, BarList, OccurrenceChart, TraceWaterfall, PostcardLoader, RouterLink, RelativeTimePipe, ExactTimePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './error-detail.html',
   styleUrl: './error-detail.css',

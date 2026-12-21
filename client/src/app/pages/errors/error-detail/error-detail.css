@@ -10,6 +10,7 @@
 .flag { display: inline-flex; align-items: center; gap: 3px; font-weight: 600; }
 .status-picker { margin-left: auto; }
 
+.jira-fields { margin: 16px 0 0; }
 .stat-strip { display: flex; flex-wrap: wrap; gap: 10px 36px; margin: 18px 0 16px; padding: 12px 16px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .stat dt { font-size: 12px; color: var(--gray); }
 .stat dd { margin: 2px 0 0; font-size: 16px; font-weight: 600; color: var(--navy); }

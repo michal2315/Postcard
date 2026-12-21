@@ -1,22 +1,29 @@
 import { NgTemplateOutlet } from '@angular/common';
+import type { JiraOption, TeamJiraSettings } from '@postcard/shared';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { AdminDirectory } from '../../core/admin/admin-directory';
 import type { ManagedApp, Team } from '../../core/admin/admin-models';
+import { JiraApi } from '../../core/api/jira-api';
 import { CurrentUserState, MOCK_USERS } from '../../core/auth/current-user';
+import { Autocomplete } from '../../shared/autocomplete/autocomplete';
 import { Icon } from '../../shared/icon/icon';
+import { teamErrorMessage, SaveError } from '../../shared/save-error/save-error';
 import { AppCard } from './app-card/app-card';
 
 type AdminTab = 'apps' | 'teams' | 'admins';
+
+const NO_JIRA: TeamJiraSettings = { projectKey: null, feedbackBoard: null, errorsBoard: null };
 
 const NEW_APP: ManagedApp = { id: '', name: '', ownerTeamId: '', url: '', logoPath: null, colour: '#3b3bb3', extraPages: [] };
 
 /**
  * The apps Postcard tracks and the teams that own them. Everyone sees their own teams' apps;
- * only admins see every team and can create and edit. Client-only for now, on mock data.
+ * only admins see every team and can create and edit. Teams, with their Jira project and boards,
+ * are saved on the server; apps and admins are still mock data in the browser.
  */
 @Component({
   selector: 'pc-admin-page',
-  imports: [Icon, AppCard, NgTemplateOutlet],
+  imports: [Autocomplete, Icon, AppCard, NgTemplateOutlet, SaveError],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './admin-page.html',
   styleUrl: './admin-page.css',
@@ -56,7 +63,13 @@ export class AdminPage {
 
   /** The team being edited (or `new`), and its form values. */
   protected readonly editingTeamId = signal<string | null>(null);
-  protected readonly teamDraft = signal<Omit<Team, 'id'>>({ name: '', adGroup: '' });
+  protected readonly teamDraft = signal<Omit<Team, 'id'>>({ name: '', adGroup: '', jira: NO_JIRA });
+  protected readonly isSavingTeam = signal(false);
+  protected readonly teamError = signal<string | null>(null);
+
+  private readonly jiraApi = inject(JiraApi);
+  protected readonly findProjects = (text: string) => this.jiraApi.findProjects(text);
+  protected readonly findBoards = (text: string) => this.jiraApi.findBoards(this.teamDraft().jira.projectKey!, text);
   protected readonly canSaveTeam = computed(() => !!this.teamDraft().name.trim() && !!this.teamDraft().adGroup.trim());
 
   protected readonly appsByTeam = computed(() => {
@@ -77,32 +90,59 @@ export class AdminPage {
     this.isAddingApp.set(false);
   }
 
+  protected boardNames(team: Team): string {
+    return [team.jira.feedbackBoard?.name, team.jira.errorsBoard?.name].filter(Boolean).join(', ') || 'No boards';
+  }
+
+  protected boardValue(board: TeamJiraSettings['feedbackBoard']): string | null {
+    return board ? String(board.id) : null;
+  }
+
   protected editTeam(team: Team | null): void {
     this.editingTeamId.set(team?.id ?? 'new');
-    this.teamDraft.set({ name: team?.name ?? '', adGroup: team?.adGroup ?? '' });
+    this.teamDraft.set({ name: team?.name ?? '', adGroup: team?.adGroup ?? '', jira: team?.jira ?? NO_JIRA });
+    this.teamError.set(null);
   }
 
   protected updateTeamDraft(change: Partial<Omit<Team, 'id'>>): void {
     this.teamDraft.update((draft) => ({ ...draft, ...change }));
   }
 
-  protected saveTeam(): void {
-    const teamId = this.editingTeamId();
-    if (!teamId || !this.canSaveTeam()) {
-      return;
-    }
-    const values = { name: this.teamDraft().name.trim(), adGroup: this.teamDraft().adGroup.trim() };
-    if (teamId === 'new') {
-      this.directory.addTeam(values);
-    } else {
-      this.directory.saveTeam({ id: teamId, ...values });
-    }
-    this.editingTeamId.set(null);
+  /** Boards belong to a project, so another project starts without any. */
+  protected setProject(projectKey: string | null): void {
+    this.updateTeamDraft({ jira: { ...NO_JIRA, projectKey } });
   }
 
-  protected removeTeam(teamId: string): void {
-    this.directory.removeTeam(teamId);
-    this.editingTeamId.set(null);
+  protected setBoard(board: 'feedbackBoard' | 'errorsBoard', option: JiraOption | null): void {
+    this.updateTeamDraft({ jira: { ...this.teamDraft().jira, [board]: option ? { id: Number(option.value), name: option.label } : null } });
+  }
+
+  protected async saveTeam(): Promise<void> {
+    const teamId = this.editingTeamId();
+    if (!teamId || !this.canSaveTeam() || this.isSavingTeam()) {
+      return;
+    }
+    const draft = this.teamDraft();
+    const values = { name: draft.name.trim(), adGroup: draft.adGroup.trim(), jira: draft.jira };
+    await this.changeTeams(() => (teamId === 'new' ? this.directory.addTeam(values) : this.directory.saveTeam({ id: teamId, ...values })));
+  }
+
+  protected async removeTeam(teamId: string): Promise<void> {
+    await this.changeTeams(() => this.directory.removeTeam(teamId));
+  }
+
+  /** Closes the form when it worked, and keeps it open with the reason when it didn't. */
+  private async changeTeams(change: () => Promise<void>): Promise<void> {
+    this.isSavingTeam.set(true);
+    this.teamError.set(null);
+    try {
+      await change();
+      this.editingTeamId.set(null);
+    } catch (error) {
+      this.teamError.set(teamErrorMessage(error));
+    } finally {
+      this.isSavingTeam.set(false);
+    }
   }
 
   protected addAdmin(): void {

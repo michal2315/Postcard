@@ -1,0 +1,38 @@
+:host { display: block; margin-bottom: 16px; }
+.card { display: flex; flex-direction: column; gap: 12px; padding: 14px 16px 10px; }
+.placeholder { height: 236px; }
+.failed { display: block; margin: 0; color: var(--gray); }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px 20px; }
+.field { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.wide { grid-column: span 2; }
+.name { font-size: 12px; color: var(--gray); }
+.empty { color: var(--gray); }
+.cut { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.with-link { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.open { display: inline-flex; color: var(--gray); }
+.open:hover { color: var(--navy); }
+
+.linked { display: flex; align-items: center; gap: 8px; min-height: 28px; min-width: 0; }
+.linked a { flex: none; color: var(--theme-accent-ink); text-decoration: none; }
+.linked a:hover { text-decoration: underline; }
+.relation { flex: none; color: var(--gray); }
+.adding { gap: 14px; }
+.adding .text-input { padding: 4px 8px; }
+.remove { display: inline-flex; flex: none; padding: 4px; border: 0; border-radius: 6px; background: transparent; color: var(--gray); }
+.remove:hover { background: var(--background); color: var(--navy); }
+
+textarea { width: 100%; min-height: 56px; max-height: 360px; margin-top: 2px; line-height: 1.45; resize: vertical; field-sizing: content; }
+input.text-input { width: 100%; margin-top: 2px; }
+
+.chips { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-height: 28px; }
+.chip { gap: 3px; padding-right: 3px; }
+.chip button { display: inline-flex; padding: 2px; border: 0; border-radius: 50%; background: transparent; color: var(--gray); }
+.chip button:hover { background: var(--line); color: var(--navy); }
+
+.link-button { align-self: flex-start; padding: 3px 0; border: 0; background: transparent; color: var(--theme-accent-ink); }
+.link-button:hover { text-decoration: underline; }
+.more { align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; padding: 4px 0; border: 0; background: transparent; color: var(--gray); font-size: 12px; }
+.more:hover { color: var(--navy); }
+.up { transform: rotate(180deg); }

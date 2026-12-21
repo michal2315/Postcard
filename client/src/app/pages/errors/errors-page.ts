@@ -4,12 +4,13 @@ import type { ErrorGroup, ErrorGroupDetail, ErrorTriage } from '@postcard/shared
 import { injectListQuery } from '../../core/api/list-query';
 import { AppScopeState } from '../../core/app-scope/app-scope-state';
 import { reloadOnRefresh } from '../../core/refresh/refresh-ticker';
+import { BoardLink } from '../../shared/board-link/board-link';
 import { CloseOnOutsideClick } from '../../shared/close-on-outside-click';
 import { FilterMenu } from '../../shared/filter-menu/filter-menu';
 import { Icon } from '../../shared/icon/icon';
 import { PostcardLoader } from '../../shared/postcard-loader/postcard-loader';
 import { RandomPostcard } from '../../shared/random-postcard/random-postcard';
-import { SaveError, statusErrorMessage } from '../../shared/save-error/save-error';
+import { jiraErrorMessage, SaveError } from '../../shared/save-error/save-error';
 import { ScrollFade } from '../../shared/scroll-fade';
 import { ErrorBoard, type ErrorStatusChange } from './error-board/error-board';
 import { ErrorDetail } from './error-detail/error-detail';
@@ -36,7 +37,7 @@ type ViewMode = 'list' | 'board';
  */
 @Component({
   selector: 'pc-errors-page',
-  imports: [Icon, CloseOnOutsideClick, FilterMenu, ErrorListItem, ErrorDetail, ErrorBoard, SaveError, ScrollFade, PostcardLoader, RandomPostcard],
+  imports: [BoardLink, Icon, CloseOnOutsideClick, FilterMenu, ErrorListItem, ErrorDetail, ErrorBoard, SaveError, ScrollFade, PostcardLoader, RandomPostcard],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './errors-page.html',
   styleUrl: './errors-page.css',
@@ -160,7 +161,7 @@ export class ErrorsPage {
     try {
       savedTriage = await this.errorsApi.updateStatus(fingerprint, status);
     } catch (error) {
-      this.statusError.set(statusErrorMessage(error));
+      this.statusError.set(jiraErrorMessage(error));
       return;
     }
     this.errorGroupsResource.update((errorGroups) =>

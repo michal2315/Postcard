@@ -37,6 +37,12 @@
   display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 4px;
   color: #fff; font-size: 10px; font-weight: 700;
 }
+.team-jira { display: flex; flex-direction: column; width: 150px; flex: none; font-size: 12px; }
+.picker-field { width: 160px; }
+.picker-box {
+  width: 150px; padding: 6px 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--navy); font-size: 14px;
+  border: 1px solid var(--line); border-radius: var(--radius-small); background: var(--surface);
+}
 .no-apps { font-size: 12px; }
 
 .field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--gray); }

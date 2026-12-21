@@ -1,0 +1,166 @@
+@if (fields(); as issue) {
+  <section class="card" aria-label="Jira fields">
+    <div class="grid">
+      <div class="field">
+        <span class="name">Priority</span>
+        <pc-autocomplete label="Priority" [search]="findPriorities" [selectedValue]="issue.priority" [iconFor]="priorityIcon" (picked)="save({ priority: $event.value })">
+          @if (issue.priority; as priority) {
+            @if (priorityIcon({ value: priority }); as icon) {
+              <pc-icon [name]="icon.name" [size]="15" [style.color]="icon.color" />
+            }
+            {{ priority }}
+          } @else {
+            <span class="empty">None</span>
+          }
+        </pc-autocomplete>
+      </div>
+
+      <div class="field">
+        <span class="name">Assignee</span>
+        <pc-autocomplete
+          label="Assignee"
+          clearLabel="Unassign"
+          [search]="findUsers"
+          [selectedValue]="issue.assignee?.username ?? null"
+          (picked)="save({ assignee: $event.value })"
+          (cleared)="save({ assignee: null })"
+        >
+          @if (issue.assignee; as person) {
+            <span class="cut">{{ person.fullName }}</span>
+          } @else {
+            <span class="empty">Unassigned</span>
+          }
+        </pc-autocomplete>
+      </div>
+
+      <div class="field wide">
+        <span class="name">Epic</span>
+        <div class="with-link">
+          <pc-autocomplete
+            label="Epic"
+            clearLabel="Remove from epic"
+            [search]="findEpics"
+            [selectedValue]="issue.epic?.key ?? null"
+            (picked)="save({ epic: $event.value })"
+            (cleared)="save({ epic: null })"
+          >
+            @if (issue.epic; as epic) {
+              <span class="cut" [title]="epic.key + ' ' + epic.title">{{ epic.title || epic.key }}</span>
+            } @else {
+              <span class="empty">None</span>
+            }
+          </pc-autocomplete>
+          @if (issue.epic; as epic) {
+            <a class="open" [href]="epic.url" target="_blank" rel="noopener" [title]="'Open ' + epic.key + ' in Jira'" [attr.aria-label]="'Open ' + epic.key + ' in Jira'">
+              <pc-icon name="external-link" [size]="13" />
+            </a>
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="field">
+      <span class="name">Linked issues</span>
+      @for (link of issue.links; track link.id) {
+        <div class="linked">
+          <span class="relation">{{ link.relation }}</span>
+          <a [href]="link.issue.url" target="_blank" rel="noopener" title="Open in Jira">{{ link.issue.key }}</a>
+          <span class="cut">{{ link.issue.title }}</span>
+          <button type="button" class="remove" [attr.aria-label]="'Remove link to ' + link.issue.key" title="Remove link" (click)="removeLink(link.id)">
+            <pc-icon name="close" [size]="13" />
+          </button>
+        </div>
+      }
+      @if (newRelation(); as relation) {
+        <div class="linked adding">
+          <select class="text-input" aria-label="How it's linked" (change)="chooseRelation($any($event.target).value)">
+            @for (option of relations(); track $index) {
+              <option [value]="$index" [selected]="option === relation">{{ option.label }}</option>
+            }
+          </select>
+          <pc-autocomplete label="Issue" [search]="findIssues" (picked)="addLink($event.value)"><span class="link-button">Pick an issue…</span></pc-autocomplete>
+          <button type="button" class="remove" aria-label="Cancel" title="Cancel" (click)="newRelation.set(null)"><pc-icon name="close" [size]="13" /></button>
+        </div>
+      } @else {
+        <button type="button" class="link-button" (click)="startLink()">Link an issue</button>
+      }
+    </div>
+
+    <label class="field">
+      <span class="name">Notes</span>
+      <textarea
+        class="text-input"
+        rows="2"
+        maxlength="20000"
+        placeholder="Add notes. They're saved to the Jira description when you leave the box."
+        [value]="notes()"
+        (input)="typeNotes($any($event.target).value)"
+        (blur)="saveNotes()"
+      ></textarea>
+    </label>
+    @if (draft() && errorMessage()) {
+      <button type="button" class="link-button" (click)="discardNotes()">Discard my notes</button>
+    }
+
+    @if (showsMore()) {
+      <label class="field">
+        <span class="name">Title in Jira</span>
+        <input #titleBox class="text-input" maxlength="255" [value]="issue.title" (blur)="saveTitle(titleBox)" (keydown.enter)="titleBox.blur()" />
+      </label>
+      <div class="grid">
+        @if (issue.kind; as kind) {
+          <div class="field">
+            <span class="name">Kind</span>
+            <pc-autocomplete label="Kind" [search]="findKinds" [selectedValue]="kind" [iconFor]="kindIcon" (picked)="setKind($event.value)">
+              <pc-icon [name]="kindIcon({ value: kind }).name" [size]="15" [style.color]="kindIcon({ value: kind }).color" />
+              {{ kindLabel(kind) }}
+            </pc-autocomplete>
+          </div>
+        }
+        <div class="field">
+          <span class="name">Issue type</span>
+          <pc-autocomplete label="Issue type" [search]="findTypes" [selectedValue]="issue.type" (picked)="save({ type: $event.value })">{{ issue.type }}</pc-autocomplete>
+        </div>
+        <div class="field">
+          <span class="name" [title]="issue.kind ? 'The component is the app: changing it moves the feedback to that app' : ''">Component</span>
+          <div class="chips">
+            @for (component of issue.components; track component) {
+              <span class="chip">
+                {{ component }}
+                <button type="button" [attr.aria-label]="'Remove ' + component" (click)="saveAndRefresh({ components: withoutItem(issue.components, component) })"><pc-icon name="close" [size]="11" /></button>
+              </span>
+            }
+            <pc-autocomplete label="Component" [search]="findComponents" (picked)="saveAndRefresh({ components: [...issue.components, $event.value] })"><span class="link-button">Add</span></pc-autocomplete>
+          </div>
+        </div>
+        <div class="field">
+          <span class="name">Labels</span>
+          <div class="chips">
+            @for (label of issue.labels; track label) {
+              <span class="chip">
+                {{ label }}
+                <button type="button" [attr.aria-label]="'Remove ' + label" (click)="save({ labels: withoutItem(issue.labels, label) })"><pc-icon name="close" [size]="11" /></button>
+              </span>
+            }
+            <pc-autocomplete label="Label" [search]="findLabels" [allowsNew]="true" (picked)="save({ labels: [...issue.labels, $event.value] })"><span class="link-button">Add</span></pc-autocomplete>
+          </div>
+        </div>
+      </div>
+    }
+    <button type="button" class="more" [attr.aria-expanded]="showsMore()" (click)="showsMore.set(!showsMore())">
+      {{ showsMore() ? 'Fewer fields' : 'More fields' }}
+      <pc-icon name="chevron-down" [size]="13" [class.up]="showsMore()" />
+    </button>
+  </section>
+} @else if (fieldsResource.error()) {
+  <p class="card failed">
+    Couldn't load the Jira fields.
+    <button type="button" class="link-button" (click)="fieldsResource.reload()">Try again</button>
+  </p>
+} @else {
+  <div class="card placeholder"></div>
+}
+
+@if (errorMessage(); as message) {
+  <pc-save-error [message]="message" (dismissed)="errorMessage.set(null)" />
+}

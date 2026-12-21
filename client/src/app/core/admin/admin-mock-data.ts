@@ -1,12 +1,6 @@
-import type { ManagedApp, Team } from './admin-models';
+import type { ManagedApp } from './admin-models';
 
-/** Made-up teams and AD group names, one made-up app and made-up admins, so the admin page has something to show. */
-
-export const MOCK_TEAMS: Team[] = [
-  { id: 'tavor', name: 'Tavor', adGroup: 'Team-Tavor' },
-  { id: 'atlas', name: 'Atlas', adGroup: 'Team-Atlas' },
-  { id: 'harbor', name: 'Harbor', adGroup: 'Team-Harbor' },
-];
+/** One made-up app and made-up admins, so the admin page has something to show. The teams come from the server. */
 
 export const MOCK_APPS: ManagedApp[] = [
   { id: 'summer', name: 'Summer', ownerTeamId: 'tavor', url: 'https://summer.internal', logoPath: 'logos/summer.svg', colour: '#f5b000', extraPages: ['ai-suggestions'] },
