@@ -6,7 +6,7 @@ import { Icon } from '../../shared/icon/icon';
 
 /**
  * The icon navigation on the left. Shows only the pages available for the selected app,
- * with the dashboard on its own at the bottom.
+ * with admin and the dashboard at the bottom.
  */
 @Component({
   selector: 'pc-nav-rail',
@@ -20,7 +20,7 @@ export class NavRail {
   protected readonly currentPageState = inject(CurrentPageState);
   private readonly host: ElementRef<HTMLElement> = inject(ElementRef);
 
-  /** The catalog lists the dashboard last, so it lands at the bottom. */
+  /** The catalog lists admin and the dashboard last, so they land at the bottom. */
   protected readonly navPages = this.pageVisibilityState.visiblePages;
 
   /** Where the open page's button sits, measured, since the bottom button's place depends on the rail's height. */

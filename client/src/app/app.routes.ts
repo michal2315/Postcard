@@ -43,6 +43,11 @@ export const APP_ROUTES: Routes = [
     loadComponent: () => import('./pages/survey/survey-page').then((module) => module.SurveyPage),
   },
   {
+    path: 'admin',
+    data: pageData('admin'),
+    loadComponent: () => import('./pages/admin/admin-page').then((module) => module.AdminPage),
+  },
+  {
     path: '**',
     loadComponent: () => import('./pages/not-found/not-found-page').then((module) => module.NotFoundPage),
   },

@@ -37,7 +37,9 @@
               }
               <div class="card-meta">
                 <span><strong>{{ errorGroup.occurrenceCount }}</strong> events</span>
-                <span>{{ errorGroup.affectedUserCount }} {{ errorGroup.affectedUserCount === 1 ? 'user' : 'users' }}</span>
+                @if (errorGroup.affectedUserCount) {
+                  <span>{{ errorGroup.affectedUserCount }} {{ errorGroup.affectedUserCount === 1 ? 'user' : 'users' }}</span>
+                }
                 <span class="last-seen">{{ errorGroup.lastSeenAt | relativeTime }}</span>
                 @if (showsApp()) {
                   <pc-app-tag [appId]="errorGroup.appId" />

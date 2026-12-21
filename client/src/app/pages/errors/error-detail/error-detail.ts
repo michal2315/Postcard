@@ -5,6 +5,7 @@ import { AppTag } from '../../../shared/app-tag/app-tag';
 import type { BarListItem } from '../../../shared/bar-list/bar-list';
 import { BarList } from '../../../shared/bar-list/bar-list';
 import { Icon } from '../../../shared/icon/icon';
+import { JiraLink } from '../../../shared/jira-link/jira-link';
 import { ERROR_KIND_OPTIONS, ERROR_SOURCE_OPTIONS, ERROR_STATUS_OPTIONS, FEEDBACK_KIND_OPTIONS, findOption } from '../../../shared/labels';
 import { MenuPicker } from '../../../shared/menu-picker/menu-picker';
 import { PostcardLoader } from '../../../shared/postcard-loader/postcard-loader';
@@ -19,7 +20,7 @@ import { formatMs, TraceWaterfall } from './trace-waterfall';
  */
 @Component({
   selector: 'pc-error-detail',
-  imports: [Icon, AppTag, MenuPicker, BarList, OccurrenceChart, TraceWaterfall, PostcardLoader, RouterLink, RelativeTimePipe, ExactTimePipe],
+  imports: [Icon, JiraLink, AppTag, MenuPicker, BarList, OccurrenceChart, TraceWaterfall, PostcardLoader, RouterLink, RelativeTimePipe, ExactTimePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './error-detail.html',
   styleUrl: './error-detail.css',
@@ -37,6 +38,8 @@ export class ErrorDetail {
   protected readonly kindOption = computed(() => findOption(ERROR_KIND_OPTIONS, this.errorGroup().kind));
   protected readonly sourceOption = computed(() => findOption(ERROR_SOURCE_OPTIONS, this.errorGroup().source));
   protected readonly errorTitle = computed(() => describeError(this.errorGroup()));
+  /** Server errors happen in a route or a background component, not on a page someone was looking at. */
+  protected readonly placeLabel = computed(() => (this.errorGroup().kind === 'server' ? 'Where' : 'Page'));
   protected readonly formatMs = formatMs;
   protected readonly copiedRequestId = signal<string | null>(null);
 

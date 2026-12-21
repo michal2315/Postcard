@@ -11,7 +11,7 @@ const SCREENSHOT_COLORS: Record<TrackedAppId, { header: string; accent: string; 
  * Draws a fake "screenshot" of the page the feedback was sent from,
  * so the detail view has something to show until real screenshots exist.
  */
-export function drawMockScreenshot(feedback: FeedbackDetail): string {
+export function drawMockScreenshot(feedback: Omit<FeedbackDetail, 'jira'>): string {
   const colors = SCREENSHOT_COLORS[feedback.appId];
   const appName = feedback.appId.charAt(0).toUpperCase() + feedback.appId.slice(1);
   const listRows = [0, 1, 2, 3, 4]

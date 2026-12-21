@@ -21,10 +21,11 @@ export class AppSwitcher {
   protected readonly isOpen = signal(false);
   private readonly appButton = viewChild.required<ElementRef<HTMLButtonElement>>('appButton');
 
+  /** Teams come first and carry a team icon, so they read differently from single apps. Today the only team is Tavor (`all`). */
   protected readonly menuEntries = APP_SCOPE_ORDER.map((appScope) => ({
     appScope,
     theme: APP_THEMES[appScope],
-    description: appScope === 'all' ? 'All apps' : undefined,
+    isTeam: appScope === 'all',
   }));
 
   protected choose(appScope: AppScope): void {

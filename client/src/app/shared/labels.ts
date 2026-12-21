@@ -36,6 +36,7 @@ export const ERROR_KIND_OPTIONS: readonly (ChoiceOption<ErrorKind> & { hint: str
   { value: 'http', label: 'Failed request', color: 'var(--error-http)', iconName: 'request-failed', hint: 'API calls with no response, or a 400, 413 or 5xx.' },
   { value: 'rage-click', label: 'Rage click', color: 'var(--kind-confusing)', iconName: 'zap', hint: '3+ fast clicks on the same spot.' },
   { value: 'dead-click', label: 'Dead click', color: 'var(--kind-other)', iconName: 'pointer', hint: 'A click on something clickable after which nothing changed for a second.' },
+  { value: 'server', label: 'Server error', color: 'var(--error-http)', iconName: 'server', hint: 'Errors and warnings the app\'s servers logged.' },
 ];
 
 /**

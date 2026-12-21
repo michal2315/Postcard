@@ -10,8 +10,12 @@ export type TriageStatus = 'blocked' | 'needs-product' | 'in-progress' | 'done' 
 export interface Triage {
   status: TriageStatus;
   handledAt: string | null;
-  jiraKey: string | null;
-  jiraUrl: string | null;
+}
+
+/** The Jira issue that holds an item. Jira is where feedback and error statuses live. */
+export interface JiraIssueLink {
+  key: string;
+  url: string;
 }
 
 /** What the feedback list needs for one row. */
@@ -27,6 +31,8 @@ export interface FeedbackSummary {
   problemCount: number;
   pickedElementSummary: string | null;
   triage: Triage;
+  /** The issue this item is. Its key is also the item's id. */
+  jira: JiraIssueLink;
 }
 
 /** Everything about one feedback item, for the detail view. */

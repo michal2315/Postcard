@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
 import type {
   ErrorGroup,
   ErrorGroupDetail,
@@ -8,8 +8,15 @@ import type {
   ErrorTriageUpdate,
   RelatedFeedback,
 } from '@postcard/shared';
-import { byNewestFirst, matchesListFilter, type ListFilter } from '../common/list-filter';
-import { MockDatabase, type ErrorOccurrenceRecord } from '../mock-data/mock-database';
+import { byNewestFirst, isInDateRange, type ListFilter } from '../common/list-filter';
+import { LogStore } from '../logs/log-store';
+import { NO_USER_ID, occurrencesFromLogs } from '../logs/occurrences-from-logs';
+import { FeedbackService } from '../feedback/feedback.service';
+import type { JiraIssue } from '../jira/jira-client';
+import type { ErrorOccurrenceRecord } from '../mock-data/mock-database';
+import { TRACKED_APP_IDS } from '../tracked-apps/tracked-apps.catalog';
+import { errorTriageOf } from './error-issue';
+import { ErrorIssues } from './error-issues';
 import { buildMockTrace } from './error-trace';
 
 const DAY_MS = 86_400_000;
@@ -19,31 +26,73 @@ const RELATED_FEEDBACK_LIMIT = 5;
 /** Feedback from the same page within this long of an occurrence counts as related. */
 const RELATED_FEEDBACK_WINDOW_MINUTES = 24 * 60;
 const ERROR_STATUSES = new Set(['open', 'investigating', 'fixed', 'ignored']);
+const FINGERPRINT = /^[\w-]{1,64}$/;
+
+/** The occurrences in the picked dates, plus every occurrence read (the trend and "fixed" look further back). */
+interface ReadOccurrences {
+  picked: Map<string, ErrorOccurrenceRecord[]>;
+  all: Map<string, ErrorOccurrenceRecord[]>;
+}
 
 /**
- * Groups error occurrences by fingerprint and keeps the team's triage on them.
- * Every read goes through MockDatabase, so swapping it for Elasticsearch later
- * means replacing those reads with aggregations (terms on fingerprint, date histograms).
+ * Error groups: the occurrences come from the logs (Elasticsearch), the status from each group's
+ * Jira issue. syncToJira() opens an issue for every new group and reopens fixed ones that came back.
  */
 @Injectable()
 export class ErrorsService {
-  constructor(private readonly database: MockDatabase) {}
+  constructor(
+    private readonly logStore: LogStore,
+    private readonly issues: ErrorIssues,
+    private readonly feedback: FeedbackService,
+  ) {}
 
   /** Every group with occurrences in the filter, most recently seen first. */
-  listErrorGroups(filter: ListFilter): ErrorGroup[] {
+  async listErrorGroups(filter: ListFilter): Promise<ErrorGroup[]> {
     const now = new Date();
-    return [...this.occurrencesByFingerprint(filter).values()]
-      .map((occurrences) => this.toErrorGroup(occurrences, now))
+    const [read, issues] = await Promise.all([this.readOccurrences(filter, now), this.issues.byFingerprint()]);
+    return [...read.picked.values()]
+      .map((occurrences) => this.toErrorGroup(occurrences, read.all.get(occurrences[0]!.fingerprint)!, issues, now))
       .sort((first, second) => second.lastSeenAt.localeCompare(first.lastSeenAt));
   }
 
-  getErrorGroup(fingerprint: string, filter: ListFilter): ErrorGroupDetail {
-    const occurrences = this.occurrencesByFingerprint(filter).get(fingerprint);
+  /**
+   * Gives every group seen in the last 14 days a Jira issue, once (found again by its
+   * postcard-id label), and reopens fixed ones that happened again. Only production counts:
+   * errors from dev and staging are on the page but don't open issues. Safe to run any time.
+   */
+  async syncToJira(from: string | null = utcDay(Date.now() - (TREND_DAYS - 1) * DAY_MS)): Promise<{ opened: number; reopened: number }> {
+    const now = new Date();
+    const filter: ListFilter = { appScope: 'all', dateRange: { from, to: null } };
+    const [read, issues] = await Promise.all([this.readOccurrences(filter, now), this.issues.byFingerprint()]);
+    let opened = 0;
+    let reopened = 0;
+    for (const [fingerprint, everywhere] of read.picked) {
+      const occurrences = everywhere.filter(isFromProduction);
+      if (!occurrences.length) continue;
+      const issue = issues.get(fingerprint);
+      if (!issue) {
+        if (await this.issues.open(this.toErrorGroup(occurrences, read.all.get(fingerprint)!, issues, now))) opened++;
+        continue;
+      }
+      const triage = errorTriageOf(issue);
+      const since = triage.statusChangedAt;
+      const again = since ? occurrences.filter((occurrence) => occurrence.createdAt > since) : [];
+      if (triage.status === 'fixed' && again.length) {
+        await this.issues.reopen(issue, `Happened again: ${again.length} times since it was marked fixed, last on ${again.map((occurrence) => occurrence.createdAt).sort().at(-1)!.slice(0, 10)}. Reopened by Postcard.`);
+        reopened++;
+      }
+    }
+    return { opened, reopened };
+  }
+
+  async getErrorGroup(fingerprint: string, filter: ListFilter): Promise<ErrorGroupDetail> {
+    const now = new Date();
+    const read = await this.readOccurrences(filter, now);
+    const occurrences = read.picked.get(fingerprint);
     if (!occurrences) {
       throw new NotFoundException(`No error "${fingerprint}" in the picked dates`);
     }
-    const now = new Date();
-    const group = this.toErrorGroup(occurrences, now);
+    const group = this.toErrorGroup(occurrences, read.all.get(fingerprint)!, await this.issues.byFingerprint(), now);
     const newestFirst = [...occurrences].sort(byNewestFirst);
     const releases = occurrences.map((occurrence) => occurrence.release).sort();
 
@@ -54,47 +103,73 @@ export class ErrorsService {
       firstRelease: releases[0]!,
       lastRelease: releases[releases.length - 1]!,
       recentOccurrences: newestFirst.slice(0, RECENT_OCCURRENCE_LIMIT).map(toOccurrence),
-      relatedFeedback: this.findRelatedFeedback(occurrences),
-      latestTrace: newestFirst[0] ? buildMockTrace(newestFirst[0], sourceOf(newestFirst[0])) : null,
+      relatedFeedback: await this.findRelatedFeedback(occurrences),
+      // Server lines written before postcard-common have no trace id, so there is no trace to show.
+      latestTrace: newestFirst[0] && (newestFirst[0].kind !== 'server' || newestFirst[0].requestId)
+        ? buildMockTrace(newestFirst[0], sourceOf(newestFirst[0]))
+        : null,
     };
   }
 
-  updateTriage(fingerprint: string, update: ErrorTriageUpdate): ErrorTriage {
+  /** Moves the group's Jira issue. A group the sync hasn't reached yet gets its issue first. */
+  async updateTriage(fingerprint: string, update: ErrorTriageUpdate): Promise<ErrorTriage> {
     if (!ERROR_STATUSES.has(update?.status)) {
       throw new BadRequestException(`Unknown status "${String(update?.status)}"`);
     }
-    if (!this.database.errorOccurrences.some((occurrence) => occurrence.fingerprint === fingerprint)) {
-      throw new NotFoundException(`No error "${fingerprint}"`);
+    if (!FINGERPRINT.test(fingerprint)) {
+      throw new BadRequestException(`"${fingerprint}" is not a fingerprint`);
     }
-    const triage: ErrorTriage = { status: update.status, statusChangedAt: new Date().toISOString() };
-    this.database.errorTriage.set(fingerprint, triage);
-    return triage;
-  }
-
-  private occurrencesByFingerprint(filter: ListFilter): Map<string, ErrorOccurrenceRecord[]> {
-    const grouped = new Map<string, ErrorOccurrenceRecord[]>();
-    for (const occurrence of this.database.errorOccurrences) {
-      if (matchesListFilter(occurrence, filter)) {
-        const groupOccurrences = grouped.get(occurrence.fingerprint) ?? [];
-        groupOccurrences.push(occurrence);
-        grouped.set(occurrence.fingerprint, groupOccurrences);
+    let issue = (await this.issues.byFingerprint()).get(fingerprint);
+    if (!issue) {
+      // Too new for the sync, or last seen before the days it covers.
+      const now = new Date();
+      const read = await this.readOccurrences({ appScope: 'all', dateRange: { from: null, to: null } }, now);
+      const occurrences = read.all.get(fingerprint);
+      if (!occurrences) throw new NotFoundException(`No error "${fingerprint}"`);
+      if (!(await this.issues.open(this.toErrorGroup(occurrences, occurrences, new Map(), now)))) {
+        throw new ConflictException("The app's team has no Jira project yet. An admin can set it on the Admin page.");
       }
+      issue = (await this.issues.byFingerprint()).get(fingerprint);
+      // Jira's search can lag a moment behind a new issue.
+      if (!issue) throw new ServiceUnavailableException('The Jira issue was just opened. Try again in a moment.');
     }
-    return grouped;
+    await this.issues.setStatus(issue, update.status);
+    const moved = (await this.issues.byFingerprint()).get(fingerprint);
+    return moved ? errorTriageOf(moved) : { status: update.status, statusChangedAt: new Date().toISOString() };
   }
 
-  private toErrorGroup(occurrences: ErrorOccurrenceRecord[], now: Date): ErrorGroup {
+  /**
+   * One read covers the picked dates and the last 14 days, so the list's trend line is right
+   * even when the picked dates are in the past.
+   */
+  private async readOccurrences(filter: ListFilter, now: Date): Promise<ReadOccurrences> {
+    const projects = filter.appScope === 'all' ? [...TRACKED_APP_IDS] : [filter.appScope];
+    const trendStart = utcDay(now.getTime() - (TREND_DAYS - 1) * DAY_MS);
+    const from = filter.dateRange.from === null ? null : filter.dateRange.from < trendStart ? filter.dateRange.from : trendStart;
+    const logs = await this.logStore.findProblems({ from, to: null, projects });
+
+    const read: ReadOccurrences = { picked: new Map(), all: new Map() };
+    for (const occurrence of occurrencesFromLogs(logs, projects)) {
+      addTo(read.all, occurrence);
+      if (isInDateRange(occurrence.createdAt, filter.dateRange)) addTo(read.picked, occurrence);
+    }
+    return read;
+  }
+
+  private toErrorGroup(
+    occurrences: ErrorOccurrenceRecord[],
+    allOccurrences: ErrorOccurrenceRecord[],
+    issues: Map<string, JiraIssue>,
+    now: Date,
+  ): ErrorGroup {
     const first = occurrences[0]!;
-    // New, back again and the trend look at all history, not only the picked dates.
-    const allOccurrences = this.database.errorOccurrences.filter(
-      (occurrence) => occurrence.fingerprint === first.fingerprint,
-    );
     const allTimestamps = allOccurrences.map((occurrence) => occurrence.createdAt).sort();
     const timestamps = occurrences.map((occurrence) => occurrence.createdAt).sort();
     const routeCounts = countByRoutePattern(occurrences);
-    const storedTriage = this.database.errorTriage.get(first.fingerprint) ?? { status: 'open', statusChangedAt: null };
+    const issue = issues.get(first.fingerprint);
+    const storedTriage: ErrorTriage = issue ? errorTriageOf(issue) : { status: 'open', statusChangedAt: null };
     const lastSeenEver = allTimestamps[allTimestamps.length - 1]!;
-    // Something marked fixed that has happened again since is open again.
+    // Something marked fixed that has happened again since is open again (the sync reopens the issue too).
     const happenedSinceFixed =
       storedTriage.status === 'fixed' &&
       storedTriage.statusChangedAt !== null &&
@@ -109,22 +184,29 @@ export class ErrorsService {
       mainRoutePattern: routeCounts[0]!.routePattern,
       otherRouteCount: routeCounts.length - 1,
       occurrenceCount: occurrences.length,
-      affectedUserCount: new Set(occurrences.map((occurrence) => occurrence.reporter.userId)).size,
+      // Lines logged outside a request (jobs, startup) have no user and don't count as one.
+      affectedUserCount: new Set(occurrences.map((occurrence) => occurrence.reporter.userId).filter((userId) => userId !== NO_USER_ID)).size,
       firstSeenAt: timestamps[0]!,
       lastSeenAt: timestamps[timestamps.length - 1]!,
       last14Days: lastDays(allOccurrences, TREND_DAYS, now),
       triage: happenedSinceFixed ? { status: 'open', statusChangedAt: storedTriage.statusChangedAt } : storedTriage,
+      jira: issue ? { key: issue.key, url: issue.url } : null,
     };
   }
 
   /** Feedback sent from the same page pattern close in time to an occurrence, closest first. */
-  private findRelatedFeedback(occurrences: ErrorOccurrenceRecord[]): RelatedFeedback[] {
+  private async findRelatedFeedback(occurrences: ErrorOccurrenceRecord[]): Promise<RelatedFeedback[]> {
     const first = occurrences[0]!;
     const routePatterns = new Set(occurrences.map((occurrence) => occurrence.routePattern));
     const occurrenceTimes = occurrences.map((occurrence) => new Date(occurrence.createdAt).getTime());
+    const days = occurrences.map((occurrence) => occurrence.createdAt.slice(0, 10)).sort();
+    const candidates = await this.feedback.listWithPages({
+      appScope: first.appId,
+      dateRange: { from: utcDay(Date.parse(days[0]!) - DAY_MS), to: utcDay(Date.parse(days[days.length - 1]!) + 2 * DAY_MS) },
+    });
     const related: RelatedFeedback[] = [];
-    for (const feedback of this.database.feedback) {
-      if (feedback.appId !== first.appId || !routePatterns.has(feedback.context.route.pattern)) {
+    for (const { feedback, routePattern } of candidates) {
+      if (!routePatterns.has(routePattern)) {
         continue;
       }
       const feedbackTime = new Date(feedback.createdAt).getTime();
@@ -155,7 +237,18 @@ function sourceOf(occurrence: ErrorOccurrenceRecord): ErrorSource {
   return status >= 500 ? 'backend' : 'frontend';
 }
 
-function toOccurrence({ appId: _appId, kind: _kind, message: _message, ...occurrence }: ErrorOccurrenceRecord): ErrorOccurrence {
+function addTo(groups: Map<string, ErrorOccurrenceRecord[]>, occurrence: ErrorOccurrenceRecord): void {
+  const group = groups.get(occurrence.fingerprint);
+  if (group) group.push(occurrence);
+  else groups.set(occurrence.fingerprint, [occurrence]);
+}
+
+/** Known test environments don't count. A spelling Postcard doesn't know does, so nothing real is missed. */
+function isFromProduction({ environment }: ErrorOccurrenceRecord): boolean {
+  return environment !== 'dev' && environment !== 'stg' && environment !== 'local';
+}
+
+function toOccurrence({ appId: _appId, kind: _kind, message: _message, environment: _environment, ...occurrence }: ErrorOccurrenceRecord): ErrorOccurrence {
   return occurrence;
 }
 

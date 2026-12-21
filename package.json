@@ -6,13 +6,15 @@
     "node": ">=24"
   },
   "workspaces": [
+    "packages/postcard-common",
     "server",
     "client"
   ],
   "scripts": {
-    "build": "npm run build -w client && npm run build -w server",
+    "build": "npm run build -w packages/postcard-common && npm run build -w client && npm run build -w server",
     "start": "npm run build && npm run start -w server",
-    "dev": "npm run build && concurrently --names client,server,api --prefix-colors magenta,blue,green \"npm run watch -w client\" \"npm run watch -w server\" \"npm run start:watch -w server\""
+    "dev": "npm run build && concurrently --names client,server,api --prefix-colors magenta,blue,green \"npm run watch -w client\" \"npm run watch -w server\" \"npm run start:watch -w server\"",
+    "test": "npm test -w packages/postcard-common"
   },
   "devDependencies": {
     "concurrently": "^9.2.1",

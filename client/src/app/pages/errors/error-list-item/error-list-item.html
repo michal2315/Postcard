@@ -25,5 +25,7 @@
 
 <div class="numbers">
   <span class="events" title="Times it happened in the picked dates">×{{ errorGroup().occurrenceCount }}</span>
-  <span class="users" title="People it happened to">{{ errorGroup().affectedUserCount }} {{ errorGroup().affectedUserCount === 1 ? 'user' : 'users' }}</span>
+  @if (errorGroup().affectedUserCount) {
+    <span class="users" title="People it happened to">{{ errorGroup().affectedUserCount }} {{ errorGroup().affectedUserCount === 1 ? 'user' : 'users' }}</span>
+  }
 </div>

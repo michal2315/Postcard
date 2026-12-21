@@ -1,5 +1,5 @@
 import type { NetworkRequest } from './captured-context';
-import type { FeedbackKind } from './feedback';
+import type { FeedbackKind, JiraIssueLink } from './feedback';
 import type { Reporter, TrackedAppId } from './tracked-apps';
 
 /**
@@ -8,8 +8,9 @@ import type { Reporter, TrackedAppId } from './tracked-apps';
  * - http:       an API call that failed (no response, 400, 413 or 5xx)
  * - rage-click: 3+ fast clicks on the same spot
  * - dead-click: a click on something clickable after which nothing changed
+ * - server:     an error or warning one of the app's servers logged
  */
-export type ErrorKind = 'error' | 'http' | 'rage-click' | 'dead-click';
+export type ErrorKind = 'error' | 'http' | 'rage-click' | 'dead-click' | 'server';
 
 /**
  * What broke, as precisely as is known.
@@ -23,10 +24,10 @@ export type ErrorKind = 'error' | 'http' | 'rage-click' | 'dead-click';
 export type ErrorSource = 'frontend' | 'extension' | 'backend' | 'postgres' | 'mongo' | 'redis' | 'elastic' | 'network';
 
 /**
- * Where the team is with one error. Kept by Postcard itself (not sent by the apps).
+ * Where the team is with one error. Kept in the group's Jira issue.
  * - open:          nobody has picked it up yet
  * - investigating: someone is looking into it
- * - fixed:         believed fixed. If it happens again it shows as "back again".
+ * - fixed:         believed fixed. If it happens again it is reopened.
  * - ignored:       known and not worth fixing; hidden unless asked for
  */
 export type ErrorStatus = 'open' | 'investigating' | 'fixed' | 'ignored';
@@ -34,7 +35,7 @@ export type ErrorStatus = 'open' | 'investigating' | 'fixed' | 'ignored';
 /** The team's triage on one error group. */
 export interface ErrorTriage {
   status: ErrorStatus;
-  /** When the status last changed. "Back again" means it happened after being marked fixed. */
+  /** When the status last changed. */
   statusChangedAt: string | null;
 }
 
@@ -53,7 +54,7 @@ export interface ErrorOccurrence {
   reporter: Reporter;
   /** The app version that was running, e.g. 2026.12.13. */
   release: string;
-  /** Sent as a header with the request, so backend logs can be matched to it. */
+  /** The trace id, when the line or event had one: links it to the trace in Elasticsearch. */
   requestId: string | null;
   /** What broke, if whoever caught it said so. See ErrorSource. */
   source: ErrorSource | null;
@@ -79,6 +80,8 @@ export interface ErrorGroup {
   /** Occurrences per day for the last 14 days, oldest first. The list's small trend line. */
   last14Days: number[];
   triage: ErrorTriage;
+  /** The group's Jira issue, which holds its status. Null until the sync has opened one. */
+  jira: JiraIssueLink | null;
 }
 
 /** Everything about one error group, for the detail panel. */

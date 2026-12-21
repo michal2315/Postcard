@@ -1,7 +1,7 @@
 import { httpResource } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import type { FeedbackSummary } from '@postcard/shared';
+import type { FeedbackSummary, Triage } from '@postcard/shared';
 import { injectListQuery } from '../../core/api/list-query';
 import { AppScopeState } from '../../core/app-scope/app-scope-state';
 import { reloadOnRefresh } from '../../core/refresh/refresh-ticker';
@@ -14,6 +14,7 @@ import { FilterMenu } from '../../shared/filter-menu/filter-menu';
 import { FeedbackListItem } from './feedback-list-item/feedback-list-item';
 import { RandomPostcard } from '../../shared/random-postcard/random-postcard';
 import { PostcardLoader } from '../../shared/postcard-loader/postcard-loader';
+import { SaveError, statusErrorMessage } from '../../shared/save-error/save-error';
 import { ScrollFade } from '../../shared/scroll-fade';
 
 type ViewMode = 'list' | 'board';
@@ -24,7 +25,7 @@ type ViewMode = 'list' | 'board';
  */
 @Component({
   selector: 'pc-feedback-page',
-  imports: [Icon, FeedbackListItem, FeedbackDetail, FeedbackBoard, FilterMenu, PostcardLoader, RandomPostcard, ScrollFade],
+  imports: [Icon, FeedbackListItem, FeedbackDetail, FeedbackBoard, FilterMenu, PostcardLoader, RandomPostcard, SaveError, ScrollFade],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './feedback-page.html',
   styleUrl: './feedback-page.css',
@@ -101,8 +102,18 @@ export class FeedbackPage {
     }
   }
 
+  /** Set when Jira didn't take a status change. */
+  protected readonly statusError = signal<string | null>(null);
+
   protected async updateTriage({ feedbackId, update }: TriageChange): Promise<void> {
-    const savedTriage = await this.feedbackApi.updateTriage(feedbackId, update);
+    this.statusError.set(null);
+    let savedTriage: Triage;
+    try {
+      savedTriage = await this.feedbackApi.updateTriage(feedbackId, update);
+    } catch (error) {
+      this.statusError.set(statusErrorMessage(error));
+      return;
+    }
     this.feedbackResource.update((feedbackList) =>
       feedbackList?.map((feedback) => (feedback.id === feedbackId ? { ...feedback, triage: savedTriage } : feedback)),
     );

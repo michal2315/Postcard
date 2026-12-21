@@ -26,3 +26,14 @@ export const APP_SCOPES: readonly AppScope[] = ['all', ...TRACKED_APP_IDS];
 export function isAppScope(value: unknown): value is AppScope {
   return APP_SCOPES.includes(value as AppScope);
 }
+
+/**
+ * The team that owns each app, by team id. It decides which Jira project the app's issues go to.
+ * Moves to the database with the apps.
+ */
+export const APP_OWNER_TEAMS: Record<TrackedAppId, string> = {
+  summer: 'tavor',
+  smalltalk: 'tavor',
+  redbook: 'tavor',
+  oneshot: 'tavor',
+};

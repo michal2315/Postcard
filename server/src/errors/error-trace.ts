@@ -82,6 +82,17 @@ export function buildMockTrace(occurrence: ErrorOccurrenceRecord, source: ErrorS
     const handler = add(fetch, api, `GET /api/${resource}`, handlerStart, loadDuration - 20);
     add(handler, `${occurrence.appId}-db`, `query ${resource}`, queryStart, loadDuration - 40);
     add(root, web, 'render view', total - jitter(80), jitter(30), occurrence.message);
+  } else if (occurrence.kind === 'server') {
+    // A line the server logged inside a request (or a job): its span, and what it called when that's known.
+    const total = jitter(900);
+    const operation = occurrence.routePattern.startsWith('/') ? `GET /api${occurrence.routePattern}` : `job ${occurrence.routePattern}`;
+    const handler = add(null, api, operation, 0, total, occurrence.message);
+    add(handler, api, 'check session', 2, jitter(4));
+    const downstream = DOWNSTREAM[source];
+    if (downstream && source !== 'backend') {
+      add(handler, downstream.service(occurrence.appId), downstream.operation(occurrence.appId, 'items'), jitter(12), total - 40, downstream.error);
+    }
+    note = 'From the trace id on the log line.';
   } else if (occurrence.kind === 'rage-click') {
     const target = occurrence.message.replace(/^Rapid clicks on /, '');
     const waited = jitter(4200);
@@ -96,7 +107,7 @@ export function buildMockTrace(occurrence: ErrorOccurrenceRecord, source: ErrorS
   }
 
   return {
-    traceId: random.uuid().replace(/-/g, ''),
+    traceId: occurrence.requestId?.replace(/-/g, '') ?? random.uuid().replace(/-/g, ''),
     occurrenceId: occurrence.id,
     totalMs: Math.max(...spans.map((span) => span.startMs + span.durationMs)),
     spans,

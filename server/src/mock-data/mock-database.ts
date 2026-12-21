@@ -8,13 +8,19 @@ import type {
   SurveyResponse,
   TrackedAppId,
 } from '@postcard/shared';
+import type { EnvironmentTier } from 'postcard-common';
 import { generateMockData } from './mock-data-generator';
+
+/** A mock feedback item: what the fake Jira is filled with. The Jira link comes from the issue. */
+export type MockFeedback = Omit<FeedbackDetail, 'jira'>;
 
 /** One stored error occurrence. The errors page groups these by fingerprint. */
 export interface ErrorOccurrenceRecord extends ErrorOccurrence {
   appId: TrackedAppId;
   kind: ErrorKind;
   message: string;
+  /** Which environment it was logged in, when the log says. */
+  environment?: EnvironmentTier;
 }
 
 /**
@@ -26,7 +32,7 @@ export interface ErrorOccurrenceRecord extends ErrorOccurrence {
  */
 @Injectable()
 export class MockDatabase {
-  readonly feedback: FeedbackDetail[];
+  readonly feedback: MockFeedback[];
   readonly errorOccurrences: ErrorOccurrenceRecord[];
   /** The team's triage per error group, by fingerprint. Groups without an entry are "open". */
   readonly errorTriage: Map<string, ErrorTriage>;

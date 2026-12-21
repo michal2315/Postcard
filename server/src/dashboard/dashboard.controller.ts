@@ -8,7 +8,7 @@ export class DashboardController {
   constructor(private readonly dashboardService: DashboardService) {}
 
   @Get()
-  getSummary(@ListFilterQuery() filter: ListFilter): DashboardSummary {
+  getSummary(@ListFilterQuery() filter: ListFilter): Promise<DashboardSummary> {
     return this.dashboardService.getSummary(filter);
   }
 }

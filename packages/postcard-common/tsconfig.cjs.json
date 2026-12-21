@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "rootDir": "src",
+    "outDir": "dist/cjs"
+  },
+  "include": ["src/contract/**/*.ts", "src/nest/**/*.ts"]
+}

@@ -14,3 +14,5 @@ export * from './pages';
 export * from './dashboard';
 export * from './date-range';
 export * from './alerts';
+export * from './jira';
+export * from './teams';

@@ -1,6 +1,26 @@
-<img #logo class="logo" [class.away]="isFlying()" [src]="logoPath()" alt="" width="36" height="36" draggable="false" (click)="countClick()" />
+<img #logo class="logo" [class.away]="isAway()" [src]="logoPath()" alt="" width="36" height="36" draggable="false" (click)="countClick()" />
 
-@if (isFlying()) {
+@if (isPlaying()) {
+  <div class="game" role="dialog" aria-label="Paper airplane game" (pointerdown)="flapOrStartOver()">
+    <canvas #sky class="sky" aria-hidden="true"></canvas>
+    <p class="score">{{ score() }}</p>
+    @if (hasCrashed()) {
+      <div class="crash-card" (pointerdown)="$event.stopPropagation()">
+        <p class="crash-title">Return to sender!</p>
+        <p class="crash-score">Score {{ score() }} · Best {{ bestScore() }}</p>
+        <div class="crash-actions">
+          <button type="button" class="fly-again" (click)="startOver()">Fly again</button>
+          <button type="button" class="land" (click)="land()">Land</button>
+        </div>
+        <p class="hint">Space to fly again · Esc to land</p>
+      </div>
+    } @else {
+      <p class="hint playing-hint">Space or click to flap · Esc to land</p>
+    }
+  </div>
+}
+
+@if (isAway()) {
   <div #airplane class="airplane" aria-hidden="true">
     <div #paper class="paper">
       <img [src]="logoPath()" alt="" width="36" height="36" />

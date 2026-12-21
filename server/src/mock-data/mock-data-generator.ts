@@ -7,7 +7,7 @@ import type {
   Triage,
   TrackedAppId,
 } from '@postcard/shared';
-import type { ErrorOccurrenceRecord } from './mock-database';
+import type { ErrorOccurrenceRecord, MockFeedback } from './mock-database';
 import { fillRoutePattern, generateCapturedContext } from './captured-context-generator';
 import {
   SAMPLE_CONTENT,
@@ -24,7 +24,7 @@ const DAY_MS = 86_400_000;
 type ErrorPattern = 'steady' | 'rising' | 'new' | 'fixed' | 'back-again';
 
 /** The apps release every 3 days; versions are named after the release date, e.g. 2026.12.06, so they sort as text. */
-function releaseRunningAt(time: Date): string {
+export function releaseRunningAt(time: Date): string {
   const dayNumber = Math.floor(time.getTime() / DAY_MS);
   const releaseDay = new Date((dayNumber - (dayNumber % 3)) * DAY_MS);
   const twoDigits = (value: number): string => String(value).padStart(2, '0');
@@ -42,7 +42,7 @@ const FEEDBACK_HISTORY_DAYS = 60;
 const SETTLED_FEEDBACK_AGE_SECONDS = 30 * 86400;
 
 export interface GeneratedMockData {
-  feedback: FeedbackDetail[];
+  feedback: MockFeedback[];
   errorOccurrences: ErrorOccurrenceRecord[];
   /** The team's starting triage on some error groups, by fingerprint. */
   errorTriage: Map<string, ErrorTriage>;
@@ -82,7 +82,7 @@ class AppMockDataGenerator {
     private readonly now: Date,
   ) {}
 
-  generateFeedback(count: number): FeedbackDetail[] {
+  generateFeedback(count: number): MockFeedback[] {
     return Array.from({ length: count }, () => {
       const kind = this.random.pickWeighted<FeedbackKind>({ bug: 4, confusing: 2, idea: 3, other: 1 });
       const reporter = this.random.pickOne(SAMPLE_REPORTERS);
@@ -268,8 +268,6 @@ class AppMockDataGenerator {
     return {
       status: status === 'untouched' ? null : status,
       handledAt: isDone ? handledAt : null,
-      jiraKey: null,
-      jiraUrl: null,
     };
   }
 

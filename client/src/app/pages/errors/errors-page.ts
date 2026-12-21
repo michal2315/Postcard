@@ -1,6 +1,6 @@
 import { httpResource } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, linkedSignal, signal, untracked } from '@angular/core';
-import type { ErrorGroup, ErrorGroupDetail } from '@postcard/shared';
+import type { ErrorGroup, ErrorGroupDetail, ErrorTriage } from '@postcard/shared';
 import { injectListQuery } from '../../core/api/list-query';
 import { AppScopeState } from '../../core/app-scope/app-scope-state';
 import { reloadOnRefresh } from '../../core/refresh/refresh-ticker';
@@ -9,6 +9,7 @@ import { FilterMenu } from '../../shared/filter-menu/filter-menu';
 import { Icon } from '../../shared/icon/icon';
 import { PostcardLoader } from '../../shared/postcard-loader/postcard-loader';
 import { RandomPostcard } from '../../shared/random-postcard/random-postcard';
+import { SaveError, statusErrorMessage } from '../../shared/save-error/save-error';
 import { ScrollFade } from '../../shared/scroll-fade';
 import { ErrorBoard, type ErrorStatusChange } from './error-board/error-board';
 import { ErrorDetail } from './error-detail/error-detail';
@@ -35,7 +36,7 @@ type ViewMode = 'list' | 'board';
  */
 @Component({
   selector: 'pc-errors-page',
-  imports: [Icon, CloseOnOutsideClick, FilterMenu, ErrorListItem, ErrorDetail, ErrorBoard, ScrollFade, PostcardLoader, RandomPostcard],
+  imports: [Icon, CloseOnOutsideClick, FilterMenu, ErrorListItem, ErrorDetail, ErrorBoard, SaveError, ScrollFade, PostcardLoader, RandomPostcard],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './errors-page.html',
   styleUrl: './errors-page.css',
@@ -150,8 +151,18 @@ export class ErrorsPage {
     this.filters.update((filters) => ({ ...DEFAULT_ERROR_FILTERS, sort: filters.sort }));
   }
 
+  /** Set when Jira didn't take a status change. */
+  protected readonly statusError = signal<string | null>(null);
+
   protected async changeStatus({ fingerprint, status }: ErrorStatusChange): Promise<void> {
-    const savedTriage = await this.errorsApi.updateStatus(fingerprint, status);
+    this.statusError.set(null);
+    let savedTriage: ErrorTriage;
+    try {
+      savedTriage = await this.errorsApi.updateStatus(fingerprint, status);
+    } catch (error) {
+      this.statusError.set(statusErrorMessage(error));
+      return;
+    }
     this.errorGroupsResource.update((errorGroups) =>
       errorGroups?.map((errorGroup) =>
         errorGroup.fingerprint === fingerprint ? { ...errorGroup, triage: savedTriage } : errorGroup,

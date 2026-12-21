@@ -1,0 +1,188 @@
+<div class="page-content">
+  <div class="page-header">
+    <h1 class="page-title">Admin</h1>
+    <span class="muted">The apps Postcard tracks and the teams that own them.</span>
+    <span class="mock-note" title="There's no backend yet: changes last until you reload the page.">
+      <pc-icon name="flask" [size]="13" /> Sample data
+    </span>
+    <!-- Mock only, until there's a real login: see core/auth/current-user.ts. -->
+    <label class="view-as" title="There's no login yet: pick a made-up user to see the page as them">
+      <pc-icon name="user" [size]="14" />
+      <span class="muted">View as</span>
+      <select class="text-input" (change)="switchMockUser(valueOf($event))">
+        @for (user of mockUsers; track user.username) {
+          <option [value]="user.username" [selected]="user.username === currentUserState.user().username">{{ user.fullName }}</option>
+        }
+      </select>
+    </label>
+  </div>
+
+  <p class="scope-note muted">
+    @if (canEdit()) {
+      You're an admin: you see every team and app, and can create and edit them.
+    } @else if (visibleTeams().length > 0) {
+      Showing your teams' apps:
+      @for (team of visibleTeams(); track team.id; let last = $last) {
+        <strong>{{ team.name }}</strong>{{ last ? '.' : ', ' }}
+      }
+      Only admins can make changes.
+    } @else {
+      You're not in any team's AD group, so there's nothing here for you yet.
+    }
+  </p>
+
+  <div class="tabs" role="tablist">
+    @for (option of tabs(); track option.value) {
+      <button
+        type="button"
+        role="tab"
+        class="tab"
+        [class.on]="tab() === option.value"
+        [attr.aria-selected]="tab() === option.value"
+        (click)="tab.set(option.value)"
+      >
+        {{ option.label }} <span class="count">{{ option.count }}</span>
+      </button>
+    }
+  </div>
+
+  @switch (tab()) {
+    <!-- ---------- Apps ---------- -->
+    @case ('apps') {
+      <div class="toolbar">
+        <span class="muted">Feedback, Errors and Dashboard are on for every app. Other pages are turned on per app.</span>
+        @if (canEdit()) {
+          <button type="button" class="button primary" [disabled]="isAddingApp() || visibleTeams().length === 0" (click)="isAddingApp.set(true)">
+            <pc-icon name="layers" [size]="15" /> New app
+          </button>
+        }
+      </div>
+
+      <div class="app-grid">
+        @if (isAddingApp()) {
+          <pc-app-card [app]="newApp" [teams]="visibleTeams()" [isNew]="true" (save)="addApp($event)" (cancelNew)="isAddingApp.set(false)" />
+        }
+        @for (app of visibleApps(); track app.id) {
+          <pc-app-card [app]="app" [teams]="visibleTeams()" [canEdit]="canEdit()" (save)="directory.saveApp($event)" (remove)="directory.removeApp(app.id)" />
+        }
+      </div>
+    }
+
+    <!-- ---------- Teams ---------- -->
+    @case ('teams') {
+      <div class="toolbar">
+        <span class="muted">
+          People get a team's apps through its AD group, which ADFS sends at login.
+        </span>
+        @if (canEdit()) {
+          <button type="button" class="button primary" [disabled]="editingTeamId() === 'new'" (click)="editTeam(null)">
+            <pc-icon name="users" [size]="15" /> New team
+          </button>
+        }
+      </div>
+
+      <div class="card teams">
+        @if (editingTeamId() === 'new') {
+          <ng-container *ngTemplateOutlet="teamForm; context: { teamId: 'new' }" />
+        }
+        @for (team of visibleTeams(); track team.id) {
+          @if (editingTeamId() === team.id) {
+            <ng-container *ngTemplateOutlet="teamForm; context: { teamId: team.id }" />
+          } @else {
+            <div class="team-row">
+              <div class="team-names">
+                <strong class="team-name">{{ team.name }}</strong>
+                <span class="ad-group monospace" title="AD group">{{ team.adGroup }}</span>
+              </div>
+              <div class="team-apps">
+                @for (app of teamApps(team.id); track app.id) {
+                  <span class="app-chip">
+                    @if (app.logoPath) {
+                      <img [src]="app.logoPath" alt="" width="16" height="16" />
+                    } @else {
+                      <span class="letter-logo" [style.background]="app.colour">{{ app.name[0] }}</span>
+                    }
+                    {{ app.name }}
+                  </span>
+                } @empty {
+                  <span class="muted no-apps">No apps yet</span>
+                }
+              </div>
+              @if (canEdit()) {
+                <button type="button" class="button" (click)="editTeam(team)" [attr.aria-label]="'Edit ' + team.name">
+                  <pc-icon name="pencil" [size]="14" /> Edit
+                </button>
+              }
+            </div>
+          }
+        }
+      </div>
+    }
+
+    <!-- ---------- Admins ---------- -->
+    @case ('admins') {
+      <div class="toolbar">
+        <span class="muted">Admins see every team and app, and are the only ones who can create and edit them.</span>
+      </div>
+      <div class="card admins">
+        @for (username of directory.adminUsernames(); track username) {
+          <div class="admin-row">
+            <pc-icon name="user" [size]="16" class="muted" />
+            <span class="monospace admin-username">{{ username }}</span>
+            @if (username === currentUserState.user().username) {
+              <span class="muted you">you</span>
+            }
+            <button
+              type="button"
+              class="icon-button remove-admin"
+              [disabled]="username === currentUserState.user().username"
+              [title]="username === currentUserState.user().username ? 'You can\'t remove yourself: ask another admin' : 'Remove admin'"
+              [attr.aria-label]="'Remove admin ' + username"
+              (click)="directory.removeAdmin(username)"
+            >
+              <pc-icon name="close" [size]="15" />
+            </button>
+          </div>
+        }
+        <form class="admin-row add-admin" (submit)="$event.preventDefault(); addAdmin()">
+          <input
+            class="text-input"
+            placeholder="Add by username"
+            aria-label="Add an admin by username"
+            [value]="adminDraft()"
+            (input)="adminDraft.set(valueOf($event))"
+          />
+          <button type="submit" class="button" [disabled]="!adminDraft().trim()">Add admin</button>
+        </form>
+      </div>
+    }
+  }
+</div>
+
+<ng-template #teamForm let-teamId="teamId">
+  <form class="team-row editing" (submit)="$event.preventDefault(); saveTeam()">
+    <label class="field">
+      <span>Team name</span>
+      <input class="text-input" [value]="teamDraft().name" (input)="updateTeamDraft({ name: valueOf($event) })" placeholder="e.g. Atlas" />
+    </label>
+    <label class="field">
+      <span>AD group</span>
+      <input class="text-input monospace" [value]="teamDraft().adGroup" (input)="updateTeamDraft({ adGroup: valueOf($event) })" placeholder="e.g. Team-Atlas" />
+    </label>
+    <span class="form-actions">
+      @if (teamId !== 'new') {
+        <button
+          type="button"
+          class="button danger"
+          [disabled]="teamApps(teamId).length > 0"
+          [title]="teamApps(teamId).length > 0 ? 'Move this team\'s apps to another team first' : ''"
+          (click)="removeTeam(teamId)"
+        >
+          Remove team
+        </button>
+      }
+      <button type="button" class="button" (click)="editingTeamId.set(null)">Cancel</button>
+      <button type="submit" class="button primary" [disabled]="!canSaveTeam()">{{ teamId === 'new' ? 'Add team' : 'Save' }}</button>
+    </span>
+  </form>
+</ng-template>

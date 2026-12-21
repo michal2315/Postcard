@@ -14,3 +14,37 @@
 .lit-wing { fill: rgba(255, 255, 255, 0.3); }
 .keel { fill: rgba(5, 4, 61, 0.45); }
 .shaded-wing { fill: rgba(5, 4, 61, 0.12); }
+
+.game {
+  position: fixed; inset: 0; z-index: 99; cursor: pointer; user-select: none; touch-action: none;
+  background: rgba(5, 4, 61, 0.28); backdrop-filter: blur(2px);
+  animation: game-fades-in 0.3s ease-out;
+}
+@keyframes game-fades-in { from { opacity: 0; } }
+.sky { position: absolute; inset: 0; width: 100%; height: 100%; }
+.score {
+  position: absolute; top: 28px; left: 0; right: 0; margin: 0; text-align: center;
+  font-size: 56px; font-weight: 800; color: #fff; text-shadow: 0 2px 8px rgba(5, 4, 61, 0.55);
+  font-variant-numeric: tabular-nums;
+}
+.hint { margin: 0; font-size: 13px; color: var(--gray); }
+.playing-hint {
+  position: absolute; bottom: 24px; left: 0; right: 0; text-align: center;
+  color: #fff; text-shadow: 0 1px 4px rgba(5, 4, 61, 0.6);
+}
+
+.crash-card {
+  position: absolute; top: 50%; left: 50%; translate: -50% -50%; cursor: default;
+  display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 24px 32px;
+  background: var(--surface); color: var(--navy); border-radius: var(--radius-large); box-shadow: var(--popover-shadow);
+  animation: card-pops-in 0.3s ease-out;
+}
+@keyframes card-pops-in { from { opacity: 0; scale: 0.85; } }
+.crash-title { margin: 0; font-size: 22px; font-weight: 800; }
+.crash-score { margin: 0; font-size: 15px; font-variant-numeric: tabular-nums; }
+.crash-actions { display: flex; gap: 8px; margin-top: 6px; }
+.crash-actions button {
+  font: inherit; font-weight: 600; padding: 8px 18px; border-radius: var(--radius-small); cursor: pointer;
+  border: 1px solid var(--divider); background: var(--surface); color: var(--navy);
+}
+.crash-actions .fly-again { background: var(--theme-accent); border-color: var(--theme-accent); color: #fff; }

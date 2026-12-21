@@ -1,5 +1,8 @@
 /** Every page in the side navigation. */
-export type PageId = AlwaysVisiblePageId | OptionalPageId;
+export type PageId = AlwaysVisiblePageId | OptionalPageId | AdminPageId;
+
+/** Managing teams and apps. Not about any one app. */
+export type AdminPageId = 'admin';
 
 /** These pages make sense for every app. */
 export type AlwaysVisiblePageId = 'dashboard' | 'feedback' | 'errors';

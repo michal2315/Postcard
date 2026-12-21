@@ -1,0 +1,62 @@
+.mock-note {
+  display: inline-flex; align-items: center; gap: 4px; margin-left: auto; padding: 2px 8px; border-radius: 999px;
+  font-size: 12px; color: var(--gray); background: var(--surface); border: 1px dashed var(--divider); cursor: help;
+}
+
+/* ---------- Tabs ---------- */
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 16px; }
+.tab {
+  display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; margin-bottom: -1px;
+  border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--gray); font-weight: 500;
+}
+.tab:hover { color: var(--navy); }
+.tab.on { color: var(--navy); border-bottom-color: var(--theme-accent); }
+.count { font-size: 11px; padding: 0 6px; border-radius: 999px; background: var(--line); color: var(--navy); }
+
+.toolbar { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; min-height: 32px; }
+.toolbar .button { margin-left: auto; flex: none; }
+
+/* ---------- Apps ---------- */
+.app-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 12px; align-items: stretch; }
+
+/* ---------- Teams ---------- */
+.teams { max-width: 960px; }
+.team-row { display: flex; align-items: center; gap: 16px; padding: 12px 16px; border-top: 1px solid var(--line); }
+.team-row:first-child { border-top: 0; }
+.team-row.editing { align-items: flex-end; flex-wrap: wrap; background: var(--background); }
+.team-names { display: flex; flex-direction: column; width: 180px; flex: none; }
+.team-name { font-size: 14px; }
+.ad-group { color: var(--gray); font-size: 11px; }
+.team-apps { display: flex; flex-wrap: wrap; gap: 6px; flex: 1; min-width: 0; }
+.app-chip {
+  display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px 2px 3px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--background); font-size: 12px;
+}
+.app-chip img { border-radius: 4px; }
+.letter-logo {
+  display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 4px;
+  color: #fff; font-size: 10px; font-weight: 700;
+}
+.no-apps { font-size: 12px; }
+
+.field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--gray); }
+.field .text-input { min-width: 200px; color: var(--navy); }
+.form-actions { display: flex; gap: 8px; margin-left: auto; }
+.button.danger { color: #b3261e; }
+.button.danger:hover:not(:disabled) { border-color: #e7a19b; background: #fff4f3; }
+
+/* ---------- Who you're seeing the page as ---------- */
+.view-as { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--gray); }
+.view-as .text-input { padding: 4px 8px; font-size: 12px; color: var(--navy); }
+.scope-note { margin: -8px 0 14px; font-size: 13px; }
+.scope-note strong { color: var(--navy); font-weight: 600; }
+
+/* ---------- Admins ---------- */
+.admins { max-width: 520px; }
+.admin-row { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-top: 1px solid var(--line); }
+.admin-row:first-child { border-top: 0; }
+.admin-username { font-size: 13px; }
+.you { font-size: 12px; }
+.remove-admin { margin-left: auto; color: var(--gray); }
+.remove-admin:disabled { opacity: 0.35; cursor: not-allowed; background: transparent; }
+.add-admin .text-input { flex: 1; min-width: 0; }

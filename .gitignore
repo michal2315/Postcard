@@ -6,3 +6,6 @@ dist/
 # Local-only folders
 Build Instructions/
 .unslop-backup/
+
+# Local settings: addresses and tokens
+.env

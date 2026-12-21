@@ -136,3 +136,7 @@
     }
   </div>
 </div>
+
+@if (statusError(); as message) {
+  <pc-save-error [message]="message" (dismissed)="statusError.set(null)" />
+}

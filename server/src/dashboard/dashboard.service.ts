@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import type {
   DashboardSummary,
   DateRange,
-  FeedbackDetail,
+  FeedbackSummary,
   FeedbackKind,
   FeedbackStats,
   HourlyOpenFeedback,
@@ -11,6 +11,7 @@ import type {
   TriageStatus,
 } from '@postcard/shared';
 import { isInDateRange, matchesAppScope, type ListFilter } from '../common/list-filter';
+import { FeedbackService } from '../feedback/feedback.service';
 import { MockDatabase } from '../mock-data/mock-database';
 import { TRACKED_APP_IDS } from '../tracked-apps/tracked-apps.catalog';
 
@@ -35,16 +36,20 @@ const AGE_BUCKETS: readonly { label: string; maximumDays: number }[] = [
 /** Follows the app and date range picked in the header, like every other page. */
 @Injectable()
 export class DashboardService {
-  constructor(private readonly database: MockDatabase) {}
+  constructor(
+    private readonly database: MockDatabase,
+    private readonly feedbackService: FeedbackService,
+  ) {}
 
-  getSummary({ appScope, dateRange }: ListFilter): DashboardSummary {
+  async getSummary({ appScope, dateRange }: ListFilter): Promise<DashboardSummary> {
     const inScope = <Item extends { appId: TrackedAppId }>(items: readonly Item[]): Item[] =>
       items.filter((item) => matchesAppScope(item.appId, appScope));
     const inRange = <Item extends { createdAt: string }>(items: readonly Item[]): Item[] =>
       items.filter((item) => isInDateRange(item.createdAt, dateRange));
 
     const now = Date.now();
-    const allFeedback = inScope(this.database.feedback);
+    // Feedback comes from Jira. All of it: the chart counts items opened before the range that were still open.
+    const allFeedback = await this.feedbackService.listFeedback({ appScope, dateRange: { from: null, to: null } });
     const feedback = inRange(allFeedback);
     const openFeedback = feedback.filter((item) => item.triage.status !== 'done');
     const aiSuggestionEvents = inRange(inScope(this.database.aiSuggestionEvents));
@@ -69,7 +74,7 @@ export class DashboardService {
 }
 
 /** When an item stopped being open, or null if it still is. */
-function closedAt(item: FeedbackDetail): number | null {
+function closedAt(item: FeedbackSummary): number | null {
   return item.triage.status === 'done' && item.triage.handledAt ? Date.parse(item.triage.handledAt) : null;
 }
 
@@ -77,7 +82,7 @@ function closedAt(item: FeedbackDetail): number | null {
  * The time span the chart covers: the picked dates, cut off at now.
  * With no start date it begins at the first feedback; with no end date it runs to now.
  */
-function chartWindow(dateRange: DateRange, feedback: readonly FeedbackDetail[], now: number): { start: number; end: number } {
+function chartWindow(dateRange: DateRange, feedback: readonly FeedbackSummary[], now: number): { start: number; end: number } {
   const firstReport = Math.min(now - DAY_MS, ...feedback.map((item) => Date.parse(item.createdAt)));
   const start = dateRange.from === null ? firstReport : localMidnight(dateRange.from);
   // `to` is exclusive: the day after the last picked day.
@@ -96,7 +101,7 @@ function localMidnight(isoDate: string): number {
  * Built by sweeping open/close events in time order, so it stays fast for many items.
  */
 function buildOpenFeedbackOverTime(
-  feedback: readonly FeedbackDetail[],
+  feedback: readonly FeedbackSummary[],
   window: { start: number; end: number },
 ): HourlyOpenFeedback[] {
   const hourCount = Math.ceil((window.end - window.start) / HOUR_MS);
@@ -130,8 +135,8 @@ function buildOpenFeedbackOverTime(
   return points;
 }
 
-function buildStats(feedback: readonly FeedbackDetail[], openFeedback: readonly FeedbackDetail[]): FeedbackStats {
-  const oldestOpen = openFeedback.reduce<FeedbackDetail | null>(
+function buildStats(feedback: readonly FeedbackSummary[], openFeedback: readonly FeedbackSummary[]): FeedbackStats {
+  const oldestOpen = openFeedback.reduce<FeedbackSummary | null>(
     (oldest, item) => (oldest === null || item.createdAt < oldest.createdAt ? item : oldest),
     null,
   );
@@ -150,7 +155,7 @@ function buildStats(feedback: readonly FeedbackDetail[], openFeedback: readonly 
   };
 }
 
-function buildAgeBuckets(openFeedback: readonly FeedbackDetail[], now: number): RankedItem[] {
+function buildAgeBuckets(openFeedback: readonly FeedbackSummary[], now: number): RankedItem[] {
   const counts = AGE_BUCKETS.map(({ label }) => ({ label, count: 0 }));
   for (const item of openFeedback) {
     const ageDays = (now - Date.parse(item.createdAt)) / DAY_MS;

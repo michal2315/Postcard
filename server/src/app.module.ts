@@ -4,8 +4,11 @@ import { AlertsModule } from './alerts/alerts.module';
 import { DashboardModule } from './dashboard/dashboard.module';
 import { ErrorsModule } from './errors/errors.module';
 import { FeedbackModule } from './feedback/feedback.module';
+import { JiraModule } from './jira/jira.module';
+import { LogsModule } from './logs/logs.module';
 import { MockDataModule } from './mock-data/mock-data.module';
 import { SERVER_CONFIG } from './server-config';
+import { TeamsModule } from './teams/teams.module';
 import { TelemetryModule } from './telemetry/telemetry.module';
 import { TrackedAppsModule } from './tracked-apps/tracked-apps.module';
 
@@ -17,6 +20,9 @@ import { TrackedAppsModule } from './tracked-apps/tracked-apps.module';
       exclude: [`/${SERVER_CONFIG.apiPrefix}/{*path}`],
     }),
     MockDataModule,
+    LogsModule,
+    JiraModule,
+    TeamsModule,
     TrackedAppsModule,
     DashboardModule,
     FeedbackModule,

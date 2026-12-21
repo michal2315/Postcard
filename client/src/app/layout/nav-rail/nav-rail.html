@@ -7,7 +7,7 @@
   @for (page of navPages(); track page.id) {
     <a
       class="nav-button"
-      [class.bottom-button]="page.id === 'dashboard'"
+      [class.bottom-button]="page.id === 'admin'"
       [class.active]="page.id === currentPageState.currentPageId()"
       [routerLink]="['/', page.id]"
       queryParamsHandling="preserve"

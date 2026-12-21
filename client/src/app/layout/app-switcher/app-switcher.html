@@ -19,17 +19,21 @@
 
   @if (isOpen()) {
     <ul class="popover menu" role="listbox" aria-label="Choose an app">
-      @for (entry of menuEntries; track entry.appScope) {
+      @for (entry of menuEntries; track entry.appScope; let index = $index) {
         <li
           role="option"
           [attr.aria-selected]="entry.appScope === appScopeState.selectedScope()"
           [class.selected]="entry.appScope === appScopeState.selectedScope()"
+          [class.first-app]="!entry.isTeam && index > 0 && menuEntries[index - 1].isTeam"
+          [attr.aria-label]="entry.isTeam ? entry.theme.displayName + ' (team)' : null"
           (click)="choose(entry.appScope)"
         >
           <img [src]="entry.theme.logoPath" alt="" width="28" height="28" />
           <span class="entry-name">{{ entry.theme.displayName }}</span>
-          @if (entry.description) {
-            <span class="muted">{{ entry.description }}</span>
+          @if (entry.isTeam) {
+            <span class="team-mark" title="Team: all of its apps together">
+              <pc-icon name="users" [size]="13" />
+            </span>
           }
           <span class="swatch" [style.background]="'linear-gradient(120deg, ' + entry.theme.gradientStart + ', ' + entry.theme.gradientEnd + ')'"></span>
         </li>

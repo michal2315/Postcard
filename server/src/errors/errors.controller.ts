@@ -8,17 +8,17 @@ export class ErrorsController {
   constructor(private readonly errorsService: ErrorsService) {}
 
   @Get()
-  listErrorGroups(@ListFilterQuery() filter: ListFilter): ErrorGroup[] {
+  listErrorGroups(@ListFilterQuery() filter: ListFilter): Promise<ErrorGroup[]> {
     return this.errorsService.listErrorGroups(filter);
   }
 
   @Get(':fingerprint')
-  getErrorGroup(@Param('fingerprint') fingerprint: string, @ListFilterQuery() filter: ListFilter): ErrorGroupDetail {
+  getErrorGroup(@Param('fingerprint') fingerprint: string, @ListFilterQuery() filter: ListFilter): Promise<ErrorGroupDetail> {
     return this.errorsService.getErrorGroup(fingerprint, filter);
   }
 
   @Post(':fingerprint/triage')
-  updateTriage(@Param('fingerprint') fingerprint: string, @Body() update: ErrorTriageUpdate): ErrorTriage {
+  updateTriage(@Param('fingerprint') fingerprint: string, @Body() update: ErrorTriageUpdate): Promise<ErrorTriage> {
     return this.errorsService.updateTriage(fingerprint, update);
   }
 }

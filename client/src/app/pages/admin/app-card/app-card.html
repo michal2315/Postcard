@@ -1,0 +1,137 @@
+@if (draft(); as draft) {
+  <!-- ---------- Editing ---------- -->
+  <form class="card app-card editing" (submit)="$event.preventDefault(); submit()">
+    <header class="card-header">
+      @if (draft.logoPath) {
+        <img class="logo" [src]="draft.logoPath" alt="" width="36" height="36" />
+      } @else {
+        <span class="logo letter-logo" [style.background]="draft.colour">{{ draft.name[0] || '?' }}</span>
+      }
+      <h2 class="app-name">{{ isNew() ? 'New app' : 'Edit ' + app().name }}</h2>
+    </header>
+
+    <div class="fields">
+      <label class="field">
+        <span>Name</span>
+        <input class="text-input" [value]="draft.name" (input)="update({ name: valueOf($event) })" placeholder="e.g. Ledger" />
+      </label>
+      <label class="field">
+        <span>Owner team</span>
+        <select class="text-input" (change)="update({ ownerTeamId: valueOf($event) })">
+          @if (!draft.ownerTeamId) {
+            <option value="" selected disabled>Choose a team</option>
+          }
+          @for (team of teams(); track team.id) {
+            <option [value]="team.id" [selected]="team.id === draft.ownerTeamId">{{ team.name }}</option>
+          }
+        </select>
+      </label>
+      <label class="field wide">
+        <span>URL</span>
+        <input class="text-input" type="url" [value]="draft.url" (input)="update({ url: valueOf($event) })" placeholder="https://" />
+      </label>
+      <div class="field">
+        <span>Logo</span>
+        <span class="logo-field">
+          <label class="button upload">
+            <pc-icon name="image" [size]="14" /> {{ draft.logoPath ? 'Replace' : 'Upload' }}
+            <input class="file-input" type="file" accept=".svg,.png,.webp,image/svg+xml,image/png,image/webp" (change)="chooseLogo($event)" />
+          </label>
+          @if (draft.logoPath) {
+            <button type="button" class="button" (click)="update({ logoPath: null })" title="Show the first letter on the app colour instead">Remove</button>
+          }
+        </span>
+        @if (logoError(); as logoError) {
+          <span class="logo-error">{{ logoError }}</span>
+        } @else if (!draft.logoPath) {
+          <span class="logo-hint">No logo: shows the first letter on the app colour.</span>
+        }
+      </div>
+      <label class="field">
+        <span>Colour</span>
+        <span class="colour-field">
+          <input class="colour-input" type="color" [value]="draft.colour" (input)="update({ colour: valueOf($event) })" />
+          <span class="monospace muted">{{ draft.colour }}</span>
+        </span>
+      </label>
+    </div>
+
+    <div class="field">
+      <span>Pages</span>
+      <div class="pages">
+        @for (page of pagesForEveryApp; track page.id) {
+          <span class="page-chip always" title="Every app has this page">
+            <pc-icon [name]="page.iconName" [size]="13" /> {{ page.label }}
+          </span>
+        }
+        @for (page of optionalPages; track page.id) {
+          <button
+            type="button"
+            class="page-chip toggle"
+            [class.on]="hasDraftPage(page.id)"
+            [attr.aria-pressed]="hasDraftPage(page.id)"
+            (click)="toggleDraftPage(page.id)"
+          >
+            <pc-icon [name]="hasDraftPage(page.id) ? 'check' : page.iconName" [size]="13" /> {{ page.label }}
+          </button>
+        }
+      </div>
+    </div>
+
+    <footer class="card-footer">
+      @if (!isNew()) {
+        <button type="button" class="button danger" (click)="remove.emit()">Remove app</button>
+      }
+      <span class="footer-actions">
+        <button type="button" class="button" (click)="cancel()">Cancel</button>
+        <button type="submit" class="button primary" [disabled]="!canSave()">{{ isNew() ? 'Add app' : 'Save' }}</button>
+      </span>
+    </footer>
+  </form>
+} @else {
+  <!-- ---------- Showing ---------- -->
+  <article class="card app-card">
+    <header class="card-header">
+      @if (app().logoPath) {
+        <img class="logo" [src]="app().logoPath" alt="" width="36" height="36" />
+      } @else {
+        <span class="logo letter-logo" [style.background]="app().colour">{{ app().name[0] }}</span>
+      }
+      <div class="title">
+        <h2 class="app-name">{{ app().name }}</h2>
+        <span class="monospace muted app-id">{{ app().id }}</span>
+      </div>
+      @if (canEdit()) {
+        <button type="button" class="button edit" (click)="startEditing()" [attr.aria-label]="'Edit ' + app().name">
+          <pc-icon name="pencil" [size]="14" /> Edit
+        </button>
+      }
+    </header>
+
+    <dl class="details">
+      <dt>Team</dt>
+      <dd>{{ ownerTeam()?.name ?? 'No team' }}</dd>
+      <dt>URL</dt>
+      <dd>
+        @if (app().url) {
+          <a class="app-url" [href]="app().url" target="_blank" rel="noopener">
+            {{ app().url }} <pc-icon name="external-link" [size]="12" />
+          </a>
+        } @else {
+          <span class="muted">None</span>
+        }
+      </dd>
+      <dt>Colour</dt>
+      <dd class="colour-value"><span class="colour-dot" [style.background]="app().colour"></span> <span class="monospace">{{ app().colour }}</span></dd>
+      <dt>Pages</dt>
+      <dd class="pages">
+        @for (page of pagesForEveryApp; track page.id) {
+          <span class="page-chip always"><pc-icon [name]="page.iconName" [size]="13" /> {{ page.label }}</span>
+        }
+        @for (page of enabledExtraPages(); track page.id) {
+          <span class="page-chip on"><pc-icon [name]="page.iconName" [size]="13" /> {{ page.label }}</span>
+        }
+      </dd>
+    </dl>
+  </article>
+}

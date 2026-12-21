@@ -6,9 +6,8 @@
 }
 /* Lined up with the message's first line. */
 .kind { flex: none; margin-top: 5px; }
-.header-actions { margin-left: auto; padding-left: 12px; display: flex; gap: 8px; flex: none; }
 .byline { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 8px 0 16px; font-size: 13px; color: var(--gray); }
-/* Right-aligned, under Send to Jira. */
+/* Right-aligned. */
 .status-picker { margin-left: auto; font-size: 14px; color: var(--navy); }
 .reporter-name { color: var(--navy); font-weight: 500; }
 .dot { opacity: 0.6; }

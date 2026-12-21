@@ -1,0 +1,70 @@
+{
+  "name": "postcard-common",
+  "version": "0.1.0",
+  "description": "The Tavor log shape, a Nest logger that writes it, and the feedback widget for Angular apps. One place to change how every app reports to Postcard.",
+  "license": "UNLICENSED",
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "main": "./dist/cjs/contract/index.js",
+  "types": "./dist/cjs/contract/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/cjs/contract/index.d.ts",
+      "import": "./dist/esm/contract/index.js",
+      "require": "./dist/cjs/contract/index.js"
+    },
+    "./nest": {
+      "types": "./dist/cjs/nest/index.d.ts",
+      "require": "./dist/cjs/nest/index.js",
+      "default": "./dist/cjs/nest/index.js"
+    },
+    "./angular": {
+      "types": "./dist/esm/angular/index.d.ts",
+      "default": "./dist/esm/angular/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "sideEffects": false,
+  "scripts": {
+    "build": "node scripts/clean.mjs && tsc -p tsconfig.cjs.json && ngc -p tsconfig.esm.json && node scripts/mark-formats.mjs",
+    "test": "npm run build && node --test test/"
+  },
+  "peerDependencies": {
+    "@angular/common": ">=19.0.0",
+    "@angular/core": ">=19.0.0",
+    "@nestjs/common": ">=10.0.0",
+    "@nestjs/core": ">=10.0.0",
+    "@opentelemetry/api": "^1.4.0",
+    "rxjs": ">=7.0.0",
+    "@angular/router": ">=19.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@angular/common": {
+      "optional": true
+    },
+    "@angular/core": {
+      "optional": true
+    },
+    "@nestjs/common": {
+      "optional": true
+    },
+    "@nestjs/core": {
+      "optional": true
+    },
+    "@opentelemetry/api": {
+      "optional": true
+    },
+    "rxjs": {
+      "optional": true
+    },
+    "@angular/router": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@opentelemetry/api": "^1.10.0",
+    "@opentelemetry/context-async-hooks": "^3.2.0"
+  }
+}

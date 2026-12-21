@@ -3,16 +3,17 @@
   <div class="headline">
     <h2 class="message">{{ feedback().message }}</h2>
     <pc-kind-badge class="kind" [kind]="feedback().kind" />
-    <div class="header-actions">
-      <button type="button" class="button jira" disabled title="Jira isn't connected yet">Send to Jira</button>
-    </div>
   </div>
   <div class="byline">
     <span class="reporter-name">{{ feedback().reporter.fullName }}</span>
-    <span class="dot">·</span>
-    <span>{{ feedback().reporter.department }}</span>
+    @if (feedback().reporter.department; as department) {
+      <span class="dot">·</span>
+      <span>{{ department }}</span>
+    }
     <span class="dot">·</span>
     <span [title]="feedback().createdAt | exactTime">{{ feedback().createdAt | relativeTime }}, {{ feedback().createdAt | exactTime }}</span>
+    <span class="dot">·</span>
+    <pc-jira-link [issue]="feedback().jira" />
     @if (showsApp()) {
       <pc-app-tag [appId]="feedback().appId" />
     }

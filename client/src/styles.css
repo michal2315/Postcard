@@ -68,7 +68,6 @@ h1, h2, h3 { margin: 0; }
 .button:hover:not(:disabled) { border-color: var(--gray); }
 .button:disabled { opacity: 0.5; cursor: not-allowed; }
 .button.primary { background: var(--navy); border-color: var(--navy); color: #fff; }
-.button.jira { color: #5b21b6; border-color: #d9c2f0; }
 .icon-button {
   display: inline-flex; align-items: center; justify-content: center;
   width: 32px; height: 32px; border: 0; border-radius: var(--radius-small); background: transparent; color: inherit;

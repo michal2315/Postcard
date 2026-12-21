@@ -40,5 +40,4 @@ Set `PORT` to use another port.
 ## Not done yet
 
 - No login: anyone who can reach the server can use it.
-- Jira buttons are shown but disabled.
 - Triage notes and page settings live in memory, so they reset when the server restarts.
