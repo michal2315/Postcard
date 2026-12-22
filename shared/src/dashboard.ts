@@ -10,7 +10,7 @@ export interface DashboardSummary {
   openFeedbackByHour: HourlyOpenFeedback[];
   stats: FeedbackStats;
   /** Open feedback only. `null` status means "To do". */
-  openByStatus: { status: Exclude<TriageStatus, 'done'>; count: number }[];
+  openByStatus: { status: Exclude<TriageStatus, 'prod'>; count: number }[];
   openByAge: RankedItem[];
   /** Only filled in when every app is selected. */
   openByApp: { appId: TrackedAppId; count: number }[];

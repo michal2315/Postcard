@@ -43,17 +43,20 @@ export function errorIssue(group: ErrorGroup, projectKey: string): NewJiraIssue 
   };
 }
 
-/** Postcard's status for an error issue. "Ignored" is a done status with the postcard-ignored label. */
+/** Postcard's status for an error issue. "Ignored" is To Do with the postcard-ignored label:
+ * nothing was released, so it can't be in Prod. */
 export function errorTriageOf(issue: JiraIssue): ErrorTriage {
   return { status: errorStatusOf(issue), statusChangedAt: issue.statusChangedAt };
 }
 
 function errorStatusOf(issue: JiraIssue): ErrorStatus {
-  if (issue.status.category === 'done') return issue.labels.includes(IGNORED_LABEL) ? 'ignored' : 'fixed';
-  if (issue.status.category === 'indeterminate' || issue.status.name.toLowerCase() === JIRA_CONFIG.statuses.inProgress.toLowerCase()) {
-    return 'investigating';
-  }
-  return 'open';
+  const name = issue.status.name.toLowerCase();
+  const { statuses } = JIRA_CONFIG;
+  if (name === statuses.dev.toLowerCase()) return 'dev';
+  if (name === statuses.prod.toLowerCase() || issue.status.category === 'done') return 'prod';
+  if (name === statuses.inProgress.toLowerCase() || issue.status.category === 'indeterminate') return 'investigating';
+  // Moving an ignored issue on in Jira counts as picking it up again, whatever its label says.
+  return issue.labels.includes(IGNORED_LABEL) ? 'ignored' : 'open';
 }
 
 /** Where an error issue goes in Jira for each Postcard status. */
@@ -61,10 +64,12 @@ export function errorStatusTarget(status: ErrorStatus): { statusName: string; ig
   switch (status) {
     case 'investigating':
       return { statusName: JIRA_CONFIG.statuses.inProgress, ignored: false };
-    case 'fixed':
-      return { statusName: JIRA_CONFIG.statuses.done, ignored: false };
+    case 'dev':
+      return { statusName: JIRA_CONFIG.statuses.dev, ignored: false };
+    case 'prod':
+      return { statusName: JIRA_CONFIG.statuses.prod, ignored: false };
     case 'ignored':
-      return { statusName: JIRA_CONFIG.statuses.done, ignored: true };
+      return { statusName: JIRA_CONFIG.statuses.toDo, ignored: true };
     default:
       return { statusName: JIRA_CONFIG.statuses.toDo, ignored: false };
   }

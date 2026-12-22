@@ -24,13 +24,13 @@ export interface FeedbackIssueInput {
   routePattern: string;
   routeUrl: string;
   reporter: Reporter;
-  pickedElementSummary: string | null;
+  pickedElementsSummary: string | null;
   browser: string;
   consoleErrorCount: number;
   failedRequestCount: number;
 }
 
-const KIND_TITLES: Record<FeedbackKind, string> = { bug: 'Bug', confusing: 'Confusing', idea: 'Idea', other: 'Feedback' };
+const KIND_TITLES: Record<FeedbackKind, string> = { bug: 'Bug', idea: 'Idea', other: 'Feedback' };
 const KIND_PREFIX = 'kind-';
 const APP_PREFIX = 'app-';
 export const CONTEXT_FILE = 'context.json';
@@ -40,7 +40,7 @@ export function feedbackIssue(input: FeedbackIssueInput): NewJiraIssue {
   const facts = [
     `*App:* ${appName} · *Release:* ${input.release} · *Environment:* ${input.environment}`,
     `*Page:* {{${input.routePattern}}} · *Address:* {{${input.routeUrl}}}`,
-    ...(input.pickedElementSummary ? [`*Pointing at:* ${escapeWiki(input.pickedElementSummary)}`] : []),
+    ...(input.pickedElementsSummary ? [`*Pointing at:* ${escapeWiki(input.pickedElementsSummary)}`] : []),
     `*Sent by:* ${escapeWiki(input.reporter.fullName)} · *User id:* ${input.reporter.userId}${input.reporter.department ? ` · *Department:* ${escapeWiki(input.reporter.department)}` : ''}`,
     `*Browser:* ${input.browser}`,
     `*Around then:* ${plural(input.consoleErrorCount, 'console error')}, ${plural(input.failedRequestCount, 'failed request')} (see ${CONTEXT_FILE})`,
@@ -75,8 +75,8 @@ export function readFeedbackIssue(issue: JiraIssue, epicTitles: ReadonlyMap<stri
     reporter: { userId: facts.get('User id') ?? facts.get('Sent by') ?? 'unknown', fullName: facts.get('Sent by') ?? 'Unknown', department: facts.get('Department') ?? '' },
     hasScreenshot: issue.attachments.some((attachment) => attachment.filename.startsWith('screenshot.')),
     problemCount: Number(/(\d+) failed request/.exec(facts.get('Around then') ?? '')?.[1] ?? 0),
-    pickedElementSummary: facts.get('Pointing at') ?? null,
-    triage: { status, handledAt: status === 'done' ? (issue.resolvedAt ?? issue.statusChangedAt) : null },
+    pickedElementsSummary: facts.get('Pointing at') ?? null,
+    triage: { status, handledAt: status === 'prod' ? (issue.resolvedAt ?? issue.statusChangedAt) : null },
     jira: toListItem(issue, epicTitles),
   };
 }
@@ -101,9 +101,10 @@ export function feedbackStatus(issue: Pick<JiraIssue, 'status'>): TriageStatus {
   if (name === statuses.inProgress.toLowerCase()) return 'in-progress';
   if (name === statuses.blocked.toLowerCase()) return 'blocked';
   if (name === statuses.needsProduct.toLowerCase()) return 'needs-product';
-  if (name === statuses.done.toLowerCase()) return 'done';
+  if (name === statuses.dev.toLowerCase()) return 'dev';
+  if (name === statuses.prod.toLowerCase()) return 'prod';
   if (name === statuses.toDo.toLowerCase()) return null;
-  return issue.status.category === 'done' ? 'done' : issue.status.category === 'indeterminate' ? 'in-progress' : null;
+  return issue.status.category === 'done' ? 'prod' : issue.status.category === 'indeterminate' ? 'in-progress' : null;
 }
 
 /** The Jira status a Postcard status moves an issue to. */
@@ -116,8 +117,10 @@ export function jiraStatusFor(status: TriageStatus): string {
       return statuses.blocked;
     case 'needs-product':
       return statuses.needsProduct;
-    case 'done':
-      return statuses.done;
+    case 'dev':
+      return statuses.dev;
+    case 'prod':
+      return statuses.prod;
     default:
       return statuses.toDo;
   }
@@ -133,7 +136,8 @@ export function asCapturedContext(raw: FeedbackContext | CapturedContext, releas
   const emptyArea = { items: [], count: 0, quotaUsedBytes: 0, quotaLimitBytes: 0 };
   return {
     route: { ...raw.route, params: {}, queryParams: {} },
-    pickedElement: raw.pickedElement,
+    // Feedback from before several could be picked has no list.
+    pickedElements: raw.pickedElements ?? [],
     selectedText: raw.selectedText,
     browser: {
       ...raw.browser,
@@ -152,6 +156,12 @@ export function asCapturedContext(raw: FeedbackContext | CapturedContext, releas
     failedRequests: requests.filter((request) => request.status === 0 || request.status >= 400),
     serverSnapshot: reporter,
   };
+}
+
+/** `button 'Save', heading 'Albums'`: one line for the issue. Null when nothing was pointed at. */
+export function summarisePickedElements(elements: { summary: string }[]): string | null {
+  // Facts in the issue are split at " · ", so a name can't contain one.
+  return elements.map((element) => element.summary.replaceAll(' · ', ' - ')).join(', ') || null;
 }
 
 /** The page pattern the feedback was sent from, e.g. /albums/:albumId. */

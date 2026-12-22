@@ -1,6 +1,6 @@
 import type { ProjectId, EnvironmentTier } from './server-log.js';
 
-export type FeedbackKind = 'bug' | 'confusing' | 'idea' | 'other';
+export type FeedbackKind = 'bug' | 'idea' | 'other';
 
 /**
  * What the feedback widget POSTs to Postcard (`<postcardUrl>/api/feedback`).
@@ -16,7 +16,7 @@ export interface FeedbackSubmission {
   kind: FeedbackKind;
   message: string;
   user: { email: string; displayName: string; uniqueId?: string };
-  /** A PNG or JPEG data URL, when the user kept the screenshot. */
+  /** A PNG or JPEG data URL, when the app can take one. */
   screenshot?: string;
   context: FeedbackContext;
   postcardVersion: string;
@@ -35,7 +35,8 @@ export interface FeedbackReceipt {
  */
 export interface FeedbackContext {
   route: { url: string; title: string; pattern: string };
-  pickedElement: { summary: string; cssPath: string } | null;
+  /** The parts of the page the user pointed at, in the order they picked them. */
+  pickedElements: { summary: string; cssPath: string }[];
   selectedText: string | null;
   browser: {
     userAgent: string;

@@ -64,7 +64,7 @@
 @if (currentDetail(); as detail) {
   <section class="card section">
     <h3 class="section-title">Events per day</h3>
-    <pc-occurrence-chart [days]="detail.occurrencesByDay" [color]="kindOption().color" [markerDay]="fixedDay()" markerLabel="Marked fixed" />
+    <pc-occurrence-chart [days]="detail.occurrencesByDay" [color]="kindOption().color" [markerDay]="fixedDay()" markerLabel="Fix in production" />
   </section>
 
   @if (latestOccurrence(); as occurrence) {

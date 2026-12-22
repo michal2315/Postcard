@@ -18,7 +18,6 @@ export interface ChoiceOption<Value> {
 
 export const FEEDBACK_KIND_OPTIONS: readonly (ChoiceOption<FeedbackKind> & { iconName: IconName })[] = [
   { value: 'bug', label: 'Bug', color: 'var(--kind-bug)', iconName: 'bug' },
-  { value: 'confusing', label: 'Unclear', color: 'var(--kind-confusing)', iconName: 'confusing' },
   { value: 'idea', label: 'Idea', color: 'var(--kind-idea)', iconName: 'idea' },
   { value: 'other', label: 'Other', color: 'var(--kind-other)', iconName: 'other' },
 ];
@@ -26,15 +25,16 @@ export const FEEDBACK_KIND_OPTIONS: readonly (ChoiceOption<FeedbackKind> & { ico
 export const TRIAGE_STATUS_OPTIONS: readonly (ChoiceOption<TriageStatus> & { iconName: IconName })[] = [
   { value: null, label: 'To do', color: 'var(--gray)', iconName: 'circle' },
   { value: 'blocked', label: 'Blocked', color: 'var(--kind-bug)', iconName: 'ban' },
-  { value: 'needs-product', label: 'Needs product', color: 'var(--kind-confusing)', iconName: 'hourglass' },
+  { value: 'needs-product', label: 'Needs product', color: 'var(--amber)', iconName: 'hourglass' },
   { value: 'in-progress', label: 'In progress', color: 'var(--status-in-progress)', iconName: 'progress' },
-  { value: 'done', label: 'Done', color: 'var(--kind-idea)', iconName: 'check' },
+  { value: 'dev', label: 'Dev', color: 'var(--source-extension)', iconName: 'flask' },
+  { value: 'prod', label: 'Prod', color: 'var(--kind-idea)', iconName: 'check' },
 ];
 
 export const ERROR_KIND_OPTIONS: readonly (ChoiceOption<ErrorKind> & { hint: string; iconName: IconName })[] = [
   { value: 'error', label: 'Error', color: 'var(--kind-bug)', iconName: 'alert-circle', hint: 'JavaScript errors: uncaught errors and unhandled promises.' },
   { value: 'http', label: 'Failed request', color: 'var(--error-http)', iconName: 'request-failed', hint: 'API calls with no response, or a 400, 413 or 5xx.' },
-  { value: 'rage-click', label: 'Rage click', color: 'var(--kind-confusing)', iconName: 'zap', hint: '3+ fast clicks on the same spot.' },
+  { value: 'rage-click', label: 'Rage click', color: 'var(--amber)', iconName: 'zap', hint: '3+ fast clicks on the same spot.' },
   { value: 'dead-click', label: 'Dead click', color: 'var(--kind-other)', iconName: 'pointer', hint: 'A click on something clickable after which nothing changed for a second.' },
   { value: 'server', label: 'Server error', color: 'var(--error-http)', iconName: 'server', hint: 'Errors and warnings the app\'s servers logged.' },
 ];
@@ -51,13 +51,14 @@ export const ERROR_SOURCE_OPTIONS: readonly (ChoiceOption<ErrorSource> & { hint:
   { value: 'mongo', label: 'MongoDB', color: 'var(--error-http)', iconName: 'database', hint: 'The server failed because MongoDB did, as the server reported.' },
   { value: 'redis', label: 'Redis', color: 'var(--error-http)', iconName: 'database', hint: 'The server failed because Redis did, as the server reported.' },
   { value: 'elastic', label: 'Elasticsearch', color: 'var(--error-http)', iconName: 'database', hint: 'The server failed because Elasticsearch did, as the server reported.' },
-  { value: 'network', label: 'Network', color: 'var(--kind-confusing)', iconName: 'wifi-off', hint: 'The request got no response at all: network, proxy or the server was down.' },
+  { value: 'network', label: 'Network', color: 'var(--amber)', iconName: 'wifi-off', hint: 'The request got no response at all: network, proxy or the server was down.' },
 ];
 
 export const ERROR_STATUS_OPTIONS: readonly (ChoiceOption<ErrorStatus> & { iconName: IconName })[] = [
   { value: 'open', label: 'Open', color: 'var(--gray)', iconName: 'circle' },
   { value: 'investigating', label: 'Investigating', color: 'var(--status-in-progress)', iconName: 'search' },
-  { value: 'fixed', label: 'Fixed', color: 'var(--kind-idea)', iconName: 'check' },
+  { value: 'dev', label: 'Dev', color: 'var(--source-extension)', iconName: 'flask' },
+  { value: 'prod', label: 'Prod', color: 'var(--kind-idea)', iconName: 'check' },
   { value: 'ignored', label: 'Ignored', color: 'var(--kind-other)', iconName: 'eye-off' },
 ];
 

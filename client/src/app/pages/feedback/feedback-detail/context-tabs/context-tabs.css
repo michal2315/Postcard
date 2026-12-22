@@ -10,7 +10,7 @@
 .tab-panel { margin-top: 10px; padding: 6px 10px; overflow-x: auto; }
 
 .error-text { color: var(--kind-bug); font-weight: 600; }
-.warning-text { color: var(--kind-confusing); font-weight: 600; }
+.warning-text { color: var(--amber); font-weight: 600; }
 .storage-title { font-size: 13px; margin: 12px 0 6px; display: flex; gap: 10px; align-items: baseline; }
 .storage-flag { color: var(--gray); margin: 8px 0; }
 .failed-request { padding: 10px 4px; border-bottom: 1px solid var(--line); }

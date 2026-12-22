@@ -2,6 +2,7 @@ import type {
   CapturedContext,
   ConsoleEntry,
   NetworkRequest,
+  PickedElement,
   Reporter,
   StorageArea,
   UserAction,
@@ -46,12 +47,7 @@ export function generateCapturedContext(options: {
       params,
       queryParams: random.chance(0.3) ? { tab: 'recent' } : {},
     },
-    pickedElement: random.chance(0.5)
-      ? {
-          summary: random.pickOne(content.pickableElements),
-          cssPath: `main > section:nth-of-type(${random.integerBetween(1, 3)}) > button.primary`,
-        }
-      : null,
+    pickedElements: random.chance(0.5) ? generatePickedElements(random, content.pickableElements) : [],
     selectedText: random.chance(0.2) ? 'the part I highlighted before sending' : null,
     browser: {
       userAgent: browser.userAgent,
@@ -150,6 +146,15 @@ function generateUserActions(random: SeededRandom, content: AppSampleContent, cr
     action: index === actionCount - 1 ? 'open-feedback' : random.pickOne(actionNames),
     detail: random.pickOne(content.pickableElements),
     route: random.pickOne(content.routes),
+  }));
+}
+
+/** One or two different parts of the page, next to each other in the sample list. */
+function generatePickedElements(random: SeededRandom, pickableElements: readonly string[]): PickedElement[] {
+  const first = random.integerBetween(0, pickableElements.length - 2);
+  return pickableElements.slice(first, first + random.integerBetween(1, 2)).map((summary) => ({
+    summary,
+    cssPath: `main > section:nth-of-type(${random.integerBetween(1, 3)}) > button.primary`,
   }));
 }
 

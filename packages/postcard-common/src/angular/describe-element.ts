@@ -6,13 +6,23 @@ const TAG_NAMES: Record<string, string> = {
 
 /** A short, human name for an element: `button 'Save'`, `link 'Settings'`, `#export-menu`. */
 export function describeElement(element: Element): string {
-  const role = element.getAttribute('role');
-  const tag = element.tagName.toLowerCase();
-  const kind = role ?? TAG_NAMES[tag] ?? tag;
-  const label = (element.getAttribute('aria-label') ?? element.getAttribute('title') ?? (element as HTMLElement).innerText ?? '').trim().replace(/\s+/g, ' ');
-  if (label) return `${kind} '${label.length > 40 ? `${label.slice(0, 39)}…` : label}'`;
+  const kind = elementKind(element);
+  const label = elementLabel(element);
+  if (label) return `${kind} '${label}'`;
   if (element.id) return `${kind}#${element.id}`;
   return kind;
+}
+
+/** What sort of element it is, in English: `button`, `link`, `heading`. */
+export function elementKind(element: Element): string {
+  const tag = element.tagName.toLowerCase();
+  return element.getAttribute('role') ?? TAG_NAMES[tag] ?? tag;
+}
+
+/** The words on an element, cut to 40 characters. Empty when it has none. */
+export function elementLabel(element: Element): string {
+  const label = (element.getAttribute('aria-label') ?? element.getAttribute('title') ?? (element as HTMLElement).innerText ?? '').trim().replace(/\s+/g, ' ');
+  return label.length > 40 ? `${label.slice(0, 39)}…` : label;
 }
 
 /** A CSS path precise enough to find the element again in the same page. */

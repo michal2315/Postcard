@@ -103,11 +103,11 @@ export class ContextRecorder {
   }
 
   /** Everything recorded, for a feedback item. */
-  snapshot(pickedElement: FeedbackContext['pickedElement']): FeedbackContext {
+  snapshot(pickedElements: FeedbackContext['pickedElements']): FeedbackContext {
     const selection = window.getSelection()?.toString().trim();
     return {
       route: { url: withoutQuery(location.pathname), title: document.title, pattern: this.monitor.route() },
-      pickedElement,
+      pickedElements,
       selectedText: selection ? selection.slice(0, 500) : null,
       browser: {
         userAgent: navigator.userAgent,

@@ -7,6 +7,7 @@ import type {
   Triage,
   TrackedAppId,
 } from '@postcard/shared';
+import { summarisePickedElements } from '../feedback/feedback-issue';
 import type { ErrorOccurrenceRecord, MockFeedback } from './mock-database';
 import { fillRoutePattern, generateCapturedContext } from './captured-context-generator';
 import {
@@ -84,7 +85,7 @@ class AppMockDataGenerator {
 
   generateFeedback(count: number): MockFeedback[] {
     return Array.from({ length: count }, () => {
-      const kind = this.random.pickWeighted<FeedbackKind>({ bug: 4, confusing: 2, idea: 3, other: 1 });
+      const kind = this.random.pickWeighted<FeedbackKind>({ bug: 4, idea: 3, other: 1 });
       const reporter = this.random.pickOne(SAMPLE_REPORTERS);
       const createdAt = this.random.timestampInLastDays(FEEDBACK_HISTORY_DAYS, this.now);
       const routePattern = this.random.pickOne(this.content.routes);
@@ -107,7 +108,7 @@ class AppMockDataGenerator {
         reporter,
         hasScreenshot: this.random.chance(0.85),
         problemCount: context.failedRequests.length,
-        pickedElementSummary: context.pickedElement?.summary ?? null,
+        pickedElementsSummary: summarisePickedElements(context.pickedElements),
         triage: this.generateTriage(createdAt),
         userAgent: context.browser.userAgent,
         context,
@@ -138,13 +139,13 @@ class AppMockDataGenerator {
 
       const daysAgoToIso = (daysAgo: number): string => new Date(this.now.getTime() - daysAgo * DAY_MS).toISOString();
       if (pattern === 'fixed') {
-        triage.set(fingerprint, { status: 'fixed', statusChangedAt: daysAgoToIso(11) });
+        triage.set(fingerprint, { status: 'prod', statusChangedAt: daysAgoToIso(11) });
       } else if (pattern === 'back-again') {
-        triage.set(fingerprint, { status: 'fixed', statusChangedAt: daysAgoToIso(13) });
+        triage.set(fingerprint, { status: 'prod', statusChangedAt: daysAgoToIso(13) });
       } else if (pattern === 'steady' && errorGroup.kind === 'dead-click') {
         triage.set(fingerprint, { status: 'ignored', statusChangedAt: daysAgoToIso(20) });
-      } else if (pattern === 'rising' && this.random.chance(0.5)) {
-        triage.set(fingerprint, { status: 'investigating', statusChangedAt: daysAgoToIso(2) });
+      } else if (pattern === 'rising') {
+        triage.set(fingerprint, { status: this.random.chance(0.5) ? 'investigating' : 'dev', statusChangedAt: daysAgoToIso(2) });
       }
     });
   }
@@ -253,21 +254,21 @@ class AppMockDataGenerator {
     const isSettled = ageSeconds > SETTLED_FEEDBACK_AGE_SECONDS;
     let status = this.random.pickWeighted(
       isSettled
-        ? { untouched: 1, 'in-progress': 1, blocked: 1, 'needs-product': 1, done: 16 }
-        : { untouched: 5, 'in-progress': 2, blocked: 1, 'needs-product': 1, done: 3 },
+        ? { untouched: 1, 'in-progress': 1, blocked: 1, 'needs-product': 1, dev: 2, prod: 14 }
+        : { untouched: 5, 'in-progress': 2, blocked: 1, 'needs-product': 1, dev: 1, prod: 2 },
     );
-    // Done somewhere between an hour and ten days after it came in, but never in the future.
+    // In production somewhere between an hour and ten days after it came in, but never in the future.
     const handledAt = addSeconds(createdAt, this.random.integerBetween(3600, 86400 * 10));
-    if (status === 'done' && new Date(handledAt) > this.now) {
-      status = 'in-progress';
+    if (status === 'prod' && new Date(handledAt) > this.now) {
+      status = 'dev';
     }
-    const isDone = status === 'done';
+    const isInProduction = status === 'prod';
     // Priority and notes were removed. These draws stay so the rest of the mock data doesn't shift.
     this.random.pickWeighted({ none: 4, high: 1, medium: 2, low: 2 });
     this.random.chance(0.2);
     return {
       status: status === 'untouched' ? null : status,
-      handledAt: isDone ? handledAt : null,
+      handledAt: isInProduction ? handledAt : null,
     };
   }
 

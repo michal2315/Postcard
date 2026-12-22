@@ -109,7 +109,7 @@ export abstract class JiraClient {
 export const POSTCARD_LABEL = 'postcard';
 export const FEEDBACK_LABEL = 'postcard-feedback';
 export const ERROR_LABEL = 'postcard-error';
-/** On an error issue in a done status: the team decided not to fix it. */
+/** On an error issue in To Do: the team decided not to fix it. Boards leave these out by this label. */
 export const IGNORED_LABEL = 'postcard-ignored';
 
 export function postcardIdLabel(postcardId: string): string {

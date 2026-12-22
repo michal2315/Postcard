@@ -61,7 +61,7 @@
     <pc-filter-menu
       [categories]="filterCategories()"
       [values]="filters()"
-      switchLabel="Hide fixed & ignored"
+      switchLabel="Hide prod & ignored"
       [isSwitchOn]="filters().hideResolved"
       [activeCount]="activeFilterCount()"
       (valueChange)="changeFilter($event.key, $event.value)"
@@ -98,7 +98,7 @@
           <div class="list-footer">
             {{ visibleErrorGroups().length }} shown
             @if (hiddenResolvedCount() > 0) {
-              · <button type="button" class="link-button" (click)="changeFilter('hideResolved', false)">{{ hiddenResolvedCount() }} fixed or ignored hidden</button>
+              · <button type="button" class="link-button" (click)="changeFilter('hideResolved', false)">{{ hiddenResolvedCount() }} in prod or ignored hidden</button>
             }
             · <kbd>↑</kbd> <kbd>↓</kbd> move
           </div>

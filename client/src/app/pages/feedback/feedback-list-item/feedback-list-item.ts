@@ -15,7 +15,7 @@ import { RelativeTimePipe } from '../../../shared/time-formatting';
   host: {
     role: 'option',
     '[class.selected]': 'isSelected()',
-    '[class.done]': "feedback().triage.status === 'done'",
+    '[class.done]': "feedback().triage.status === 'prod'",
     '[attr.aria-selected]': 'isSelected()',
   },
 })

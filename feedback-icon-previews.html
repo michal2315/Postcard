@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Feedback postcards</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 28px; background: #f6f6f9; color: #1d2433; font: 15px/1.45 "Segoe UI", sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) 384px; gap: 32px; align-items: start; }
+  h1 { margin: 0 0 6px; font-size: 26px; }
+  h2 { margin: 22px 0 10px; font-size: 17px; }
+  .choices { display: flex; flex-wrap: wrap; gap: 14px; }
+  .choice { padding: 0; border: 0; border-radius: 6px; background: none; cursor: pointer; transition: transform .2s; }
+  .choice svg { display: block; width: 172px; border-radius: 4px; filter: drop-shadow(0 2px 5px #0003); }
+  .choice:hover { transform: rotate(-2deg) scale(1.03); }
+  .choice.chosen { outline: 3px solid #e8590c; outline-offset: 3px; }
+  .panel { position: sticky; top: 28px; padding: 28px 22px 22px; border: 1px solid #e3ddd0; border-radius: 16px; background: #fffdf8; box-shadow: 0 16px 48px #0003; --accent: #1c7ed6; }
+  .panel h3 { margin: 0 0 16px; font-size: 21px; }
+  .kinds { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .kinds button { display: grid; justify-items: center; gap: 6px; padding: 8px 6px 7px; border: 2px solid transparent; border-radius: 12px; background: none; color: inherit; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .kinds svg { width: 100%; border-radius: 3px; filter: drop-shadow(0 1px 3px #0004); transition: transform .2s cubic-bezier(.3, 1.8, .5, 1); }
+  .kinds button:hover svg { transform: rotate(-3deg) scale(1.05); }
+  .kinds button.selected { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, #fffdf8); }
+  .box { height: 117px; margin-top: 16px; padding: 12px 14px; border: 1px solid #e3ddd0; border-radius: 12px; background: #fff; color: #667085; }
+  .unused { position: absolute; width: 0; height: 0; }
+</style>
+</head>
+<body>
+<svg class="unused"><defs><pattern id="old-print" width="96" height="96" patternUnits="userSpaceOnUse"><image width="96" height="96" href="data:image/png;base64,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"/></pattern><clipPath id="picture"><rect width="224" height="144" rx="1.5"/></clipPath></defs></svg>
+<main><div><h1>Feedback postcards</h1><div id="choices"></div></div>
+<section class="panel" dir="rtl"><h3 id="heading"></h3><div class="kinds" id="kinds"></div><div class="box" id="hint"></div></section></main>
+<script>
+const card = (scene) => `<svg viewBox="0 0 240 160" aria-hidden="true"><rect width="240" height="160" rx="4" fill="#fff8e8"/><g transform="translate(8 8)" clip-path="url(#picture)">${scene}</g><rect width="240" height="160" rx="4" fill="url(#old-print)" opacity=".13"/></svg>`;
+const BULB = 'M0 -40a30 30 0 0 0-17 54.7c3.5 2.6 5 5.6 5 10.3h24c0-4.7 1.5-7.7 5-10.3A30 30 0 0 0 0-40z';
+const waves = (y, colour) => `<path d="M0 ${y}${' q7 -5 14 0 t14 0'.repeat(8)} V144 H0 Z" fill="${colour}"/>`;
+const stars = [[14, 16], [44, 40], [70, 12], [160, 14], [186, 42], [210, 18], [24, 70], [204, 74]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${1.4 + (i % 3) * 0.4}" fill="#ffe9b8"/>`).join('');
+const bulb = (filament) => `<path d="${BULB}" fill="#ffd25e"/><path d="M0 -40a30 30 0 0 1 17 54.7c-3.5 2.6-5 5.6-5 10.3H4C14 4 14 -24 0 -40z" fill="#f5b53d"/><path d="M-19 -12a20 20 0 0 1 11-17" fill="none" stroke="#fffbe8" stroke-width="5" stroke-linecap="round"/><path d="M-5 25V8l-7-8q6-5 12 0t12 0L5 8v17" fill="none" stroke="${filament}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
+
+const cards = {
+  bug: [
+    // A ladybird on a leaf, in front of the sun
+    `<rect width="224" height="144" fill="#ffd98a"/><circle cx="112" cy="70" r="60" fill="#ffc05c"/><circle cx="112" cy="70" r="44" fill="#ffad45"/><path d="M0 104 Q60 80 120 98 T224 88 V144 H0 Z" fill="#f2703f" opacity=".55"/>
+     <path d="M-6 132 Q70 78 230 96 Q160 150 -6 146 Z" fill="#2b8573"/><path d="M-6 146 Q90 128 230 96 Q160 156 -6 150 Z" fill="#16625f"/><path d="M-6 139 Q100 110 226 97" fill="none" stroke="#5db39a" stroke-width="2.5"/>
+     <g transform="translate(108 101) rotate(-6) scale(1.250)"><path d="M-20 -2l-5 9M-2 -2l-2 10M16 -2l4 9" stroke="#221f52" stroke-width="4.5" stroke-linecap="round"/><path d="M42 -22q6-12 14-11M37 -25q2-13 9-15" fill="none" stroke="#221f52" stroke-width="3" stroke-linecap="round"/><circle cx="57" cy="-33" r="2.8" fill="#221f52"/><circle cx="47" cy="-40" r="2.8" fill="#221f52"/><path d="M24 0a15 15 0 1 1 26-10 11 11 0 0 1-10 10z" fill="#221f52"/><path d="M-36 0C-36-52 34-52 34 0Z" fill="#e8483a"/><path d="M-36 0C-35-14-30-24-22-30-26-14-10-6 34-6V0Z" fill="#c5342f"/><g fill="#221f52"><circle cx="-14" cy="-24" r="6"/><circle cx="8" cy="-28" r="5.5"/><circle cx="-20" cy="-9" r="4.5"/><circle cx="1" cy="-12" r="6"/><circle cx="21" cy="-15" r="5"/></g><circle cx="42" cy="-13" r="3.8" fill="#fff8e8"/><circle cx="43" cy="-13" r="1.8" fill="#221f52"/></g>`,
+    // A camper van that has broken down
+    `<rect width="224" height="144" fill="#f9b25f"/><rect y="46" width="224" height="50" fill="#ffd07a"/><circle cx="44" cy="62" r="24" fill="#fff0b8"/><path d="M0 98 L42 60 L70 82 L116 44 L158 84 L190 64 L224 92 V120 H0 Z" fill="#8a4a7d"/><path d="M116 44 L104 74 L118 68 L128 98 H158 L158 84 Z" fill="#6b3570"/><path d="M0 98 Q80 84 224 98 V124 H0 Z" fill="#2b8573"/><rect y="112" width="224" height="32" fill="#332c52"/><path d="M8 131h24M56 131h24M104 131h24M152 131h24M200 131h24" stroke="#ffd25e" stroke-width="4"/>
+     <g transform="translate(94 118)"><path d="M-62 -52q0-12 12-12h74q10 0 15 10l11 22v26h-112z" fill="#fff4dc"/><path d="M-62 -34h112v28h-112z" fill="#e8483a"/><path d="M-62 -14h112v8h-112z" fill="#c5342f"/><path d="M-54 -56h24v18h-24zM-24 -56h24v18h-24zM6 -56h17q5 0 7 5l6 13H6z" fill="#2c5f86"/><path d="M50 -32l22-22" stroke="#c5342f" stroke-width="5" stroke-linecap="round"/><circle cx="-36" cy="-4" r="13" fill="#1b1838"/><circle cx="-36" cy="-4" r="5.5" fill="#fff4dc"/><circle cx="26" cy="-4" r="13" fill="#1b1838"/><circle cx="26" cy="-4" r="5.5" fill="#fff4dc"/></g>
+     <g fill="#fff8e8"><circle cx="158" cy="66" r="10"/><circle cx="170" cy="48" r="14"/><circle cx="188" cy="28" r="18"/><circle cx="206" cy="14" r="16"/></g><path d="M196 96l16 28h-32z" fill="#e8483a" stroke="#e8483a" stroke-width="5" stroke-linejoin="round"/><path d="M196 104l9 16h-18z" fill="#fff4dc"/>`,
+  ],
+  idea: [
+    // A light bulb flying as a hot-air balloon
+    `<rect width="224" height="144" fill="#221f52"/><path d="M0 46 Q90 28 224 62 V144 H0 Z" fill="#332c72"/><path d="M0 84 Q110 64 224 92 V144 H0 Z" fill="#503c8e"/>${stars}<circle cx="112" cy="50" r="58" fill="#ffd25e" opacity=".14"/><circle cx="112" cy="50" r="44" fill="#ffd25e" opacity=".2"/>
+     <path d="M0 122 L40 92 L72 116 L150 94 L186 112 L224 90 V144 H0 Z" fill="#2c5f86"/><path d="M0 132 Q70 116 130 126 T224 122 V144 H0 Z" fill="#16625f"/>
+     <g transform="translate(112 50)">${bulb('#e8483a')}<path d="M-12 27h24M-11 33h22" stroke="#fff4dc" stroke-width="4.5" stroke-linecap="round"/><path d="M-10 35l3 16M10 35l-3 16" stroke="#fff4dc" stroke-width="2"/><path d="M-11 50h22l-3 17h-16z" fill="#b5623a"/><path d="M-12 49h24v5h-24z" fill="#8a4328"/></g>`,
+    // A light bulb with rays, like an old poster
+    `<rect width="224" height="144" fill="#1f6f86"/>${[...Array(12)].map((_, i) => `<path d="M112 66 L${(112 + 220 * Math.cos((i * 30 - 7.5) * Math.PI / 180)).toFixed(1)} ${(66 + 220 * Math.sin((i * 30 - 7.5) * Math.PI / 180)).toFixed(1)} L${(112 + 220 * Math.cos((i * 30 + 7.5) * Math.PI / 180)).toFixed(1)} ${(66 + 220 * Math.sin((i * 30 + 7.5) * Math.PI / 180)).toFixed(1)}Z" fill="#2f8c9c"/>`).join('')}<circle cx="112" cy="62" r="54" fill="#fff0b8" opacity=".3"/><path d="M0 126 Q60 100 118 120 T224 108 V144 H0 Z" fill="#f2703f"/><path d="M0 138 Q80 118 224 134 V144 H0 Z" fill="#c74a35"/><g transform="translate(112 66) scale(1.250)">${bulb('#c74a35')}<path d="M-12 28h24M-11 35h22M-6 42h12" stroke="#fff4dc" stroke-width="5" stroke-linecap="round"/></g>`,
+  ],
+  other: [
+    // A sailing boat under a yellow sky
+    `<rect width="224" height="144" fill="#ffc93c"/><rect y="40" width="224" height="64" fill="#ffda6b"/><circle cx="60" cy="74" r="28" fill="#fff4c4"/><path d="M0 100 Q34 78 70 94 T140 92 T224 84 V120 H0 Z" fill="#e58a4e"/>${waves(100, '#2a8c92')}<g transform="translate(142 104)"><path d="M-3 -4V-84" stroke="#6b3426" stroke-width="4"/><path d="M1 -82Q42 -46 40 -12H1Z" fill="#fff8e8"/><path d="M1 -34H37Q40 -22 40 -12H1Z" fill="#e8483a"/><path d="M-7 -74Q-32 -40 -36 -12H-7Z" fill="#ffe9b8"/><path d="M-44 -6H48Q42 16 28 18H-28Q-40 14 -44 -6Z" fill="#e8483a"/><path d="M-44 -6H48L46 1H-42Z" fill="#fff8e8"/></g>${waves(120, '#1d6d7a')}<path d="M88 26q6-7 12 0q6-7 12 0M44 34q5-6 10 0q5-6 10 0" fill="none" stroke="#6b3426" stroke-width="2.5" stroke-linecap="round"/>`,
+    // A red postbox on a green hill
+    `<rect width="224" height="144" fill="#8fd0d6"/><rect y="56" width="224" height="50" fill="#c4e6dc"/><g fill="#fff8e8"><circle cx="40" cy="36" r="11"/><circle cx="55" cy="30" r="15"/><circle cx="71" cy="37" r="10"/><rect x="34" y="36" width="44" height="11" rx="5.5"/><circle cx="184" cy="50" r="9"/><circle cx="196" cy="46" r="12"/><rect x="176" y="49" width="38" height="9" rx="4.5"/></g><path d="M0 104 Q50 72 116 94 T224 80 V144 H0 Z" fill="#5db39a"/><path d="M0 126 Q90 98 224 122 V144 H0 Z" fill="#2b8573"/>
+     <g transform="translate(112 126)"><rect x="-27" y="-5" width="54" height="9" rx="2" fill="#221f52"/><rect x="-23" y="-88" width="46" height="84" fill="#e8483a"/><path d="M10 -88h13v84H10z" fill="#c5342f"/><path d="M-28 -88q0-20 28-20t28 20z" fill="#e8483a"/><rect x="-29" y="-91" width="58" height="8" rx="3" fill="#c5342f"/><rect x="-15" y="-74" width="30" height="6" rx="2" fill="#221f52"/><g transform="rotate(-9 0 -74)"><path d="M-12 -92h36v20h-36z" fill="#fff8e8"/><path d="M-12 -92l18 12 18-12" fill="none" stroke="#d9b98a" stroke-width="2.5"/></g><rect x="-13" y="-56" width="26" height="22" rx="2" fill="#fff4dc"/><path d="M-8 -50h16M-8 -44h16M-8 -39h10" stroke="#c74a35" stroke-width="2"/></g>`,
+    // The writing side of a postcard
+    `<rect width="224" height="144" fill="#fbeccb"/><path d="M114 14v116" stroke="#c9a878" stroke-width="3"/><rect x="164" y="14" width="46" height="54" fill="#fff8e8" stroke="#c9a878" stroke-width="2" stroke-dasharray="4 3"/><rect x="169" y="19" width="36" height="44" fill="#2a8c92"/><circle cx="187" cy="36" r="9" fill="#ffd25e"/><path d="M169 52q9-7 18 0t18 0v11h-36z" fill="#16625f"/><g fill="none" stroke="#332c72" stroke-width="3" stroke-linecap="round"><path d="M16 34q8-9 14 0t14 0 14 0 14 0 14 0M16 56q8-9 14 0t14 0 14 0 14 0M16 78q8-9 14 0t14 0 14 0 14 0 14 0M16 100q8-9 14 0t14 0"/></g><path d="M128 86h80M128 104h80M128 122h52" stroke="#c9a878" stroke-width="3"/><path d="M84 116c-9-6-12-10-10-15 2-4 8-4 10 1 2-5 8-5 10-1 2 5-1 9-10 15z" fill="#e8483a"/>`,
+  ],
+};
+const words = {
+  bug: ['תקלה', 'משהו לא עבד?', 'מה עשיתם, מה קרה, ומה ציפיתם שיקרה?', 'Bug'],
+  idea: ['רעיון', 'יש לכם רעיון?', 'מה הייתם רוצים שהאתר יעשה?', 'Idea'],
+  other: ['אחר', 'רוצים לספר לנו משהו?', 'אנחנו מקשיבים…', 'Other'],
+};
+const chosen = { bug: 0, idea: 0, other: 0 };
+let selected = 'bug';
+const byId = (id) => document.getElementById(id);
+function draw() {
+  byId('choices').innerHTML = Object.entries(cards).map(([kind, scenes]) => `<h2>${words[kind][3]}</h2><div class="choices">${scenes.map((scene, index) => `<button type="button" class="choice ${chosen[kind] === index ? 'chosen' : ''}" aria-label="${words[kind][3]} ${index + 1}" data-kind="${kind}" data-index="${index}">${card(scene)}</button>`).join('')}</div>`).join('');
+  byId('kinds').innerHTML = Object.entries(cards).map(([kind, scenes]) => `<button type="button" class="${kind === selected ? 'selected' : ''}" data-show="${kind}">${card(scenes[chosen[kind]])}${words[kind][0]}</button>`).join('');
+  [, byId('heading').textContent, byId('hint').textContent] = words[selected];
+}
+document.addEventListener('click', ({ target }) => {
+  const button = target.closest('button');
+  if (!button) return;
+  if (button.dataset.show) selected = button.dataset.show;
+  else { chosen[button.dataset.kind] = Number(button.dataset.index); selected = button.dataset.kind; }
+  draw();
+});
+draw();
+</script>
+</body>
+</html>

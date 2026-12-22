@@ -5,7 +5,7 @@ import type { IconName } from '../icon/icon-paths';
 /** Jira's usual priorities, highest first. Any other name comes after them, without a colour of its own. */
 export const PRIORITIES: readonly { name: string; iconName: IconName; color: string }[] = [
   { name: 'highest', iconName: 'chevrons-up', color: 'var(--kind-bug)' },
-  { name: 'high', iconName: 'chevrons-up', color: 'var(--kind-confusing)' },
+  { name: 'high', iconName: 'chevrons-up', color: 'var(--amber)' },
   { name: 'medium', iconName: 'equals', color: 'var(--status-in-progress)' },
   { name: 'low', iconName: 'minus', color: 'var(--gray)' },
   { name: 'lowest', iconName: 'chevron-down', color: 'var(--gray)' },

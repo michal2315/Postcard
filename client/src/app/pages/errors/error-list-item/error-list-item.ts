@@ -16,7 +16,7 @@ import { describeError } from '../error-title';
   host: {
     role: 'option',
     '[class.selected]': 'isSelected()',
-    '[class.resolved]': "errorGroup().triage.status === 'fixed' || errorGroup().triage.status === 'ignored'",
+    '[class.resolved]': "errorGroup().triage.status === 'prod' || errorGroup().triage.status === 'ignored'",
     '[attr.aria-selected]': 'isSelected()',
   },
 })

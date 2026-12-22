@@ -1,6 +1,6 @@
 {
   "name": "postcard-common",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "The Tavor log shape, a Nest logger that writes it, and the feedback widget for Angular apps. One place to change how every app reports to Postcard.",
   "license": "UNLICENSED",
   "files": [

@@ -39,6 +39,8 @@ Also check these, which the scanner can't:
 - **The user on each line.** Where does the app keep the signed-in user (`request.user`? which field is the display name)? API-key callers?
 - **Background work.** Cron jobs, RabbitMQ consumers and WebSocket gateways don't pass through HTTP filters. Do their failures get logged?
 - **Personal details.** Passwords, tokens or message contents in log calls. Search phrases and usernames are logged on purpose; secrets never are.
+- **The browser tab's icon.** The `href` of `<link rel="icon">` in `index.html`, or `/favicon.ico` when there's none. It becomes the app's stamp on the thank-you after sending feedback. Note if it's missing, still Angular's default, or only a small `.ico` or PNG.
+- **The package's version**, if the app already has `postcard-common`. Below 0.2.0 its feedback is refused by the current Postcard: list that under "Losing data now".
 - **Alert servers** (`*-alerts`) are servers too: they need the same setup, with their own `component`.
 
 ## 3. Report
@@ -64,7 +66,7 @@ Write the report in your reply, not to a file, unless asked. Keep it to one scre
 
 ## For connecting
 Server: project, component, environment variable and its values, where the user is, own logger class
-Client: standalone or NgModule, where providers are, root component, monitoring service and its url, how it authenticates
+Client: standalone or NgModule, where providers are, root component, tab icon, monitoring service and its url, how it authenticates
 ```
 
 - Put the most damaging first: errors that never reach Elasticsearch, then lost stacks, then double logging, then grouping.

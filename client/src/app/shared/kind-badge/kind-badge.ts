@@ -3,7 +3,7 @@ import type { FeedbackKind } from '@postcard/shared';
 import { Icon } from '../icon/icon';
 import { FEEDBACK_KIND_OPTIONS, findOption } from '../labels';
 
-/** The coloured "Bug" / "Unclear" / "Idea" / "Other" label. */
+/** The coloured "Bug" / "Idea" / "Other" label. */
 @Component({
   selector: 'pc-kind-badge',
   imports: [Icon],

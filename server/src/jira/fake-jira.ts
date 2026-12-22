@@ -29,7 +29,8 @@ const WORKFLOW: Record<string, JiraStatusCategory> = {
   [JIRA_CONFIG.statuses.needsProduct]: 'new',
   [JIRA_CONFIG.statuses.inProgress]: 'indeterminate',
   [JIRA_CONFIG.statuses.blocked]: 'indeterminate',
-  [JIRA_CONFIG.statuses.done]: 'done',
+  [JIRA_CONFIG.statuses.dev]: 'indeterminate',
+  [JIRA_CONFIG.statuses.prod]: 'done',
 };
 
 const SUGGESTIONS = 12;

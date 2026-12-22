@@ -16,7 +16,7 @@ import { readDescription, replaceNotes } from './issue-description';
 import { FEEDBACK_LABEL, isPostcardLabel, JiraClient, JiraRejectedError, labelValue, POSTCARD_LABEL, type JiraIssue } from './jira-client';
 
 const ISSUE_KEY = /^[A-Z][A-Z0-9_]*-\d+$/;
-const KINDS: readonly FeedbackKind[] = ['bug', 'confusing', 'idea', 'other'];
+const KINDS: readonly FeedbackKind[] = ['bug', 'idea', 'other'];
 const KIND_PREFIX = 'kind-';
 const MAX_TITLE = 255;
 const MAX_NOTES = 20_000;
@@ -126,7 +126,7 @@ export class JiraIssuesService {
       url: issue.url,
       title: issue.summary,
       notes: readDescription(issue.description).notes,
-      kind: issue.labels.includes(FEEDBACK_LABEL) ? ((labelValue(issue, KIND_PREFIX) as FeedbackKind | null) ?? 'other') : null,
+      kind: issue.labels.includes(FEEDBACK_LABEL) ? (KINDS.find((kind) => kind === labelValue(issue, KIND_PREFIX)) ?? 'other') : null,
       type: issue.type,
       priority: issue.priority,
       components: issue.components,

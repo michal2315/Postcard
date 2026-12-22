@@ -23,7 +23,7 @@
     <pc-filter-menu
       [categories]="filterCategories()"
       [values]="filters()"
-      switchLabel="Hide done"
+      switchLabel="Hide prod"
       [isSwitchOn]="filters().hideHandled"
       [activeCount]="activeFilterCount()"
       (valueChange)="changeFilter($event.key, $event.value)"
@@ -62,7 +62,7 @@
             </div>
           </div>
           <div class="list-footer">
-            {{ visibleFeedback().length }} shown · <kbd>↑</kbd> <kbd>↓</kbd> move · <kbd>D</kbd> done
+            {{ visibleFeedback().length }} shown · <kbd>↑</kbd> <kbd>↓</kbd> move · <kbd>D</kbd> dev · <kbd>P</kbd> prod
           </div>
         </div>
 

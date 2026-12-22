@@ -30,13 +30,25 @@ their address is set.
 | `client/src/app/layout` | Top bar, app switcher, side navigation, page settings dialog |
 | `client/src/app/pages` | One folder per page |
 | `client/src/app/shared` | Small reusable pieces: icons, labels, badges, pickers |
+| `packages/postcard-common` | What the apps install to report here: the logger, error reporting and the feedback form. It has its own README, a demo, and two Claude Code skills for checking and connecting an app |
 
 ## Jira
 
 - Each feedback item and each error group is one Jira issue. Error issues are only opened for production.
 - The component is the app. The team that owns the app decides the project (Admin → Teams).
 - The description has the team's notes on top and what Postcard captured below. Postcard only edits the notes.
-- Board filters: `labels = postcard-feedback` and `labels = postcard-error`, plus the project.
+- Feedback goes To Do, Blocked, Needs Product, In Progress, Dev, Prod. Errors use To Do, In Progress, Dev, Prod.
+  Only Prod is in Jira's Done category. An error only reopens if it happens again after Prod.
+- An ignored error is in To Do with the label `postcard-ignored`, so the board has to leave that label out.
+- Board filters, plus the project: `labels = postcard-feedback`, and
+  `labels = postcard-error AND labels != postcard-ignored`.
+
+## Feedback from the apps
+
+- The form in `packages/postcard-common` sends to `/api/feedback`, which opens a Jira issue straight away.
+- What people pointed at is on the issue's "Pointing at" line, and above the tabs on the feedback page.
+- The message format is shared (`packages/postcard-common/src/contract/feedback.ts`). When it changes, update Postcard and the apps together.
+  Version 0.2.0 of the package is the first one this Postcard accepts.
 
 ## Common changes
 

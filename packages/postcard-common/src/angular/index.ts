@@ -4,5 +4,7 @@ export { postcardInterceptor } from './postcard-interceptor.js';
 export { PostcardFeedbackWidget } from './feedback-widget.component.js';
 export { PostcardMonitor } from './postcard-monitor.js';
 export { ContextRecorder } from './context-recorder.js';
+export { LogoStamps } from './logo-stamp/logo-stamps.js';
+export type { Stamp } from './logo-stamp/stamp-drawing.js';
 export { PostcardErrorHandler } from './error-handler.js';
 export { POSTCARD_CONFIG, DEFAULT_TEXTS, type PostcardConfig, type PostcardTexts, type PostcardUser } from './config.js';

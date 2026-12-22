@@ -32,8 +32,8 @@ type ViewMode = 'list' | 'board';
 /**
  * Problems the apps caught on their own, one row per problem: as a list with a detail panel,
  * or as a board with a column per status.
- * Fixed and ignored ones are hidden until asked for; a fixed one that happens again
- * comes back as "Back again".
+ * The ones fixed in production and the ignored ones are hidden until asked for; a fixed one that happens again
+ * in production comes back as open.
  */
 @Component({
   selector: 'pc-errors-page',
@@ -98,13 +98,13 @@ export class ErrorsPage {
       .sort(compareErrorGroups(filters.sort));
   });
 
-  /** How many the "hide fixed & ignored" switch is hiding, for the footer. */
+  /** How many the "hide prod & ignored" switch is hiding, for the footer. */
   protected readonly hiddenResolvedCount = computed(() => {
     const filters = this.filters();
     if (!filters.hideResolved || filters.status !== 'any') return 0;
     return (this.errorGroupsResource.value() ?? []).filter(
       (errorGroup) =>
-        (errorGroup.triage.status === 'fixed' || errorGroup.triage.status === 'ignored') &&
+        (errorGroup.triage.status === 'prod' || errorGroup.triage.status === 'ignored') &&
         matchesErrorFilters(errorGroup, { ...filters, hideResolved: false }, this.searchText()),
     ).length;
   });

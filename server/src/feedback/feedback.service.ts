@@ -6,7 +6,7 @@ import { JiraEpics } from '../jira/jira-epics';
 import { TeamsService } from '../teams/teams.service';
 import { asCapturedContext, CONTEXT_FILE, feedbackPagePattern, jiraStatusFor, readFeedbackIssue, releaseOf } from './feedback-issue';
 
-const TRIAGE_STATUSES: readonly TriageStatus[] = [null, 'blocked', 'needs-product', 'in-progress', 'done'];
+const TRIAGE_STATUSES: readonly TriageStatus[] = [null, 'blocked', 'needs-product', 'in-progress', 'dev', 'prod'];
 
 /** A feedback row plus its page pattern, for matching feedback to errors. */
 export interface FeedbackWithPage {

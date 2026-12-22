@@ -26,7 +26,7 @@ export async function seedFeedback(jira: FakeJira, database: MockDatabase, proje
         routePattern: context.route.pattern,
         routeUrl: context.route.url,
         reporter: feedback.reporter,
-        pickedElementSummary: feedback.pickedElementSummary,
+        pickedElementsSummary: feedback.pickedElementsSummary,
         browser: `${browserName(feedback.userAgent)} · ${context.browser.viewport.width}×${context.browser.viewport.height}`,
         consoleErrorCount: context.console.filter((entry) => entry.level === 'error' || entry.level === 'uncaught' || entry.level === 'unhandled-rejection').length,
         failedRequestCount: context.failedRequests.length,

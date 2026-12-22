@@ -13,7 +13,7 @@ import { ProblemsExplorer } from './problems-explorer';
 
 export const HEALTH_LABELS: Record<HealthStatus, { label: string; color: string; iconName: IconName }> = {
   ok: { label: 'OK', color: 'var(--kind-idea)', iconName: 'check' },
-  warning: { label: 'Needs a look', color: 'var(--kind-confusing)', iconName: 'alert-circle' },
+  warning: { label: 'Needs a look', color: 'var(--amber)', iconName: 'alert-circle' },
   down: { label: 'Down', color: 'var(--kind-bug)', iconName: 'ban' },
 };
 

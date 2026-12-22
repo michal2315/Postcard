@@ -21,8 +21,8 @@ const TOP_REPORTER_COUNT = 5;
 /** Past this many points the chart counts every few hours instead of every hour. */
 const MAXIMUM_CHART_POINTS = 2000;
 
-const FEEDBACK_KINDS: readonly FeedbackKind[] = ['bug', 'confusing', 'idea', 'other'];
-const OPEN_STATUSES: readonly Exclude<TriageStatus, 'done'>[] = [null, 'blocked', 'needs-product', 'in-progress'];
+const FEEDBACK_KINDS: readonly FeedbackKind[] = ['bug', 'idea', 'other'];
+const OPEN_STATUSES: readonly Exclude<TriageStatus, 'prod'>[] = [null, 'blocked', 'needs-product', 'in-progress', 'dev'];
 
 /** Age buckets for open feedback, youngest first. */
 const AGE_BUCKETS: readonly { label: string; maximumDays: number }[] = [
@@ -51,7 +51,7 @@ export class DashboardService {
     // Feedback comes from Jira. All of it: the chart counts items opened before the range that were still open.
     const allFeedback = await this.feedbackService.listFeedback({ appScope, dateRange: { from: null, to: null } });
     const feedback = inRange(allFeedback);
-    const openFeedback = feedback.filter((item) => item.triage.status !== 'done');
+    const openFeedback = feedback.filter((item) => item.triage.status !== 'prod');
     const aiSuggestionEvents = inRange(inScope(this.database.aiSuggestionEvents));
 
     return {
@@ -75,7 +75,7 @@ export class DashboardService {
 
 /** When an item stopped being open, or null if it still is. */
 function closedAt(item: FeedbackSummary): number | null {
-  return item.triage.status === 'done' && item.triage.handledAt ? Date.parse(item.triage.handledAt) : null;
+  return item.triage.status === 'prod' && item.triage.handledAt ? Date.parse(item.triage.handledAt) : null;
 }
 
 /**

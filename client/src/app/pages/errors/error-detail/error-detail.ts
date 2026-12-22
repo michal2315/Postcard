@@ -56,10 +56,10 @@ export class ErrorDetail {
     (this.currentDetail()?.routes ?? []).map((route) => ({ label: route.routePattern, count: route.count, color: this.kindOption().color })),
   );
 
-  /** The day it was marked fixed, for the chart's dashed line. */
+  /** The day the fix went to production, for the chart's dashed line. */
   protected readonly fixedDay = computed(() => {
     const { triage } = this.errorGroup();
-    return triage.status === 'fixed' && triage.statusChangedAt ? triage.statusChangedAt.slice(0, 10) : null;
+    return triage.status === 'prod' && triage.statusChangedAt ? triage.statusChangedAt.slice(0, 10) : null;
   });
 
   protected feedbackKindOption(kind: ErrorGroupDetail['relatedFeedback'][number]['kind']) {

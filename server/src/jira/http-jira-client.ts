@@ -130,7 +130,7 @@ export class HttpJiraClient extends JiraClient {
         `${issueKey} can't move to "${statusName}" from "${issue?.status.name}". It can go to: ${transitions.map((candidate) => candidate.to.name).join(', ') || 'nowhere'}.`,
       );
     }
-    // Some workflows ask for a resolution on the way to Done.
+    // Some workflows ask for a resolution on the way to a closed status.
     const resolution = transition.fields?.['resolution'];
     const fields = resolution?.required ? { resolution: { name: resolution.allowedValues?.[0]?.name ?? 'Done' } } : undefined;
     await this.request('POST', path, { transition: { id: transition.id }, ...(fields ? { fields } : {}) });

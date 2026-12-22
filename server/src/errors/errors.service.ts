@@ -26,10 +26,10 @@ const RECENT_OCCURRENCE_LIMIT = 20;
 const RELATED_FEEDBACK_LIMIT = 5;
 /** Feedback from the same page within this long of an occurrence counts as related. */
 const RELATED_FEEDBACK_WINDOW_MINUTES = 24 * 60;
-const ERROR_STATUSES = new Set(['open', 'investigating', 'fixed', 'ignored']);
+const ERROR_STATUSES = new Set(['open', 'investigating', 'dev', 'prod', 'ignored']);
 const FINGERPRINT = /^[\w-]{1,64}$/;
 
-/** The occurrences in the picked dates, plus every occurrence read (the trend and "fixed" look further back). */
+/** The occurrences in the picked dates, plus every occurrence read (the trend and "happened again" look further back). */
 interface ReadOccurrences {
   picked: Map<string, ErrorOccurrenceRecord[]>;
   all: Map<string, ErrorOccurrenceRecord[]>;
@@ -37,7 +37,7 @@ interface ReadOccurrences {
 
 /**
  * Error groups: the occurrences come from the logs (Elasticsearch), the status from each group's
- * Jira issue. syncToJira() opens an issue for every new group and reopens fixed ones that came back.
+ * Jira issue. syncToJira() opens an issue for every new group and reopens ones whose fix is in production but that came back.
  */
 @Injectable()
 export class ErrorsService {
@@ -58,7 +58,7 @@ export class ErrorsService {
 
   /**
    * Gives every group seen in the last 14 days a Jira issue, once (found again by its
-   * postcard-id label), and reopens fixed ones that happened again. Only production counts:
+   * postcard-id label), and reopens ones that happened again after the fix went to production. Only production counts:
    * errors from dev and staging are on the page but don't open issues. Safe to run any time.
    */
   async syncToJira(from: string | null = utcDay(Date.now() - (TREND_DAYS - 1) * DAY_MS)): Promise<{ opened: number; reopened: number }> {
@@ -78,8 +78,8 @@ export class ErrorsService {
       const triage = errorTriageOf(issue);
       const since = triage.statusChangedAt;
       const again = since ? occurrences.filter((occurrence) => occurrence.createdAt > since) : [];
-      if (triage.status === 'fixed' && again.length) {
-        await this.issues.reopen(issue, `Happened again: ${again.length} times since it was marked fixed, last on ${again.map((occurrence) => occurrence.createdAt).sort().at(-1)!.slice(0, 10)}. Reopened by Postcard.`);
+      if (triage.status === 'prod' && again.length) {
+        await this.issues.reopen(issue, `Happened again: ${again.length} times since the fix went to production, last on ${again.map((occurrence) => occurrence.createdAt).sort().at(-1)!.slice(0, 10)}. Reopened by Postcard.`);
         reopened++;
       }
     }
@@ -165,17 +165,16 @@ export class ErrorsService {
     epicTitles: ReadonlyMap<string, string> = new Map(),
   ): ErrorGroup {
     const first = occurrences[0]!;
-    const allTimestamps = allOccurrences.map((occurrence) => occurrence.createdAt).sort();
     const timestamps = occurrences.map((occurrence) => occurrence.createdAt).sort();
     const routeCounts = countByRoutePattern(occurrences);
     const issue = issues.get(first.fingerprint);
     const storedTriage: ErrorTriage = issue ? errorTriageOf(issue) : { status: 'open', statusChangedAt: null };
-    const lastSeenEver = allTimestamps[allTimestamps.length - 1]!;
-    // Something marked fixed that has happened again since is open again (the sync reopens the issue too).
+    const lastSeenInProduction = allOccurrences.filter(isFromProduction).map((occurrence) => occurrence.createdAt).sort().at(-1) ?? '';
+    // Something fixed in production that has happened there again is open again (the sync reopens the issue too).
     const happenedSinceFixed =
-      storedTriage.status === 'fixed' &&
+      storedTriage.status === 'prod' &&
       storedTriage.statusChangedAt !== null &&
-      lastSeenEver > storedTriage.statusChangedAt;
+      lastSeenInProduction > storedTriage.statusChangedAt;
 
     return {
       fingerprint: first.fingerprint,

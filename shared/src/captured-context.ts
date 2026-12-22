@@ -6,7 +6,7 @@ import type { Reporter } from './tracked-apps';
  */
 export interface CapturedContext {
   route: CapturedRoute;
-  pickedElement: PickedElement | null;
+  pickedElements: PickedElement[];
   selectedText: string | null;
   browser: BrowserSnapshot;
   build: string;
@@ -29,7 +29,7 @@ export interface CapturedRoute {
   queryParams: Record<string, string>;
 }
 
-/** The on-screen element the reporter pointed at, if any. */
+/** A part of the page the reporter pointed at. */
 export interface PickedElement {
   summary: string;
   cssPath: string;

@@ -217,7 +217,7 @@ export class ProblemsExplorer {
   });
 
   protected severityColor(severity: AlertsProblem['severity']): string {
-    return severity === 'error' ? 'var(--kind-bug)' : 'var(--kind-confusing)';
+    return severity === 'error' ? 'var(--kind-bug)' : 'var(--amber)';
   }
 
   protected move(step: number, event: Event): void {

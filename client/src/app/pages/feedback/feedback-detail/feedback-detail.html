@@ -30,6 +30,17 @@
 <pc-jira-fields [issueKey]="feedback().jira.key" />
 
 @if (detailResource.value(); as detail) {
+  @if (detail.context.pickedElements.length) {
+    <div class="pointed-at">
+      <pc-icon name="pointer" [size]="15" />
+      <span>Pointed at</span>
+      <ul>
+        @for (element of detail.context.pickedElements; track $index) {
+          <li class="chip" [title]="element.cssPath"><bdi>{{ element.summary }}</bdi></li>
+        }
+      </ul>
+    </div>
+  }
   <pc-context-tabs [detail]="detail" />
 } @else if (detailResource.isLoading()) {
   <pc-postcard-loader [compact]="true" />

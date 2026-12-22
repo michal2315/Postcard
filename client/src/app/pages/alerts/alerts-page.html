@@ -105,7 +105,7 @@
         <div class="problems" pcScrollFade #problemsFade="pcScrollFade">
           @for (problem of overview.problems; track problem.id) {
             <div class="problem">
-              <span class="problem-icon" [style.color]="problem.severity === 'error' ? 'var(--kind-bug)' : 'var(--kind-confusing)'">
+              <span class="problem-icon" [style.color]="problem.severity === 'error' ? 'var(--kind-bug)' : 'var(--amber)'">
                 <pc-icon [name]="stageIcons[problem.stage]" [size]="15" />
               </span>
               <span class="problem-message">

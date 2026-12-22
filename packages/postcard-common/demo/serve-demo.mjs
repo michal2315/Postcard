@@ -1,11 +1,12 @@
-// Serves the built demo and stands in for the user-monitor service: GET /__events lists what it received.
+// Serves the built demo and stands in for Postcard and the user-monitor service: GET /__events lists what that received, GET /__feedback the feedback.
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join } from 'node:path';
 
 const root = join(import.meta.dirname, 'dist', 'browser');
 const events = [];
-const types = { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/css', '.map': 'application/json' };
+const feedback = [];
+const types = { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/css', '.map': 'application/json', '.svg': 'image/svg+xml' };
 
 createServer(async (request, response) => {
   const path = request.url.split('?')[0];
@@ -15,6 +16,13 @@ createServer(async (request, response) => {
     events.push(JSON.parse(body));
     return response.writeHead(201).end();
   }
+  if (request.method === 'POST' && path === '/api/feedback') {
+    let body = '';
+    for await (const chunk of request) body += chunk;
+    feedback.push(JSON.parse(body));
+    return response.writeHead(201, { 'content-type': 'application/json' }).end(JSON.stringify({ issueKey: 'DEMO-1' }));
+  }
+  if (path === '/__feedback') return response.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(feedback));
   if (path === '/__events') return response.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(events));
   if (path === '/api/ok') return response.writeHead(200, { 'content-type': 'application/json' }).end('{}');
   if (path.startsWith('/api/')) return response.writeHead(504, 'Gateway Timeout').end();

@@ -12,6 +12,12 @@
 .reporter-name { color: var(--navy); font-weight: 500; }
 .dot { opacity: 0.6; }
 
+.pointed-at { display: flex; align-items: center; gap: 6px; margin: 16px 0; font-size: 13px; color: var(--gray); }
+.pointed-at pc-icon { flex: none; }
+.pointed-at > span { flex: none; }
+.pointed-at ul { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; margin: 0 0 0 4px; padding: 0; list-style: none; }
+.pointed-at .chip { padding: 2px 9px; font-size: 12px; background: var(--surface); border-color: var(--divider); overflow-wrap: anywhere; }
+
 .screenshot-section { margin: 16px 0; }
 .toggle-caret { transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1); }
 .toggle-caret.open { transform: rotate(180deg); }

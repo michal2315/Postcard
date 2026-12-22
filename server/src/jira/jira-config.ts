@@ -18,7 +18,10 @@ export const JIRA_CONFIG = {
     inProgress: 'In Progress',
     blocked: 'Blocked',
     needsProduct: 'Needs Product',
-    done: 'Done',
+    /** Released to dev. Must not be in Jira's Done category, or the move to Prod has no date of its own. */
+    dev: 'Dev',
+    /** Released to production. The only status in Jira's Done category. */
+    prod: 'Prod',
     ...(JSON.parse(process.env['JIRA_STATUSES'] ?? '{}') as Record<string, string>),
   },
   /** How often new error groups are given an issue. */

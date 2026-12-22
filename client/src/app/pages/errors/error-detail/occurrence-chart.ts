@@ -13,7 +13,7 @@ function formatDay(day: string): string {
 
 /**
  * Occurrences per day as bars, with a hover tooltip per day.
- * An optional dashed line marks the day the error was marked fixed.
+ * An optional dashed line marks the day the fix went to production.
  */
 @Component({
   selector: 'pc-occurrence-chart',
@@ -75,7 +75,7 @@ function formatDay(day: string): string {
 export class OccurrenceChart {
   readonly days = input.required<readonly DayCount[]>();
   readonly color = input('var(--navy)');
-  /** A day (yyyy-mm-dd) to mark with a dashed line, e.g. when it was marked fixed. */
+  /** A day (yyyy-mm-dd) to mark with a dashed line, e.g. when the fix went to production. */
   readonly markerDay = input<string | null>(null);
   readonly markerLabel = input('');
 

@@ -5,9 +5,9 @@ import { randomUUID } from 'node:crypto';
 import { JiraClient, type JiraAttachment } from '../jira/jira-client';
 import { TeamsService } from '../teams/teams.service';
 import { TRACKED_APPS } from '../tracked-apps/tracked-apps.catalog';
-import { browserName, CONTEXT_FILE, feedbackIssue } from './feedback-issue';
+import { browserName, CONTEXT_FILE, feedbackIssue, summarisePickedElements } from './feedback-issue';
 
-const KINDS = new Set(['bug', 'confusing', 'idea', 'other']);
+const KINDS = new Set(['bug', 'idea', 'other']);
 const MAX_MESSAGE = 5000;
 const SCREENSHOT = /^data:(image\/(?:png|jpeg));base64,([A-Za-z0-9+/=]+)$/;
 const MAX_SCREENSHOT_BYTES = 10 * 1024 * 1024;
@@ -46,7 +46,7 @@ export class FeedbackIntakeService {
         routePattern: context.route.pattern || '/',
         routeUrl: context.route.url,
         reporter: { userId: submission.user.uniqueId ?? submission.user.email, fullName: submission.user.displayName, department: '' },
-        pickedElementSummary: context.pickedElement?.summary ?? null,
+        pickedElementsSummary: summarisePickedElements(context.pickedElements),
         browser: `${browserName(context.browser.userAgent)} · ${context.browser.viewport.width}×${context.browser.viewport.height}`,
         consoleErrorCount: context.console.filter((entry) => entry.level === 'error' || entry.level === 'uncaught' || entry.level === 'unhandled-rejection').length,
         failedRequestCount: context.requests.filter((request) => request.status === 0 || request.status >= 400).length,
@@ -78,6 +78,7 @@ function readSubmission(body: unknown): FeedbackSubmission {
   if (submission.message.length > MAX_MESSAGE) throw new BadRequestException(`The message is longer than ${MAX_MESSAGE} characters`);
   if (!submission.user?.displayName) throw new BadRequestException('Who sent it is missing (user.displayName)');
   if (!submission.context?.route?.url) throw new BadRequestException('The context is missing');
+  if (!Array.isArray(submission.context.pickedElements)) throw new BadRequestException('context.pickedElements must be a list');
   return submission as FeedbackSubmission;
 }
 

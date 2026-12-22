@@ -21,7 +21,7 @@
   --surface: #ffffff;
 
   --kind-bug: #e74d3d;
-  --kind-confusing: #e0a100;
+  --amber: #e0a100;
   --kind-idea: #2dbd6a;
   --kind-other: #8a8aa3;
   --error-http: #c0392b;
@@ -92,7 +92,7 @@ h1, h2, h3 { margin: 0; }
   background: color-mix(in srgb, var(--badge) 13%, #fff); color: color-mix(in srgb, var(--badge) 62%, #000);
 }
 .badge.bug, .badge.error { --badge: var(--kind-bug); }
-.badge.confusing, .badge.rage-click { --badge: var(--kind-confusing); }
+.badge.rage-click { --badge: var(--amber); }
 .badge.idea, .badge.accepted { --badge: var(--kind-idea); }
 .badge.other, .badge.dead-click { --badge: var(--kind-other); }
 .badge.http, .badge.rejected { --badge: var(--error-http); }

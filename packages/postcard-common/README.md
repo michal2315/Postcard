@@ -67,15 +67,20 @@ providers: [
 <postcard-feedback-widget />
 ```
 
+People pick what it's about (a bug, an idea or something else), write a message, and can point at the parts of the page they mean. Each part is listed by name in the form, and can be taken off again. `side="left"` moves the widget to the other bottom corner. It's made for computer screens. The message box grows with the text in Chrome and Edge 123 or newer; in older ones it scrolls.
+
 - **`getUser`** returns `{ email, displayName, uniqueId? }`, or null before sign-in. It can use `inject()`. Without a user nothing is sent.
-- **`captureScreenshot`** returns a PNG or JPEG data URL, for example with `html-to-image`. Without it the widget offers no screenshot.
+- **`captureScreenshot`** returns a PNG or JPEG data URL, for example with `html-to-image`. It's taken when someone opens the form and always sent. The form doesn't mention it, so make sure the app's team knows. Leave it out for apps that show things Postcard's readers shouldn't see.
+- **`logoUrl`** is the icon in the app's browser tab: the `href` of `<link rel="icon">` in `index.html`. After sending, it becomes a postage stamp on a little postcard, which gets a postmark with today's date, folds into a paper plane and flies off. A see-through SVG or PNG works best: the stamp is cut around its outline, and a white box behind the logo makes a plain rectangle. The logo has to be on the app's own address (or allow other sites to read it), and a content security policy has to allow `data:` in `img-src`. If anything goes wrong there's just the thanks.
 - **`capture`** turns off `errors`, `failedRequests`, `rageClicks` or `deadClicks`.
-- **`texts`** changes the widget's words.
+- **`texts`** changes the widget's words, which are in Hebrew. `texts.elementKinds` is what it calls the parts people point at (`button: 'כפתור'`).
 - **Colours:** `--postcard-accent`, `--postcard-accent-text`, `--postcard-surface`, `--postcard-text`, `--postcard-muted`, `--postcard-border`, `--postcard-radius`, `--postcard-z-index`.
 
 `PostcardMonitor.sendLog({ name, data })` sends an event of your own.
 
-**What leaves the browser:** errors with their stack, failed requests' method, address without the query, and status, the last 20 clicks and requests before an error. Feedback adds the last console lines, which can contain whatever the app writes there. Request and response contents are never collected.
+`LogoStamps.createStamp(logoUrl)` makes the stamp on its own, as an image url with its size, to use anywhere in an app.
+
+**What leaves the browser:** errors with their stack, failed requests' method, address without the query, and status, the last 20 clicks and requests before an error. Feedback adds the parts of the page the person pointed at (their words, cut to 40 characters, and where they are in the page), any text they had selected, a screenshot of the page (when `captureScreenshot` is set) and the last console lines, which can contain whatever the app writes there. Request and response contents are never collected.
 
 ## Working on it
 
@@ -85,6 +90,14 @@ npm test           # builds first
 ```
 
 `demo/` is a small Angular app for trying the browser side: build this package, then run `ng build` and `node serve-demo.mjs` in there.
+
+## Changes
+
+**0.2.0**
+- People can point at several things. `context.pickedElements` is a list and replaces `pickedElement`, and Postcard refuses feedback without it. **Update Postcard and the apps' package together.**
+- The "confusing" type is gone. What's left is `bug`, `idea` and `other`.
+- New form: in Hebrew, with a small postcard for each type. The screenshot is always sent when the app can take one.
+- New `logoUrl`: the app's tab icon becomes a stamp on the thank-you. `LogoStamps` makes stamps for anything else.
 
 ## Publishing
 

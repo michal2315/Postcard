@@ -34,7 +34,7 @@ export function countActiveFilters(filters: FeedbackFilters): number {
 export function matchesFeedbackFilters(feedback: FeedbackSummary, filters: FeedbackFilters, searchText: string): boolean {
   const { triage } = feedback;
   if (filters.status !== 'any' && triage.status !== filters.status) return false;
-  if (filters.hideHandled && triage.status === 'done') return false;
+  if (filters.hideHandled && triage.status === 'prod') return false;
   if (!matchesJiraFilters(feedback.jira, filters)) return false;
   return matchesSearch(feedback, searchText);
 }
@@ -52,7 +52,7 @@ function matchesSearch(feedback: FeedbackSummary, searchText: string): boolean {
     feedback.route,
     feedback.jira.key,
     feedback.jira.title,
-    feedback.pickedElementSummary ?? '',
+    feedback.pickedElementsSummary ?? '',
   ]
     .join(' ')
     .toLowerCase();

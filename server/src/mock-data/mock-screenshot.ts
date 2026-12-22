@@ -17,9 +17,9 @@ export function drawMockScreenshot(feedback: Omit<FeedbackDetail, 'jira'>): stri
   const listRows = [0, 1, 2, 3, 4]
     .map((rowIndex) => `<rect x="24" y="${96 + rowIndex * 56}" width="220" height="40" rx="6" fill="#ffffff"/>`)
     .join('');
-  const pickedOutline = feedback.pickedElementSummary
+  const pickedOutline = feedback.pickedElementsSummary
     ? `<rect x="300" y="300" width="160" height="40" rx="8" fill="none" stroke="${colors.accent}" stroke-width="3" stroke-dasharray="8 5"/>
-       <text x="300" y="362" font-size="14" fill="${colors.accent}">${escapeXml(feedback.pickedElementSummary)}</text>`
+       <text x="300" y="362" font-size="14" fill="${colors.accent}">${escapeXml(feedback.pickedElementsSummary)}</text>`
     : '';
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450" font-family="Segoe UI, Arial, sans-serif">

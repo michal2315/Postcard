@@ -11,7 +11,7 @@ export interface ErrorFilters extends JiraFilters {
   source: ErrorSource | 'any';
   status: ErrorStatus | 'any';
   sort: ErrorSortOrder;
-  /** Hides fixed and ignored errors, unless the status filter asks for one of them. */
+  /** Hides errors that are fixed in production or ignored, unless the status filter asks for one of them. */
   hideResolved: boolean;
 }
 
@@ -51,7 +51,7 @@ export function matchesErrorFilters(errorGroup: ErrorGroup, filters: ErrorFilter
   const status = errorGroup.triage.status;
   if (filters.source !== 'any' && errorGroup.source !== filters.source) return false;
   if (filters.status !== 'any' && status !== filters.status) return false;
-  if (filters.status === 'any' && filters.hideResolved && (status === 'fixed' || status === 'ignored')) return false;
+  if (filters.status === 'any' && filters.hideResolved && (status === 'prod' || status === 'ignored')) return false;
   if (!matchesJiraFilters(errorGroup.jira, filters)) return false;
   const searchTerm = searchText.trim().toLowerCase();
   return !searchTerm || `${errorGroup.message} ${errorGroup.mainRoutePattern} ${errorGroup.jira?.key ?? ''} ${errorGroup.jira?.title ?? ''}`.toLowerCase().includes(searchTerm);

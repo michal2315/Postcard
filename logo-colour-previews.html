@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Postcard logos in any colour</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 32px; background: #f6f6f9; color: #01004f; font: 15px/1.45 "Segoe UI", sans-serif; }
+  main { max-width: 1080px; margin: 0 auto; }
+  h1 { margin: 0 0 20px; font-size: 26px; }
+  h2 { margin: 36px 0 12px; font-size: 18px; }
+  .register { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; padding: 24px; background: #fff; border: 1px solid #e6e6ee; border-radius: 14px; }
+  .field { display: block; margin-bottom: 18px; font-weight: 600; }
+  .field > input[type=text], .colour-row { margin-top: 6px; }
+  input[type=text] { width: 100%; padding: 10px 12px; border: 1px solid #cfcfdd; border-radius: 9px; font: inherit; color: inherit; }
+  input[aria-invalid=true] { border-color: #d3122b; }
+  .colour-row { display: flex; gap: 10px; }
+  input[type=color] { flex: none; width: 64px; height: 44px; padding: 3px; border: 1px solid #cfcfdd; border-radius: 9px; background: #fff; cursor: pointer; }
+  .choices { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 6px; }
+  .preview { display: flex; flex-direction: column; justify-content: space-between; gap: 20px; min-width: 0; }
+  .preview-header { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 10px; font-size: 18px; font-weight: 600; overflow-wrap: anywhere; }
+  .preview-header .logo { flex: none; width: 48px; border-radius: 10px; box-shadow: 0 0 0 1.5px #ffffff80; }
+  .sizes { display: flex; align-items: flex-end; justify-content: center; gap: 22px; }
+  .logo { display: block; }
+  .logo svg { display: block; width: 100%; height: auto; }
+  button { padding: 5px; border: 2px solid transparent; border-radius: 16px; background: none; font: inherit; color: inherit; cursor: pointer; }
+  button:hover { border-color: #cfcfdd; }
+  button[aria-pressed=true] { border-color: #01004f; }
+  :focus-visible { outline: 3px solid #5b8cff; outline-offset: 2px; }
+  .grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+  .grid small { display: block; padding: 6px 0 2px; text-align: center; font-size: 13px; }
+  .swatches { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
+  .swatches small { display: block; padding-top: 5px; text-align: center; }
+  @media (max-width: 720px) { body { padding: 16px; } .register { grid-template-columns: minmax(0, 1fr); } .grid, .swatches { grid-template-columns: repeat(3, 1fr); } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Postcard logos in any colour</h1>
+
+  <section class="register" aria-label="Register an app">
+    <div>
+      <label class="field">App name <input type="text" id="app-name" value="Bluebell" maxlength="30"></label>
+      <div class="field">Colour
+        <div class="colour-row">
+          <input type="color" id="colour-picker" aria-label="Pick a colour" value="#7048e8">
+          <input type="text" id="colour-code" aria-label="Colour code" value="#7048e8" maxlength="7" spellcheck="false">
+        </div>
+      </div>
+      <div class="field" style="margin:0">Postcard <div class="choices" id="choices"></div></div>
+    </div>
+    <div class="preview">
+      <div class="preview-header" id="preview-header"></div>
+      <div class="sizes" id="sizes"></div>
+    </div>
+  </section>
+
+  <h2>A. All in the app's colour</h2>
+  <div class="grid" data-style="shades"></div>
+  <h2>B. Black and white, with the main thing in colour</h2>
+  <div class="grid" data-style="accent"></div>
+  <h2>C. The blanks, before a colour is added</h2>
+  <div class="grid" data-style="blank"></div>
+  <h2>The same postcard in different colours</h2>
+  <div class="swatches" id="swatches"></div>
+</main>
+
+<script>
+/* ---------- The ten pictures. They only name shades, never real colours. ---------- */
+const stars = '<g fill="#fff"><circle cx="30" cy="48" r="1"/><circle cx="38" cy="55" r=".8"/><circle cx="62" cy="64" r="1"/><circle cx="29" cy="68" r=".8"/><circle cx="64" cy="46" r=".7"/></g>';
+const cloud = (x, y) => `<g fill="#fff"><circle cx="${x}" cy="${y}" r="3"/><circle cx="${x + 4}" cy="${y - 1.5}" r="4"/><circle cx="${x + 8.5}" cy="${y}" r="3"/></g>`;
+const wave = (y) => `<path d="M26 ${y} q4 -3 8 0 t8 0 t8 0 t8 0 t8 0" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>`;
+const sky = (shade) => `<rect x="24" y="41" width="44" height="58" fill="var(--${shade})"/>`;
+
+const pictures = {
+  Mountains: sky('pale') + `<circle cx="57" cy="54" r="6.5" fill="var(--soft)"/>
+    <polygon points="14,99 36,61 58,99" fill="var(--mid)"/><polygon points="36,61 41,69.6 37.5,68 35,71 31,69.6" fill="#fff"/>
+    <polygon points="33,99 54,70 75,99" fill="var(--main)"/><polygon points="54,70 75,99 54,99" fill="var(--deep)"/>
+    <polygon points="54,70 59.1,77 56,76 53.5,79 48.9,77" fill="#fff"/><rect x="24" y="94" width="44" height="5" fill="var(--ink)"/>`,
+  Balloon: sky('pale') + cloud(27, 52) + cloud(57, 77) + `<ellipse cx="34" cy="101" rx="20" ry="9" fill="var(--mid)"/><ellipse cx="62" cy="102" rx="16" ry="8" fill="var(--soft)"/>
+    <path d="M42.5 78 L44 84 M49.5 78 L48 84" stroke="var(--ink)" stroke-width="1"/>
+    <path d="M46 46 C37 46 32 52.500 32 60 C32 68 39 73 42 79 H50 C53 73 60 68 60 60 C60 52.500 55 46 46 46Z" fill="var(--main)"/>
+    <path d="M46 46 C41.500 50 40.500 55 40.500 60 C40.500 68 43 73 44.500 79 H47.500 C49 73 51.500 68 51.500 60 C51.500 55 50.500 50 46 46Z" fill="var(--deep)"/>
+    <rect x="42.500" y="83.500" width="7" height="5.500" rx="1.200" fill="var(--ink)"/>`,
+  Sailboat: sky('pale') + `<circle cx="34" cy="55" r="6" fill="var(--soft)"/><rect x="24" y="83" width="44" height="16" fill="var(--mid)"/>
+    <polygon points="48,47 48,80 63,80" fill="var(--main)"/><polygon points="45.500,54 45.500,80 33,80" fill="var(--deep)"/>
+    <polygon points="30,82 64,82 58,90 36,90" fill="var(--ink)"/>` + wave(95),
+  Lighthouse: sky('pale') + `<polygon points="47,57.500 70,48 70,67" fill="#fff"/><rect x="24" y="89" width="44" height="10" fill="var(--mid)"/>
+    <polygon points="39,91 55,91 51.500,61 42.500,61" fill="var(--main)"/><polygon points="41.300,70 52.700,70 53.700,79 40.300,79" fill="#fff"/>
+    <rect x="43" y="54.500" width="8" height="6" fill="#fff" stroke="var(--deep)" stroke-width="1.500"/><polygon points="41,54.500 47,46 53,54.500" fill="var(--deep)"/>
+    <path d="M30 99 Q34 89 47 89.500 Q60 89 63 99Z" fill="var(--ink)"/>`,
+  'Big Ben': sky('pale') + cloud(26, 55) + `<rect x="24" y="84" width="16" height="15" fill="var(--soft)"/><rect x="54" y="80" width="14" height="19" fill="var(--mid)"/>
+    <rect x="38.500" y="70" width="15" height="29" fill="var(--main)"/><path d="M42 77 V96 M46 77 V96 M50 77 V96" stroke="var(--pale)" stroke-width="1.500" stroke-linecap="round"/>
+    <polygon points="37.500,59 54.500,59 46,43" fill="var(--ink)"/><rect x="36" y="58" width="20" height="15.500" rx="1" fill="var(--deep)"/>
+    <circle cx="46" cy="65.700" r="5.800" fill="#fff"/><path d="M46 62 V65.700 L48.700 67.300" fill="none" stroke="var(--ink)" stroke-width="1.400" stroke-linecap="round" stroke-linejoin="round"/>`,
+  'London bus': sky('pale') + cloud(28, 49) + `<path d="M24 70 H30 V62 H36 V99 H24Z M56 99 V66 H62 V74 H68 V99Z" fill="var(--soft)"/><rect x="24" y="92" width="44" height="7" fill="var(--mid)"/>
+    <rect x="35" y="88" width="5" height="7" rx="1" fill="var(--ink)"/><rect x="52" y="88" width="5" height="7" rx="1" fill="var(--ink)"/>
+    <rect x="32.500" y="53" width="27" height="38.500" rx="4" fill="var(--main)"/><rect x="35.500" y="57" width="21" height="9" rx="1.500" fill="#fff"/><path d="M46 57 V66" stroke="var(--main)" stroke-width="1.500"/>
+    <rect x="38" y="68.500" width="16" height="4" rx="1" fill="var(--ink)"/><rect x="35.500" y="75" width="21" height="8.500" rx="1.500" fill="#fff"/>
+    <rect x="32.500" y="86" width="27" height="1.500" fill="var(--deep)"/><circle cx="37" cy="86.500" r="1.800" fill="#fff"/><circle cx="55" cy="86.500" r="1.800" fill="#fff"/>`,
+  Rocket: sky('ink') + stars + `<ellipse cx="46" cy="103" rx="30" ry="13" fill="var(--deep)"/>
+    <path d="M41 76 Q46 95 51 76Z" fill="var(--soft)"/><polygon points="39,65 31.500,79 39.500,76" fill="var(--main)"/><polygon points="53,65 60.500,79 52.500,76" fill="var(--main)"/>
+    <path d="M46 45 Q55 56 53 77 H39 Q37 56 46 45Z" fill="#fff"/><path d="M46 45 Q50.600 50.600 52.300 58 H39.700 Q41.400 50.600 46 45Z" fill="var(--main)"/>
+    <circle cx="46" cy="65" r="3.800" fill="var(--ink)" stroke="var(--mid)" stroke-width="1.500"/>`,
+  Cactus: sky('pale') + `<circle cx="46" cy="66" r="15" fill="var(--soft)"/><ellipse cx="32" cy="100" rx="22" ry="11" fill="var(--mid)"/><ellipse cx="62" cy="101" rx="18" ry="9" fill="var(--deep)"/>
+    <g fill="none" stroke="var(--main)" stroke-linecap="round" stroke-linejoin="round"><path d="M46 95 V59" stroke-width="9"/><path d="M46 82 H35.500 V71 M46 77 H57 V66" stroke-width="6"/></g>
+    <path d="M46 60 V63 M46 69 V72 M46 78 V81 M46 87 V90 M35.500 74 V76 M57 69 V71" stroke="#fff" stroke-width="1.300" stroke-linecap="round"/>`,
+  Whale: sky('pale') + `<circle cx="57" cy="51" r="5" fill="var(--soft)"/>
+    <path d="M43 71 C35 71 28.500 65 28 55 C36 55.500 43 58 46 64 C49 58 56 55.500 64 55 C63.500 65 57 71 49 71 C49 78 51 85 55 92 H37 C41 85 43 78 43 71Z" fill="var(--main)"/>
+    <path d="M46 64 C49 58 56 55.500 64 55 C63.500 65 57 71 49 71 C49 78 51 85 55 92 H46Z" fill="var(--deep)"/>
+    <rect x="24" y="86" width="44" height="13" fill="var(--mid)"/>` + wave(87) + wave(94),
+  Tent: sky('ink') + stars + `<circle cx="54" cy="53" r="5.500" fill="var(--pale)"/><ellipse cx="46" cy="99" rx="34" ry="15" fill="var(--deep)"/><rect x="24" y="92" width="44" height="7" fill="var(--mid)"/>
+    <path d="M46 65 L43.500 61.500 M46 65 L48.500 61.500" stroke="var(--pale)" stroke-width="1.300" stroke-linecap="round"/><polygon points="27.500,93 46,65 64.500,93" fill="var(--main)"/><polygon points="46,65 40,93 52,93" fill="var(--pale)"/><polygon points="46,65 46,93 52,93" fill="var(--soft)"/>`,
+};
+
+/* ---------- Colour: turns one picked colour into a set of light and dark shades (OKLCH) ---------- */
+const clamp = (value, lowest, highest) => Math.min(highest, Math.max(lowest, value));
+
+function readColour(hexCode) {
+  const [red, green, blue] = [1, 3, 5].map((start) => {
+    const channel = parseInt(hexCode.slice(start, start + 2), 16) / 255;
+    return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+  });
+  const long = Math.cbrt(0.4122214708 * red + 0.5363325363 * green + 0.0514459929 * blue);
+  const medium = Math.cbrt(0.2119034982 * red + 0.6806995451 * green + 0.1073969566 * blue);
+  const short = Math.cbrt(0.0883024619 * red + 0.2817188376 * green + 0.6299787005 * blue);
+  const greenRed = 1.9779984951 * long - 2.428592205 * medium + 0.4505937099 * short;
+  const blueYellow = 0.0259040371 * long + 0.7827717662 * medium - 0.808675766 * short;
+  return {
+    lightness: 0.2104542553 * long + 0.793617785 * medium - 0.0040720468 * short,
+    strength: Math.hypot(greenRed, blueYellow),
+    hue: (Math.atan2(blueYellow, greenRed) * 180 / Math.PI + 360) % 360,
+  };
+}
+
+function toHexCode(lightness, strength, hue) {
+  // Some shades can't be shown on a screen at full strength, so soften until one can.
+  for (let softened = strength; ; softened = Math.max(0, softened - 0.004)) {
+    const greenRed = softened * Math.cos(hue * Math.PI / 180);
+    const blueYellow = softened * Math.sin(hue * Math.PI / 180);
+    const long = (lightness + 0.3963377774 * greenRed + 0.2158037573 * blueYellow) ** 3;
+    const medium = (lightness - 0.1055613458 * greenRed - 0.0638541728 * blueYellow) ** 3;
+    const short = (lightness - 0.0894841775 * greenRed - 1.291485548 * blueYellow) ** 3;
+    const channels = [
+      4.0767416621 * long - 3.3077115913 * medium + 0.2309699292 * short,
+      -1.2684380046 * long + 2.6097574011 * medium - 0.3413193965 * short,
+      -0.0041960863 * long - 0.7034186147 * medium + 1.707614701 * short,
+    ];
+    if (softened > 0 && channels.some((channel) => channel < -0.001 || channel > 1.001)) continue;
+    return '#' + channels.map((channel) => {
+      const limited = clamp(channel, 0, 1);
+      const encoded = limited <= 0.0031308 ? limited * 12.92 : 1.055 * limited ** (1 / 2.4) - 0.055;
+      return Math.round(encoded * 255).toString(16).padStart(2, '0');
+    }).join('');
+  }
+}
+
+function shadesOf(hexCode) {
+  const { lightness, strength, hue } = readColour(hexCode);
+  const main = clamp(lightness, 0.52, 0.82);
+  // Dark yellow looks like mud, so darker yellows lean towards orange.
+  const isYellow = hue > 65 && hue < 115 && strength > 0.05;
+  const darkHue = isYellow ? 52 : hue;
+  return {
+    // Very pale picks are darkened a little, or the white card would disappear.
+    tile: lightness > 0.88 ? toHexCode(0.88, strength, hue) : hexCode,
+    pale: toHexCode(0.955, Math.min(strength, 0.13) * 0.22, hue),
+    soft: toHexCode(main + (0.955 - main) * 0.62, strength * 0.45, hue),
+    mid: toHexCode(main + (0.955 - main) * 0.32, strength * 0.7, hue),
+    main: toHexCode(main, strength, hue),
+    deep: toHexCode(main * 0.77, strength * 0.95, darkHue),
+    ink: toHexCode(0.29, Math.min(strength, 0.11), darkHue),
+  };
+}
+
+const greys = { tile: '#26262b', pale: '#f0f0f2', soft: '#d3d3d8', mid: '#b2b2b9', main: '#85858d', deep: '#5c5c64', ink: '#26262b' };
+const palettes = {
+  shades: shadesOf,
+  accent: (hexCode) => { const { main, deep } = shadesOf(hexCode); return { ...greys, main, deep }; },
+  blank: () => greys,
+};
+
+/* ---------- Drawing ---------- */
+let logoCount = 0;
+function drawLogo(pictureName, styleName, hexCode, width) {
+  const shades = palettes[styleName](hexCode);
+  const variables = Object.entries(shades).map(([name, value]) => `--${name}:${value}`).join(';');
+  const clipId = `picture-${++logoCount}`;
+  return `<span class="logo" style="${variables}${width ? `;width:${width}px` : ''}"><svg viewBox="0 0 140 140" role="img" aria-label="${pictureName} postcard">
+    <defs><clipPath id="${clipId}"><rect x="24" y="41" width="44" height="58" rx="3"/></clipPath></defs>
+    <rect width="140" height="140" rx="28" fill="var(--tile)"/><rect x="18" y="35" width="104" height="70" rx="6" fill="#fff"/>
+    <g clip-path="url(#${clipId})">${pictures[pictureName]}</g>
+    <rect x="96" y="43" width="18" height="20" rx="2" fill="#fff" stroke="var(--main)" stroke-width="2" stroke-dasharray="3 2"/>
+    <path d="M76 76 H112 M76 84 H112 M76 92 H102" stroke="#c9ced6" stroke-width="2" stroke-linecap="round"/></svg></span>`;
+}
+
+const chosen = { colour: '#7048e8', picture: 'Balloon', style: 'shades' };
+const byId = (id) => document.getElementById(id);
+const pictureNames = Object.keys(pictures);
+const styleLetters = { shades: 'A', accent: 'B', blank: 'C' };
+const sampleColours = { Pink: '#f06595', Orange: '#fd7e14', Yellow: '#ffd43b', Lime: '#82c91e', Teal: '#0ca678', Sky: '#4dabf7', Navy: '#0b1f5c', Purple: '#7048e8', Brown: '#7f4f24', Black: '#000000', Grey: '#868e96', 'Nearly white': '#fff7e0' };
+
+const logoButton = (picture, style, label) =>
+  `<button type="button" data-picture="${picture}" data-style="${style}" aria-pressed="${picture === chosen.picture && style === chosen.style}">${drawLogo(picture, style, chosen.colour)}${label ? `<small>${label}</small>` : ''}</button>`;
+
+function draw() {
+  logoCount = 0;
+  byId('choices').innerHTML = pictureNames.map((picture) => logoButton(picture, chosen.style)).join('');
+  for (const grid of document.querySelectorAll('.grid')) {
+    const style = grid.dataset.style;
+    grid.innerHTML = pictureNames.map((picture, index) => logoButton(picture, style, `${styleLetters[style]}${index + 1} ${picture}`)).join('');
+  }
+  const header = byId('preview-header');
+  const { tile, ink } = palettes[chosen.style](chosen.colour);
+  header.style.background = tile;
+  header.style.color = readColour(tile).lightness > 0.72 ? ink : '#fff';
+  header.innerHTML = drawLogo(chosen.picture, chosen.style, chosen.colour) + '<span></span>';
+  header.lastElementChild.textContent = `Postcards from ${byId('app-name').value.trim() || 'your app'}`;
+  byId('sizes').innerHTML = [180, 72, 36, 20].map((width) => drawLogo(chosen.picture, chosen.style, chosen.colour, width)).join('');
+  const swatchStyle = chosen.style === 'blank' ? 'shades' : chosen.style;
+  byId('swatches').innerHTML = Object.entries(sampleColours).map(([name, colour]) => `<div>${drawLogo(chosen.picture, swatchStyle, colour)}<small>${name}</small></div>`).join('');
+}
+
+byId('app-name').addEventListener('input', draw);
+byId('colour-picker').addEventListener('input', ({ target }) => {
+  chosen.colour = byId('colour-code').value = target.value;
+  byId('colour-code').setAttribute('aria-invalid', 'false');
+  draw();
+});
+byId('colour-code').addEventListener('input', ({ target }) => {
+  const isValid = /^#?[0-9a-f]{6}$/i.test(target.value.trim());
+  target.setAttribute('aria-invalid', String(!isValid));
+  if (!isValid) return;
+  chosen.colour = byId('colour-picker').value = '#' + target.value.trim().replace('#', '').toLowerCase();
+  draw();
+});
+document.addEventListener('click', ({ target }) => {
+  const button = target.closest('button[data-picture]');
+  if (!button) return;
+  const container = button.parentElement;
+  const position = [...container.children].indexOf(button);
+  Object.assign(chosen, { picture: button.dataset.picture, style: button.dataset.style });
+  draw();
+  container.children[position].focus({ preventScroll: true });
+});
+draw();
+</script>
+</body>
+</html>

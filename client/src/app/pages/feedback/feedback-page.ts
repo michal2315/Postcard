@@ -120,9 +120,9 @@ export class FeedbackPage {
     );
   }
 
-  /** ↑ / ↓ move through the visible list, D toggles "done" on the selected item. */
+  /** ↑ / ↓ move through the visible list, D and P move the selected item to Dev and Prod, or back to To do. */
   protected onKeyDown(event: KeyboardEvent): void {
-    if (this.viewMode() !== 'list' || isTypingInAField(event)) {
+    if (this.viewMode() !== 'list' || isTypingInAField(event) || event.ctrlKey || event.metaKey || event.altKey) {
       return;
     }
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
@@ -130,9 +130,10 @@ export class FeedbackPage {
       this.moveSelection(event.key === 'ArrowDown' ? 1 : -1);
     }
     const selectedFeedback = this.selectedFeedback();
-    if (event.key.toLowerCase() === 'd' && selectedFeedback) {
-      const isDone = selectedFeedback.triage.status === 'done';
-      void this.updateTriage({ feedbackId: selectedFeedback.id, update: { status: isDone ? null : 'done' } });
+    const status = ({ d: 'dev', p: 'prod' } as const)[event.key.toLowerCase()];
+    if (status && selectedFeedback) {
+      const isThere = selectedFeedback.triage.status === status;
+      void this.updateTriage({ feedbackId: selectedFeedback.id, update: { status: isThere ? null : status } });
     }
   }
 

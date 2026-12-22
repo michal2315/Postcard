@@ -77,9 +77,11 @@ bootstrapApplication(DemoRoot, {
       environment: 'prd59',
       release: '2026.12.21',
       userMonitorUrl: '/api/event',
-      postcardUrl: 'http://127.0.0.1:4321',
+      postcardUrl: '',
       getUser: () => ({ email: 'noa@tavor.invalid', displayName: 'Noa Levi', uniqueId: 'u-01' }),
       captureScreenshot: fakeScreenshot,
+      // Try another one with ?logo=<address>
+      logoUrl: new URLSearchParams(location.search).get('logo') ?? 'logo.svg',
     }),
   ],
 }).catch((error: unknown) => console.error(error));

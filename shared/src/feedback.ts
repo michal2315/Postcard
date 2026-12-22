@@ -2,10 +2,11 @@ import type { CapturedContext } from './captured-context';
 import type { JiraListItem } from './jira';
 import type { Reporter, TrackedAppId } from './tracked-apps';
 
-export type FeedbackKind = 'bug' | 'confusing' | 'idea' | 'other';
+export type FeedbackKind = 'bug' | 'idea' | 'other';
 
 /** `null` means nobody has looked at it yet (shown as "To do"). */
-export type TriageStatus = 'blocked' | 'needs-product' | 'in-progress' | 'done' | null;
+/** `dev`: finished and released to dev. `prod`: released to production, so no longer open. */
+export type TriageStatus = 'blocked' | 'needs-product' | 'in-progress' | 'dev' | 'prod' | null;
 
 /** The team's shared triage annotations on one feedback item. */
 export interface Triage {
@@ -30,7 +31,8 @@ export interface FeedbackSummary {
   reporter: Reporter;
   hasScreenshot: boolean;
   problemCount: number;
-  pickedElementSummary: string | null;
+  /** What the reporter pointed at, in one line. Null when they didn't. */
+  pickedElementsSummary: string | null;
   triage: Triage;
   /** The issue this item is. Its key is also the item's id. */
   jira: JiraListItem;

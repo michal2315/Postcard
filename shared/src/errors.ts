@@ -28,10 +28,11 @@ export type ErrorSource = 'frontend' | 'extension' | 'backend' | 'postgres' | 'm
  * Where the team is with one error. Kept in the group's Jira issue.
  * - open:          nobody has picked it up yet
  * - investigating: someone is looking into it
- * - fixed:         believed fixed. If it happens again it is reopened.
+ * - dev:           the fix is on dev. It can still happen in production until it's released.
+ * - prod:          the fix is in production. If it happens again it is reopened.
  * - ignored:       known and not worth fixing; hidden unless asked for
  */
-export type ErrorStatus = 'open' | 'investigating' | 'fixed' | 'ignored';
+export type ErrorStatus = 'open' | 'investigating' | 'dev' | 'prod' | 'ignored';
 
 /** The team's triage on one error group. */
 export interface ErrorTriage {
