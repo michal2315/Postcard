@@ -16,7 +16,7 @@ npm run dev        # same, but rebuilds and restarts when files change
 Set `PORT` to use another port.
 
 Without settings, Postcard runs on made-up data. To connect it, copy `server/.env.example` to `server/.env`:
-Mongo (teams), Jira (feedback, error statuses) and Elasticsearch (error events) each switch from fake to real when
+Mongo (teams and apps), Jira (feedback, error statuses) and Elasticsearch (error events) each switch from fake to real when
 their address is set.
 
 ## How it's laid out
@@ -45,10 +45,14 @@ their address is set.
   through plain arrays, so swap those reads for queries.
 - **Add an app:** add it to `TrackedAppId` (`shared/src/tracked-apps.ts`), `TRACKED_APPS`
   (server), `APP_THEMES` (client), and drop its logo in `client/public/logos`.
+  Registering an app on the Admin page saves it, but doesn't track it yet.
+- **Add a postcard for app logos:** add its id to `SceneId` (`shared/src/managed-apps.ts`), draw it in `SCENES`
+  (`client/src/app/core/logos/postcard-scenes.ts`) and allow it in `managed-apps.service.ts` (server).
 - **Add a page:** add its id to `OptionalPageId` (`shared/src/pages.ts`) and `OPTIONAL_PAGE_IDS`
   (server), a `PAGE_CATALOG` entry and a route (client), then build the page component.
 
 ## Not done yet
 
-- No login: anyone who can reach the server can use it, and change teams.
+- No real login: the app menu follows the AD groups in the ADFS token (`tokenKey` in localStorage), but the server
+  doesn't check it, so anyone who can reach the server can read everything and change teams and apps.
 - Triage notes and page settings live in memory, so they reset when the server restarts.

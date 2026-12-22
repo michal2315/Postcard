@@ -5,18 +5,9 @@ import { JiraApi } from '../../core/api/jira-api';
 import { RefreshTicker, reloadOnRefresh } from '../../core/refresh/refresh-ticker';
 import { Autocomplete } from '../autocomplete/autocomplete';
 import { Icon } from '../icon/icon';
-import type { IconName } from '../icon/icon-paths';
 import { FEEDBACK_KIND_OPTIONS, findOption } from '../labels';
+import { PRIORITIES } from './jira-filters';
 import { jiraErrorMessage, SaveError } from '../save-error/save-error';
-
-/** Jira's usual priorities. Any other name is shown without an icon. */
-const PRIORITY_ICONS: Record<string, { name: IconName; color: string }> = {
-  highest: { name: 'chevrons-up', color: 'var(--kind-bug)' },
-  high: { name: 'chevrons-up', color: 'var(--kind-confusing)' },
-  medium: { name: 'equals', color: 'var(--status-in-progress)' },
-  low: { name: 'minus', color: 'var(--gray)' },
-  lowest: { name: 'chevron-down', color: 'var(--gray)' },
-};
 
 /** Notes being typed, and what they looked like before. */
 interface NotesDraft {
@@ -72,7 +63,10 @@ export class JiraFields {
   protected readonly findKinds = async (text: string): Promise<JiraOption[]> =>
     FEEDBACK_KIND_OPTIONS.filter((kind) => includes(kind.label, text)).map((kind) => ({ value: kind.value, label: kind.label, hint: null }));
 
-  protected readonly priorityIcon = (option: { value: string }) => PRIORITY_ICONS[option.value.toLowerCase()] ?? null;
+  protected readonly priorityIcon = (option: { value: string }) => {
+    const priority = PRIORITIES.find(({ name }) => name === option.value.toLowerCase());
+    return priority ? { name: priority.iconName, color: priority.color } : null;
+  };
   protected readonly kindIcon = (option: { value: string }) => {
     const kind = findOption(FEEDBACK_KIND_OPTIONS, option.value as FeedbackKind);
     return { name: kind.iconName, color: kind.color };
@@ -94,13 +88,8 @@ export class JiraFields {
     return this.saving((issueKey) => this.jiraApi.update(issueKey, update));
   }
 
-  /** The lists show the kind and the app (the component), so they reload after these. */
-  protected async saveAndRefresh(update: JiraIssueUpdate): Promise<void> {
-    if (await this.save(update)) this.refreshTicker.refreshNow();
-  }
-
   protected setKind(value: string): void {
-    void this.saveAndRefresh({ kind: value as FeedbackKind });
+    void this.save({ kind: value as FeedbackKind });
   }
 
   protected saveTitle(box: HTMLInputElement): void {
@@ -170,6 +159,8 @@ export class JiraFields {
       const saved = await change(issueKey);
       // The person may have moved on to another item while this was saving.
       if (this.issueKey() === issueKey) this.fieldsResource.set(saved);
+      // The lists show and filter by these fields.
+      this.refreshTicker.refreshNow();
       return true;
     } catch (error) {
       this.errorMessage.set(`${issueKey}: ${jiraErrorMessage(error)}`);

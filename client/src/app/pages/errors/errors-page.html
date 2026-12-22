@@ -59,7 +59,7 @@
     </div>
 
     <pc-filter-menu
-      [categories]="filterCategories"
+      [categories]="filterCategories()"
       [values]="filters()"
       switchLabel="Hide fixed & ignored"
       [isSwitchOn]="filters().hideResolved"

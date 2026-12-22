@@ -16,3 +16,4 @@ export * from './date-range';
 export * from './alerts';
 export * from './jira';
 export * from './teams';
+export * from './managed-apps';

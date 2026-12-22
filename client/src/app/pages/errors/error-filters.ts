@@ -1,13 +1,13 @@
-import type { ErrorGroup, ErrorKind, ErrorSource, ErrorStatus } from '@postcard/shared';
+import type { ErrorGroup, ErrorSource, ErrorStatus } from '@postcard/shared';
 import type { IconName } from '../../shared/icon/icon-paths';
+import { countJiraFilters, jiraFilterCategories, matchesJiraFilters, NO_JIRA_FILTERS, type JiraFilters } from '../../shared/jira-fields/jira-filters';
 import { allChoice, type FilterCategory } from '../../shared/filter-menu/filter-menu';
-import { ERROR_KIND_OPTIONS, ERROR_SOURCE_OPTIONS, ERROR_STATUS_OPTIONS } from '../../shared/labels';
+import { ERROR_SOURCE_OPTIONS, ERROR_STATUS_OPTIONS } from '../../shared/labels';
 
 export type ErrorSortOrder = 'most-recent' | 'most-frequent' | 'most-people' | 'rising';
 
 /** `any` means "don't filter on this". */
-export interface ErrorFilters {
-  kind: ErrorKind | 'any';
+export interface ErrorFilters extends JiraFilters {
   source: ErrorSource | 'any';
   status: ErrorStatus | 'any';
   sort: ErrorSortOrder;
@@ -16,18 +16,22 @@ export interface ErrorFilters {
 }
 
 export const DEFAULT_ERROR_FILTERS: ErrorFilters = {
-  kind: 'any',
+  ...NO_JIRA_FILTERS,
   source: 'any',
   status: 'any',
   sort: 'most-recent',
   hideResolved: true,
 };
 
-export const ERROR_FILTER_CATEGORIES: readonly FilterCategory[] = [
-  { key: 'kind', title: 'Kind', choices: [allChoice('All kinds'), ...ERROR_KIND_OPTIONS] },
+const OWN_CATEGORIES: readonly FilterCategory[] = [
   { key: 'source', title: 'What broke', choices: [allChoice('Anything'), ...ERROR_SOURCE_OPTIONS] },
   { key: 'status', title: 'Status', choices: [allChoice('All statuses'), ...ERROR_STATUS_OPTIONS] },
 ];
+
+/** What Postcard knows about the error, then the Jira fields. */
+export function errorFilterCategories(errorGroups: readonly ErrorGroup[], filters: ErrorFilters): FilterCategory[] {
+  return [...OWN_CATEGORIES, ...jiraFilterCategories(errorGroups.map((errorGroup) => errorGroup.jira), filters)];
+}
 
 /** The sort button's choices, next to the filters. */
 export const ERROR_SORT_OPTIONS: readonly { value: ErrorSortOrder; label: string; hint: string; iconName: IconName }[] = [
@@ -39,18 +43,18 @@ export const ERROR_SORT_OPTIONS: readonly { value: ErrorSortOrder; label: string
 
 /** Counts what differs from the defaults, except the sort order. */
 export function countActiveErrorFilters(filters: ErrorFilters): number {
-  return [filters.kind !== 'any', filters.source !== 'any', filters.status !== 'any', !filters.hideResolved].filter(Boolean)
+  return countJiraFilters(filters) + [filters.source !== 'any', filters.status !== 'any', !filters.hideResolved].filter(Boolean)
     .length;
 }
 
 export function matchesErrorFilters(errorGroup: ErrorGroup, filters: ErrorFilters, searchText: string): boolean {
   const status = errorGroup.triage.status;
-  if (filters.kind !== 'any' && errorGroup.kind !== filters.kind) return false;
   if (filters.source !== 'any' && errorGroup.source !== filters.source) return false;
   if (filters.status !== 'any' && status !== filters.status) return false;
   if (filters.status === 'any' && filters.hideResolved && (status === 'fixed' || status === 'ignored')) return false;
+  if (!matchesJiraFilters(errorGroup.jira, filters)) return false;
   const searchTerm = searchText.trim().toLowerCase();
-  return !searchTerm || `${errorGroup.message} ${errorGroup.mainRoutePattern}`.toLowerCase().includes(searchTerm);
+  return !searchTerm || `${errorGroup.message} ${errorGroup.mainRoutePattern} ${errorGroup.jira?.key ?? ''} ${errorGroup.jira?.title ?? ''}`.toLowerCase().includes(searchTerm);
 }
 
 export function compareErrorGroups(sort: ErrorSortOrder): (first: ErrorGroup, second: ErrorGroup) => number {

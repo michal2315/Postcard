@@ -24,6 +24,9 @@ const MAX_NOTES = 20_000;
 /** Reads and edits the fields of Postcard's own issues, the same way for feedback and errors. */
 @Injectable()
 export class JiraIssuesService {
+  /** Goes up with every change made here, so whoever keeps a copy of the issues knows to read them again. */
+  changeCount = 0;
+
   constructor(
     private readonly jira: JiraClient,
     private readonly teams: TeamsService,
@@ -43,7 +46,7 @@ export class JiraIssuesService {
     if (update.epic === issueKey) throw new BadRequestException("An issue can't be its own epic");
     const labels = labelChange(issue, update);
 
-    await this.asked(async () => {
+    await this.changing(async () => {
       await this.jira.updateFields(issueKey, {
         ...(update.title !== undefined ? { summary: update.title.trim() } : {}),
         ...(update.notes !== undefined ? { description: replaceNotes(issue.description, update.notes) } : {}),
@@ -65,14 +68,14 @@ export class JiraIssuesService {
     }
     if (link.issueKey === issueKey) throw new BadRequestException("An issue can't be linked to itself");
     await this.findIssue(issueKey);
-    await this.asked(() => this.jira.addLink(issueKey, link as JiraLinkRequest));
+    await this.changing(() => this.jira.addLink(issueKey, link as JiraLinkRequest));
     return this.read(issueKey);
   }
 
   async removeLink(issueKey: string, linkId: string): Promise<JiraIssueFields> {
     const issue = await this.findIssue(issueKey);
     if (!issue.links.some((link) => link.id === linkId)) throw new NotFoundException(`${issueKey} has no link ${linkId}`);
-    await this.asked(() => this.jira.removeLink(linkId));
+    await this.changing(() => this.jira.removeLink(linkId));
     return this.read(issueKey);
   }
 
@@ -143,6 +146,15 @@ export class JiraIssuesService {
     const issue = ISSUE_KEY.test(issueKey) ? await this.jira.getIssue(issueKey) : null;
     if (!issue?.labels.includes(POSTCARD_LABEL)) throw new NotFoundException(`No Postcard issue ${issueKey}`);
     return issue;
+  }
+
+  private async changing(change: () => Promise<void>): Promise<void> {
+    try {
+      await this.asked(change);
+    } finally {
+      // Also when it failed: part of it may have gone through.
+      this.changeCount++;
+    }
   }
 
   /** Passes on Jira's own reason when it refuses. */

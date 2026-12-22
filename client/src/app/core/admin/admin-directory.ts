@@ -1,22 +1,26 @@
 import { HttpClient, httpResource } from '@angular/common/http';
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import { MOCK_ADMIN_USERNAMES, MOCK_APPS } from './admin-mock-data';
-import type { ManagedApp, Team } from './admin-models';
+import type { ManagedApp, Team } from '@postcard/shared';
+import { MOCK_ADMIN_USERNAMES } from './admin-mock-data';
 
 /**
- * Teams, apps and Postcard admins. Teams are in the server's database; apps and admins are held in the
- * browser until they have a backend too, so changes to those last until the page is reloaded.
+ * Teams, apps and Postcard admins. Teams and apps are in the server's database; admins are held in the
+ * browser until they have a backend too, so changes to them last until the page is reloaded.
  */
 @Injectable({ providedIn: 'root' })
 export class AdminDirectory {
   private readonly httpClient = inject(HttpClient);
   private readonly teamsResource = httpResource<Team[]>(() => '/api/teams');
-  private readonly appsSignal = signal<ManagedApp[]>(structuredClone(MOCK_APPS));
+  private readonly appsResource = httpResource<ManagedApp[]>(() => '/api/apps');
 
   readonly teams = computed(() => (this.teamsResource.hasValue() ? this.teamsResource.value() : []));
   readonly couldNotLoadTeams = computed(() => this.teamsResource.error() !== undefined);
-  readonly apps = this.appsSignal.asReadonly();
+  readonly apps = computed(() => (this.appsResource.hasValue() ? this.appsResource.value() : []));
+  readonly couldNotLoadApps = computed(() => this.appsResource.error() !== undefined);
+  readonly isLoaded = computed(() => this.teamsResource.hasValue() && this.appsResource.hasValue());
+  /** Both have loaded or failed. */
+  readonly isSettled = computed(() => (this.teamsResource.hasValue() || this.couldNotLoadTeams()) && (this.appsResource.hasValue() || this.couldNotLoadApps()));
 
   private readonly adminUsernamesSignal = signal<string[]>([...MOCK_ADMIN_USERNAMES]);
   /** Usernames of the people who can create and edit teams and apps. They also see every team. */
@@ -48,32 +52,25 @@ export class AdminDirectory {
 
   /** Only a team that owns no apps can be removed: move its apps first. */
   async removeTeam(teamId: string): Promise<void> {
-    if (this.appsSignal().some((app) => app.ownerTeamId === teamId)) {
+    if (this.apps().some((app) => app.ownerTeamId === teamId)) {
       return;
     }
     await firstValueFrom(this.httpClient.delete(`/api/teams/${encodeURIComponent(teamId)}`));
     this.teamsResource.reload();
   }
 
-  addApp(app: Omit<ManagedApp, 'id'>): void {
-    this.appsSignal.update((apps) => [...apps, { ...app, id: uniqueId(app.name, apps) }]);
+  async addApp(app: Omit<ManagedApp, 'id'>): Promise<void> {
+    const saved = await firstValueFrom(this.httpClient.post<ManagedApp>('/api/apps', app));
+    this.appsResource.update((apps) => [...(apps ?? []), saved].sort((first, second) => first.name.localeCompare(second.name)));
   }
 
-  saveApp(changedApp: ManagedApp): void {
-    this.appsSignal.update((apps) => apps.map((app) => (app.id === changedApp.id ? changedApp : app)));
+  async saveApp(changedApp: ManagedApp): Promise<void> {
+    const saved = await firstValueFrom(this.httpClient.put<ManagedApp>(`/api/apps/${encodeURIComponent(changedApp.id)}`, changedApp));
+    this.appsResource.update((apps) => apps?.map((app) => (app.id === saved.id ? saved : app)));
   }
 
-  removeApp(appId: string): void {
-    this.appsSignal.update((apps) => apps.filter((app) => app.id !== appId));
+  async removeApp(appId: string): Promise<void> {
+    await firstValueFrom(this.httpClient.delete(`/api/apps/${encodeURIComponent(appId)}`));
+    this.appsResource.update((apps) => apps?.filter((app) => app.id !== appId));
   }
-}
-
-/** A url-safe id from a name, with a number added if it's taken. */
-function uniqueId(name: string, existing: readonly { id: string }[]): string {
-  const base = name.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'item';
-  let id = base;
-  for (let suffix = 2; existing.some((item) => item.id === id); suffix++) {
-    id = `${base}-${suffix}`;
-  }
-  return id;
 }

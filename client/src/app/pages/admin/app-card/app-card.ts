@@ -1,8 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, input, type OnInit, output, signal } from '@angular/core';
-import type { OptionalPageId } from '@postcard/shared';
+import type { ManagedApp, OptionalPageId, Team } from '@postcard/shared';
 import { OPTIONAL_PAGES, PAGE_CATALOG } from '../../../core/pages/page-catalog';
+import { SCENE_IDS, SCENE_NAMES } from '../../../core/logos/postcard-scenes';
+import { AppLogo } from '../../../shared/app-logo/app-logo';
 import { Icon } from '../../../shared/icon/icon';
-import type { ManagedApp, Team } from '../../../core/admin/admin-models';
 
 const LOGO_TYPES = ['image/svg+xml', 'image/png', 'image/webp'];
 const MAX_LOGO_BYTES = 200 * 1024;
@@ -16,7 +17,7 @@ const PAGES_FOR_EVERY_APP = PAGE_CATALOG.filter((page) => !page.onlyForApps && p
  */
 @Component({
   selector: 'pc-app-card',
-  imports: [Icon],
+  imports: [AppLogo, Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './app-card.html',
   styleUrl: './app-card.css',
@@ -26,15 +27,18 @@ export class AppCard implements OnInit {
   readonly teams = input.required<readonly Team[]>();
   /** A new app: opens as a form, saves as "Add app", and can't be removed. */
   readonly isNew = input(false);
+  /** Saves the form's app. False when it didn't work, and then the form stays open. */
+  readonly save = input.required<(app: ManagedApp) => Promise<boolean>>();
   /** Only admins see the Edit button. */
   readonly canEdit = input(false);
 
-  readonly save = output<ManagedApp>();
   readonly remove = output<void>();
   readonly cancelNew = output<void>();
 
   protected readonly pagesForEveryApp = PAGES_FOR_EVERY_APP;
   protected readonly optionalPages = OPTIONAL_PAGES;
+  protected readonly sceneIds = SCENE_IDS;
+  protected readonly sceneNames = SCENE_NAMES;
 
   /** The form's values while editing; `null` when just showing the app. */
   protected readonly draft = signal<ManagedApp | null>(null);
@@ -42,7 +46,8 @@ export class AppCard implements OnInit {
   protected readonly ownerTeam = computed(() => this.teams().find((team) => team.id === this.app().ownerTeamId));
   protected readonly enabledExtraPages = computed(() => OPTIONAL_PAGES.filter((page) => this.app().extraPages.includes(page.id)));
   protected readonly logoError = signal<string | null>(null);
-  protected readonly canSave = computed(() => !!this.draft()?.name.trim() && !!this.draft()?.ownerTeamId);
+  protected readonly isSaving = signal(false);
+  protected readonly canSave = computed(() => !this.isSaving() && !!this.draft()?.name.trim() && !!this.draft()?.ownerTeamId);
 
   ngOnInit(): void {
     if (this.isNew()) {
@@ -84,13 +89,16 @@ export class AppCard implements OnInit {
     }
   }
 
-  protected submit(): void {
+  protected async submit(): Promise<void> {
     const draft = this.draft();
     if (!draft || !this.canSave()) {
       return;
     }
-    this.save.emit({ ...draft, name: draft.name.trim(), url: draft.url.trim() });
-    this.draft.set(null);
+    this.isSaving.set(true);
+    if (await this.save()({ ...draft, name: draft.name.trim(), url: draft.url.trim() })) {
+      this.draft.set(null);
+    }
+    this.isSaving.set(false);
   }
 
   protected update(change: Partial<ManagedApp>): void {

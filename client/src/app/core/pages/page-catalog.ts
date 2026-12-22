@@ -26,7 +26,7 @@ export const OPTIONAL_PAGES = PAGE_CATALOG.filter(
 );
 
 export function isPageAvailableFor(page: PageDefinition, appScope: AppScope): boolean {
-  return !page.onlyForApps || (appScope !== 'all' && page.onlyForApps.includes(appScope));
+  return !page.onlyForApps || page.onlyForApps.some((appId) => appId === appScope);
 }
 
 export function findPage(pageId: PageId): PageDefinition {

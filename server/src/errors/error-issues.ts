@@ -1,6 +1,8 @@
 import { ConflictException, Injectable } from '@nestjs/common';
 import type { ErrorGroup, ErrorStatus } from '@postcard/shared';
 import { ERROR_LABEL, IGNORED_LABEL, JiraClient, JiraRejectedError, POSTCARD_LABEL, postcardIdOf, type JiraIssue } from '../jira/jira-client';
+import { JiraEpics } from '../jira/jira-epics';
+import { JiraIssuesService } from '../jira/jira-issues.service';
 import { TeamsService } from '../teams/teams.service';
 import { errorIssue, errorStatusTarget } from './error-issue';
 
@@ -12,15 +14,18 @@ const CACHE_MS = 30_000;
  */
 @Injectable()
 export class ErrorIssues {
-  private cached: { at: number; issues: Promise<Map<string, JiraIssue>> } | null = null;
+  private cached: { at: number; changeCount: number; issues: Promise<Map<string, JiraIssue>> } | null = null;
 
   constructor(
     private readonly jira: JiraClient,
     private readonly teams: TeamsService,
+    private readonly fields: JiraIssuesService,
+    private readonly epics: JiraEpics,
   ) {}
 
   byFingerprint(): Promise<Map<string, JiraIssue>> {
-    if (!this.cached || Date.now() - this.cached.at > CACHE_MS) {
+    const { changeCount } = this.fields;
+    if (!this.cached || this.cached.changeCount !== changeCount || Date.now() - this.cached.at > CACHE_MS) {
       const issues = this.search().then((found) => {
         const map = new Map<string, JiraIssue>();
         for (const issue of found) {
@@ -30,10 +35,17 @@ export class ErrorIssues {
         }
         return map;
       });
-      this.cached = { at: Date.now(), issues };
-      issues.catch(() => (this.cached = null));
+      const cached = { at: Date.now(), changeCount, issues };
+      this.cached = cached;
+      issues.catch(() => {
+        if (this.cached === cached) this.cached = null;
+      });
     }
     return this.cached.issues;
+  }
+
+  async epicTitles(): Promise<Map<string, string>> {
+    return this.epics.titlesFor([...(await this.byFingerprint()).values()]);
   }
 
   /** Reads from Jira again next time. */

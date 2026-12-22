@@ -3,6 +3,7 @@ import { FakeJira } from './fake-jira';
 import { HttpJiraClient } from './http-jira-client';
 import { JiraClient } from './jira-client';
 import { JIRA_CONFIG } from './jira-config';
+import { JiraEpics } from './jira-epics';
 import { JiraIssuesService } from './jira-issues.service';
 import { JiraController } from './jira.controller';
 
@@ -12,6 +13,7 @@ import { JiraController } from './jira.controller';
   controllers: [JiraController],
   providers: [
     JiraIssuesService,
+    JiraEpics,
     {
       provide: JiraClient,
       useFactory: (): JiraClient => {
@@ -23,6 +25,6 @@ import { JiraController } from './jira.controller';
       },
     },
   ],
-  exports: [JiraClient],
+  exports: [JiraClient, JiraEpics, JiraIssuesService],
 })
 export class JiraModule {}

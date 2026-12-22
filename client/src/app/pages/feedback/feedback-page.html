@@ -21,7 +21,7 @@
     </label>
 
     <pc-filter-menu
-      [categories]="filterCategories"
+      [categories]="filterCategories()"
       [values]="filters()"
       switchLabel="Hide done"
       [isSwitchOn]="filters().hideHandled"

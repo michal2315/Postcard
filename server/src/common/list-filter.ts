@@ -1,7 +1,7 @@
 import { BadRequestException, createParamDecorator, type ExecutionContext } from '@nestjs/common';
 import type { Request } from 'express';
 import type { AppScope, DateRange, TrackedAppId } from '@postcard/shared';
-import { isAppScope } from '../tracked-apps/tracked-apps.catalog';
+import { APP_OWNER_TEAMS } from '../tracked-apps/tracked-apps.catalog';
 
 /** The filter every list endpoint understands: which apps, and which dates. */
 export interface ListFilter {
@@ -14,6 +14,9 @@ export interface AppScopedRecord {
   appId: TrackedAppId;
   createdAt: string;
 }
+
+/** An app's id, `all`, or `team:` and a team's id. */
+const APP_SCOPE = /^(team:)?[a-z0-9-]+$/;
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -34,11 +37,12 @@ export const ListFilterQuery = createParamDecorator(
   },
 );
 
+/** Apps registered on the Admin page are fine too: nothing is collected for them yet, so their lists are empty. */
 export function readAppScope(rawValue: unknown): AppScope {
   if (rawValue === undefined || rawValue === '') {
     return 'all';
   }
-  if (!isAppScope(rawValue)) {
+  if (typeof rawValue !== 'string' || !APP_SCOPE.test(rawValue)) {
     throw new BadRequestException(`Unknown app "${String(rawValue)}"`);
   }
   return rawValue;
@@ -55,7 +59,7 @@ function readIsoDate(rawValue: unknown, parameterName: string): string | null {
 }
 
 export function matchesAppScope(appId: TrackedAppId, appScope: AppScope): boolean {
-  return appScope === 'all' || appScope === appId;
+  return appScope === 'all' || appScope === appId || appScope === `team:${APP_OWNER_TEAMS[appId]}`;
 }
 
 /** `from` is inclusive and `to` is exclusive, so ranges never overlap. */

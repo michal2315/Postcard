@@ -1,29 +1,34 @@
 import { NgTemplateOutlet } from '@angular/common';
-import type { JiraOption, TeamJiraSettings } from '@postcard/shared';
+import type { JiraOption, ManagedApp, Team, TeamJiraSettings } from '@postcard/shared';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { MyApps } from '../../core/app-scope/my-apps';
 import { AdminDirectory } from '../../core/admin/admin-directory';
-import type { ManagedApp, Team } from '../../core/admin/admin-models';
 import { JiraApi } from '../../core/api/jira-api';
 import { CurrentUserState, MOCK_USERS } from '../../core/auth/current-user';
+import { SCENE_IDS } from '../../core/logos/postcard-scenes';
+import { AppLogo } from '../../shared/app-logo/app-logo';
 import { Autocomplete } from '../../shared/autocomplete/autocomplete';
 import { Icon } from '../../shared/icon/icon';
-import { teamErrorMessage, SaveError } from '../../shared/save-error/save-error';
+import { serverErrorMessage, SaveError } from '../../shared/save-error/save-error';
+import { TeamLogo } from '../../shared/team-logo/team-logo';
 import { AppCard } from './app-card/app-card';
 
 type AdminTab = 'apps' | 'teams' | 'admins';
 
 const NO_JIRA: TeamJiraSettings = { projectKey: null, feedbackBoard: null, errorsBoard: null };
 
-const NEW_APP: ManagedApp = { id: '', name: '', ownerTeamId: '', url: '', logoPath: null, colour: '#3b3bb3', extraPages: [] };
+const NEW_APP: ManagedApp = { id: '', name: '', ownerTeamId: '', url: '', logoPath: null, sceneId: 'mountains', colour: '#3b3bb3', extraPages: [] };
+
+const NO_APPS: ManagedApp[] = [];
 
 /**
  * The apps Postcard tracks and the teams that own them. Everyone sees their own teams' apps;
- * only admins see every team and can create and edit. Teams, with their Jira project and boards,
- * are saved on the server; apps and admins are still mock data in the browser.
+ * only admins see every team and can create and edit. Teams and apps are saved on the server;
+ * admins are still mock data in the browser.
  */
 @Component({
   selector: 'pc-admin-page',
-  imports: [Autocomplete, Icon, AppCard, NgTemplateOutlet, SaveError],
+  imports: [AppCard, AppLogo, Autocomplete, Icon, NgTemplateOutlet, SaveError, TeamLogo],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './admin-page.html',
   styleUrl: './admin-page.css',
@@ -32,20 +37,12 @@ export class AdminPage {
   protected readonly directory = inject(AdminDirectory);
   protected readonly currentUserState = inject(CurrentUserState);
   protected readonly mockUsers = MOCK_USERS;
-  protected readonly newApp = NEW_APP;
 
   /** Admins see every team; everyone else sees the teams whose AD group they're in. */
-  protected readonly visibleTeams = computed(() =>
-    this.currentUserState.isAdmin()
-      ? this.directory.teams()
-      : this.directory.teams().filter((team) => this.currentUserState.isInGroup(team.adGroup)),
-  );
+  protected readonly visibleTeams = inject(MyApps).teams;
 
   /** The apps owned by the visible teams. */
-  protected readonly visibleApps = computed(() => {
-    const teamIds = new Set(this.visibleTeams().map((team) => team.id));
-    return this.directory.apps().filter((app) => teamIds.has(app.ownerTeamId));
-  });
+  protected readonly visibleApps = inject(MyApps).apps;
 
   /** Only admins create and edit teams and apps; everyone else sees theirs read-only. */
   protected readonly canEdit = this.currentUserState.isAdmin;
@@ -59,13 +56,14 @@ export class AdminPage {
 
   protected readonly adminDraft = signal('');
 
-  protected readonly isAddingApp = signal(false);
+  /** The new app being filled in, or `null`. */
+  protected readonly newApp = signal<ManagedApp | null>(null);
 
   /** The team being edited (or `new`), and its form values. */
   protected readonly editingTeamId = signal<string | null>(null);
   protected readonly teamDraft = signal<Omit<Team, 'id'>>({ name: '', adGroup: '', jira: NO_JIRA });
   protected readonly isSavingTeam = signal(false);
-  protected readonly teamError = signal<string | null>(null);
+  protected readonly saveError = signal<string | null>(null);
 
   private readonly jiraApi = inject(JiraApi);
   protected readonly findProjects = (text: string) => this.jiraApi.findProjects(text);
@@ -81,13 +79,30 @@ export class AdminPage {
   });
 
   protected teamApps(teamId: string): ManagedApp[] {
-    return this.appsByTeam().get(teamId) ?? [];
+    return this.appsByTeam().get(teamId) ?? NO_APPS;
   }
 
-  protected addApp(app: ManagedApp): void {
-    const { id: _unusedId, ...newApp } = app;
-    this.directory.addApp(newApp);
-    this.isAddingApp.set(false);
+  /** Opens the form with a random postcard, one no other app has while there are any left. They can pick another. */
+  protected startNewApp(): void {
+    const usedSceneIds = new Set(this.directory.apps().map((app) => app.sceneId));
+    const unusedSceneIds = SCENE_IDS.filter((sceneId) => !usedSceneIds.has(sceneId));
+    const choices = unusedSceneIds.length > 0 ? unusedSceneIds : SCENE_IDS;
+    this.newApp.set({ ...NEW_APP, sceneId: choices[Math.floor(Math.random() * choices.length)]! });
+  }
+
+  protected readonly addApp = async (app: ManagedApp): Promise<boolean> => {
+    const { id: _unusedId, ...values } = app;
+    const isSaved = await this.trySaving(() => this.directory.addApp(values));
+    if (isSaved) {
+      this.newApp.set(null);
+    }
+    return isSaved;
+  };
+
+  protected readonly saveApp = (app: ManagedApp): Promise<boolean> => this.trySaving(() => this.directory.saveApp(app));
+
+  protected removeApp(appId: string): void {
+    void this.trySaving(() => this.directory.removeApp(appId));
   }
 
   protected boardNames(team: Team): string {
@@ -101,7 +116,7 @@ export class AdminPage {
   protected editTeam(team: Team | null): void {
     this.editingTeamId.set(team?.id ?? 'new');
     this.teamDraft.set({ name: team?.name ?? '', adGroup: team?.adGroup ?? '', jira: team?.jira ?? NO_JIRA });
-    this.teamError.set(null);
+    this.saveError.set(null);
   }
 
   protected updateTeamDraft(change: Partial<Omit<Team, 'id'>>): void {
@@ -134,14 +149,21 @@ export class AdminPage {
   /** Closes the form when it worked, and keeps it open with the reason when it didn't. */
   private async changeTeams(change: () => Promise<void>): Promise<void> {
     this.isSavingTeam.set(true);
-    this.teamError.set(null);
+    if (await this.trySaving(change)) {
+      this.editingTeamId.set(null);
+    }
+    this.isSavingTeam.set(false);
+  }
+
+  /** Whether the change worked. When it didn't, the reason is shown at the bottom of the page. */
+  private async trySaving(change: () => Promise<void>): Promise<boolean> {
+    this.saveError.set(null);
     try {
       await change();
-      this.editingTeamId.set(null);
+      return true;
     } catch (error) {
-      this.teamError.set(teamErrorMessage(error));
-    } finally {
-      this.isSavingTeam.set(false);
+      this.saveError.set(serverErrorMessage(error));
+      return false;
     }
   }
 
@@ -151,7 +173,7 @@ export class AdminPage {
   }
 
   protected switchMockUser(username: string): void {
-    this.isAddingApp.set(false);
+    this.newApp.set(null);
     this.editingTeamId.set(null);
     this.currentUserState.switchMockUser(username);
     if (!this.canEdit() && this.tab() === 'admins') {

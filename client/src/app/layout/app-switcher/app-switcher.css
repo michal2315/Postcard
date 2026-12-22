@@ -9,11 +9,13 @@
 .caret { transition: transform 0.15s ease; }
 .caret.open { transform: rotate(180deg); }
 
-.menu { top: calc(100% + 6px); left: 0; width: 260px; margin: 0; padding: 6px; list-style: none; }
+.menu { top: calc(100% + 6px); left: 0; width: 260px; max-height: calc(100vh - 80px); overflow-y: auto; margin: 0; padding: 6px; list-style: none; }
 .menu li { display: flex; align-items: center; gap: 10px; padding: 7px 8px; border-radius: 8px; cursor: pointer; }
 .menu li:hover { background: var(--background); }
 .menu li.selected { background: var(--theme-accent-soft); }
-.entry-name { font-weight: 600; }
+.menu li.no-teams, .menu li.no-teams:hover { background: transparent; color: var(--gray); font-size: 13px; cursor: default; }
+.entry-name { min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
+.menu img, .team-mark, .swatch { flex: none; }
 /* A small team icon beside team names, so they read differently from single apps. */
 .team-mark {
   display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 6px;

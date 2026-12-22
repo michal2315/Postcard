@@ -10,7 +10,7 @@ import { Icon } from '../../shared/icon/icon';
 import { FeedbackApi, type TriageChange } from './feedback-api';
 import { FeedbackBoard } from './feedback-board/feedback-board';
 import { FeedbackDetail } from './feedback-detail/feedback-detail';
-import { FEEDBACK_FILTER_CATEGORIES, countActiveFilters, matchesFeedbackFilters, NO_FEEDBACK_FILTERS, type FeedbackFilters } from './feedback-filters';
+import { feedbackFilterCategories, countActiveFilters, matchesFeedbackFilters, NO_FEEDBACK_FILTERS, type FeedbackFilters } from './feedback-filters';
 import { FilterMenu } from '../../shared/filter-menu/filter-menu';
 import { FeedbackListItem } from './feedback-list-item/feedback-list-item';
 import { RandomPostcard } from '../../shared/random-postcard/random-postcard';
@@ -36,7 +36,7 @@ export class FeedbackPage {
   private readonly feedbackApi = inject(FeedbackApi);
   private readonly listQuery = injectListQuery();
   private readonly appScopeState = inject(AppScopeState);
-  protected readonly isShowingAllApps = computed(() => this.appScopeState.selectedScope() === 'all');
+  protected readonly isShowingAllApps = this.appScopeState.isShowingSeveralApps;
 
   protected readonly feedbackResource = httpResource<FeedbackSummary[]>(() => ({
     url: '/api/feedback',
@@ -50,7 +50,7 @@ export class FeedbackPage {
   protected readonly filters = signal<FeedbackFilters>(NO_FEEDBACK_FILTERS);
   protected readonly selectedFeedbackId = signal<string | null>(null);
   protected readonly NO_FILTERS = NO_FEEDBACK_FILTERS;
-  protected readonly filterCategories = FEEDBACK_FILTER_CATEGORIES;
+  protected readonly filterCategories = computed(() => feedbackFilterCategories(this.feedbackResource.value() ?? [], this.filters()));
   protected readonly activeFilterCount = computed(() => countActiveFilters(this.filters()));
 
   protected readonly visibleFeedback = computed(() =>

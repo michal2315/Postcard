@@ -4,8 +4,6 @@
 .app-card.editing { border-color: var(--theme-accent); box-shadow: 0 0 0 3px var(--theme-accent-soft); }
 
 .card-header { display: flex; align-items: center; gap: 12px; }
-.logo { flex: none; width: 36px; height: 36px; border-radius: 9px; }
-.letter-logo { display: inline-flex; align-items: center; justify-content: center; color: #fff; font-size: 16px; font-weight: 700; }
 .title { display: flex; flex-direction: column; min-width: 0; }
 .app-name { font-size: 16px; font-weight: 600; }
 .app-id { font-size: 11px; }
@@ -44,9 +42,13 @@
 .button.danger { color: #b3261e; }
 .button.danger:hover { border-color: #e7a19b; background: #fff4f3; }
 
+.scenes { display: flex; flex-wrap: wrap; gap: 4px; }
+.scene { display: inline-flex; padding: 3px; border: 2px solid transparent; border-radius: 16px; background: transparent; }
+.scene:hover { border-color: var(--divider); }
+.scene.on { border-color: var(--navy); }
+
 .logo-field { display: flex; gap: 8px; }
 .upload { position: relative; cursor: pointer; color: var(--navy); }
 .upload:focus-within { outline: 2px solid var(--theme-accent); outline-offset: 2px; }
 .file-input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
-.logo-hint { font-size: 11px; }
 .logo-error { font-size: 11px; color: #b3261e; }

@@ -32,11 +32,6 @@
   display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px 2px 3px; border-radius: 999px;
   border: 1px solid var(--line); background: var(--background); font-size: 12px;
 }
-.app-chip img { border-radius: 4px; }
-.letter-logo {
-  display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 4px;
-  color: #fff; font-size: 10px; font-weight: 700;
-}
 .team-jira { display: flex; flex-direction: column; width: 150px; flex: none; font-size: 12px; }
 .picker-field { width: 160px; }
 .picker-box {

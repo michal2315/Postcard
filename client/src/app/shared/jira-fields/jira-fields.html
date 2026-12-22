@@ -127,10 +127,10 @@
             @for (component of issue.components; track component) {
               <span class="chip">
                 {{ component }}
-                <button type="button" [attr.aria-label]="'Remove ' + component" (click)="saveAndRefresh({ components: withoutItem(issue.components, component) })"><pc-icon name="close" [size]="11" /></button>
+                <button type="button" [attr.aria-label]="'Remove ' + component" (click)="save({ components: withoutItem(issue.components, component) })"><pc-icon name="close" [size]="11" /></button>
               </span>
             }
-            <pc-autocomplete label="Component" [search]="findComponents" (picked)="saveAndRefresh({ components: [...issue.components, $event.value] })"><span class="link-button">Add</span></pc-autocomplete>
+            <pc-autocomplete label="Component" [search]="findComponents" (picked)="save({ components: [...issue.components, $event.value] })"><span class="link-button">Add</span></pc-autocomplete>
           </div>
         </div>
         <div class="field">

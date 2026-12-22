@@ -2,19 +2,21 @@
   <div class="page-header">
     <h1 class="page-title">Admin</h1>
     <span class="muted">The apps Postcard tracks and the teams that own them.</span>
-    <span class="mock-note" title="Teams are saved. Apps and admins have no backend yet: changes to those last until you reload the page.">
-      <pc-icon name="flask" [size]="13" /> Apps and admins are sample data
+    <span class="mock-note" title="Teams and apps are saved. Admins have no backend yet: changes to them last until you reload the page.">
+      <pc-icon name="flask" [size]="13" /> Admins are sample data
     </span>
-    <!-- Mock only, until there's a real login: see core/auth/current-user.ts. -->
-    <label class="view-as" title="There's no login yet: pick a made-up user to see the page as them">
-      <pc-icon name="user" [size]="14" />
-      <span class="muted">View as</span>
-      <select class="text-input" (change)="switchMockUser(valueOf($event))">
-        @for (user of mockUsers; track user.username) {
-          <option [value]="user.username" [selected]="user.username === currentUserState.user().username">{{ user.fullName }}</option>
-        }
-      </select>
-    </label>
+    <!-- Only without a login token: see core/auth/current-user.ts. -->
+    @if (currentUserState.isMockUser) {
+      <label class="view-as" title="There's no login yet: pick a made-up user to see the page as them">
+        <pc-icon name="user" [size]="14" />
+        <span class="muted">View as</span>
+        <select class="text-input" (change)="switchMockUser(valueOf($event))">
+          @for (user of mockUsers; track user.username) {
+            <option [value]="user.username" [selected]="user.username === currentUserState.user().username">{{ user.fullName }}</option>
+          }
+        </select>
+      </label>
+    }
   </div>
 
   <p class="scope-note muted">
@@ -52,18 +54,21 @@
       <div class="toolbar">
         <span class="muted">Feedback, Errors and Dashboard are on for every app. Other pages are turned on per app.</span>
         @if (canEdit()) {
-          <button type="button" class="button primary" [disabled]="isAddingApp() || visibleTeams().length === 0" (click)="isAddingApp.set(true)">
+          <button type="button" class="button primary" [disabled]="newApp() !== null || visibleTeams().length === 0" (click)="startNewApp()">
             <pc-icon name="layers" [size]="15" /> New app
           </button>
         }
       </div>
 
+      @if (directory.couldNotLoadApps()) {
+        <p class="muted">Couldn't load the apps. Try refreshing the page.</p>
+      }
       <div class="app-grid">
-        @if (isAddingApp()) {
-          <pc-app-card [app]="newApp" [teams]="visibleTeams()" [isNew]="true" (save)="addApp($event)" (cancelNew)="isAddingApp.set(false)" />
+        @if (newApp(); as app) {
+          <pc-app-card [app]="app" [teams]="visibleTeams()" [isNew]="true" [save]="addApp" (cancelNew)="newApp.set(null)" />
         }
         @for (app of visibleApps(); track app.id) {
-          <pc-app-card [app]="app" [teams]="visibleTeams()" [canEdit]="canEdit()" (save)="directory.saveApp($event)" (remove)="directory.removeApp(app.id)" />
+          <pc-app-card [app]="app" [teams]="visibleTeams()" [canEdit]="canEdit()" [save]="saveApp" (remove)="removeApp(app.id)" />
         }
       </div>
     }
@@ -93,6 +98,7 @@
             <ng-container *ngTemplateOutlet="teamForm; context: { teamId: team.id }" />
           } @else {
             <div class="team-row">
+              <pc-team-logo [teamId]="team.id" [apps]="teamApps(team.id)" />
               <div class="team-names">
                 <strong class="team-name">{{ team.name }}</strong>
                 <span class="ad-group monospace" title="AD group">{{ team.adGroup }}</span>
@@ -100,11 +106,7 @@
               <div class="team-apps">
                 @for (app of teamApps(team.id); track app.id) {
                   <span class="app-chip">
-                    @if (app.logoPath) {
-                      <img [src]="app.logoPath" alt="" width="16" height="16" />
-                    } @else {
-                      <span class="letter-logo" [style.background]="app.colour">{{ app.name[0] }}</span>
-                    }
+                    <pc-app-logo [app]="app" [size]="16" />
                     {{ app.name }}
                   </span>
                 } @empty {
@@ -216,6 +218,6 @@
   </form>
 </ng-template>
 
-@if (teamError(); as message) {
-  <pc-save-error [message]="message" (dismissed)="teamError.set(null)" />
+@if (saveError(); as message) {
+  <pc-save-error [message]="message" (dismissed)="saveError.set(null)" />
 }

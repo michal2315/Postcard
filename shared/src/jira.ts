@@ -80,6 +80,19 @@ export interface JiraChoices {
   relations: JiraRelationOption[];
 }
 
+/** The Jira issue behind a row in the feedback or errors list, with what the list can be filtered by. */
+export interface JiraListItem {
+  key: string;
+  url: string;
+  title: string;
+  priority: string | null;
+  components: string[];
+  /** Without the labels Postcard keeps for itself. */
+  labels: string[];
+  epic: { key: string; title: string } | null;
+  hasNotes: boolean;
+}
+
 /** The boards to link to from the feedback and errors pages. Null when the team hasn't set one. */
 export interface JiraBoardLinks {
   feedback: string | null;

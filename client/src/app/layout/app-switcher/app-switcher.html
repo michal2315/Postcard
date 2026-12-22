@@ -19,12 +19,12 @@
 
   @if (isOpen()) {
     <ul class="popover menu" role="listbox" aria-label="Choose an app">
-      @for (entry of menuEntries; track entry.appScope; let index = $index) {
+      @for (entry of menuEntries(); track entry.appScope; let index = $index) {
         <li
           role="option"
           [attr.aria-selected]="entry.appScope === appScopeState.selectedScope()"
           [class.selected]="entry.appScope === appScopeState.selectedScope()"
-          [class.first-app]="!entry.isTeam && index > 0 && menuEntries[index - 1].isTeam"
+          [class.first-app]="!entry.isTeam && index > 0 && menuEntries()[index - 1]!.isTeam"
           [attr.aria-label]="entry.isTeam ? entry.theme.displayName + ' (team)' : null"
           (click)="choose(entry.appScope)"
         >
@@ -37,6 +37,8 @@
           }
           <span class="swatch" [style.background]="'linear-gradient(120deg, ' + entry.theme.gradientStart + ', ' + entry.theme.gradientEnd + ')'"></span>
         </li>
+      } @empty {
+        <li class="no-teams" role="presentation">You're not in any team yet. Ask to be added to your team's AD group.</li>
       }
     </ul>
   }

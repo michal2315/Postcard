@@ -2,11 +2,7 @@
   <!-- ---------- Editing ---------- -->
   <form class="card app-card editing" (submit)="$event.preventDefault(); submit()">
     <header class="card-header">
-      @if (draft.logoPath) {
-        <img class="logo" [src]="draft.logoPath" alt="" width="36" height="36" />
-      } @else {
-        <span class="logo letter-logo" [style.background]="draft.colour">{{ draft.name[0] || '?' }}</span>
-      }
+      <pc-app-logo [app]="draft" [size]="56" />
       <h2 class="app-name">{{ isNew() ? 'New app' : 'Edit ' + app().name }}</h2>
     </header>
 
@@ -31,20 +27,18 @@
         <input class="text-input" type="url" [value]="draft.url" (input)="update({ url: valueOf($event) })" placeholder="https://" />
       </label>
       <div class="field">
-        <span>Logo</span>
+        <span>Your own logo (optional)</span>
         <span class="logo-field">
           <label class="button upload">
             <pc-icon name="image" [size]="14" /> {{ draft.logoPath ? 'Replace' : 'Upload' }}
             <input class="file-input" type="file" accept=".svg,.png,.webp,image/svg+xml,image/png,image/webp" (change)="chooseLogo($event)" />
           </label>
           @if (draft.logoPath) {
-            <button type="button" class="button" (click)="update({ logoPath: null })" title="Show the first letter on the app colour instead">Remove</button>
+            <button type="button" class="button" (click)="update({ logoPath: null })" title="Go back to the postcard">Remove</button>
           }
         </span>
         @if (logoError(); as logoError) {
           <span class="logo-error">{{ logoError }}</span>
-        } @else if (!draft.logoPath) {
-          <span class="logo-hint">No logo: shows the first letter on the app colour.</span>
         }
       </div>
       <label class="field">
@@ -54,6 +48,25 @@
           <span class="monospace muted">{{ draft.colour }}</span>
         </span>
       </label>
+    </div>
+
+    <div class="field">
+      <span>Postcard</span>
+      <div class="scenes" role="group" aria-label="Postcard">
+        @for (sceneId of sceneIds; track sceneId) {
+          <button
+            type="button"
+            class="scene"
+            [class.on]="!draft.logoPath && draft.sceneId === sceneId"
+            [attr.aria-pressed]="!draft.logoPath && draft.sceneId === sceneId"
+            [attr.aria-label]="sceneNames[sceneId]"
+            [title]="sceneNames[sceneId]"
+            (click)="update({ sceneId, logoPath: null })"
+          >
+            <pc-app-logo [app]="{ logoPath: null, sceneId, colour: draft.colour }" [size]="56" />
+          </button>
+        }
+      </div>
     </div>
 
     <div class="field">
@@ -92,11 +105,7 @@
   <!-- ---------- Showing ---------- -->
   <article class="card app-card">
     <header class="card-header">
-      @if (app().logoPath) {
-        <img class="logo" [src]="app().logoPath" alt="" width="36" height="36" />
-      } @else {
-        <span class="logo letter-logo" [style.background]="app().colour">{{ app().name[0] }}</span>
-      }
+      <pc-app-logo [app]="app()" [size]="44" />
       <div class="title">
         <h2 class="app-name">{{ app().name }}</h2>
         <span class="monospace muted app-id">{{ app().id }}</span>

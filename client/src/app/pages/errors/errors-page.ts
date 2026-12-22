@@ -18,7 +18,7 @@ import {
   compareErrorGroups,
   countActiveErrorFilters,
   DEFAULT_ERROR_FILTERS,
-  ERROR_FILTER_CATEGORIES,
+  errorFilterCategories,
   ERROR_SORT_OPTIONS,
   type ErrorSortOrder,
   matchesErrorFilters,
@@ -47,9 +47,9 @@ export class ErrorsPage {
   private readonly errorsApi = inject(ErrorsApi);
   private readonly listQuery = injectListQuery();
   private readonly appScopeState = inject(AppScopeState);
-  protected readonly isShowingAllApps = computed(() => this.appScopeState.selectedScope() === 'all');
+  protected readonly isShowingAllApps = this.appScopeState.isShowingSeveralApps;
 
-  protected readonly filterCategories = ERROR_FILTER_CATEGORIES;
+  protected readonly filterCategories = computed(() => errorFilterCategories(this.errorGroupsResource.value() ?? [], this.filters()));
   protected readonly sortOptions = ERROR_SORT_OPTIONS;
   protected readonly isSortMenuOpen = signal(false);
   protected readonly currentSort = computed(() => ERROR_SORT_OPTIONS.find((option) => option.value === this.filters().sort)!);

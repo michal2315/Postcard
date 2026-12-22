@@ -1,5 +1,6 @@
 import type { NetworkRequest } from './captured-context';
-import type { FeedbackKind, JiraIssueLink } from './feedback';
+import type { FeedbackKind } from './feedback';
+import type { JiraListItem } from './jira';
 import type { Reporter, TrackedAppId } from './tracked-apps';
 
 /**
@@ -81,7 +82,7 @@ export interface ErrorGroup {
   last14Days: number[];
   triage: ErrorTriage;
   /** The group's Jira issue, which holds its status. Null until the sync has opened one. */
-  jira: JiraIssueLink | null;
+  jira: JiraListItem | null;
 }
 
 /** Everything about one error group, for the detail panel. */

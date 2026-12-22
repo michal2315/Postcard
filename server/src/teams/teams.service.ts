@@ -1,7 +1,7 @@
 import { BadRequestException, ConflictException, Injectable, Logger, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
 import type { JiraBoard, Team, TeamJiraSettings, TrackedAppId } from '@postcard/shared';
 import { APP_OWNER_TEAMS, TRACKED_APP_IDS } from '../tracked-apps/tracked-apps.catalog';
-import { TeamStore } from './team-store';
+import { insertWithNewId, ManagedAppStore, TeamStore } from './item-store';
 
 const CACHE_MS = 30_000;
 const PROJECT_KEY = /^[A-Z][A-Z0-9_]+$/;
@@ -12,7 +12,10 @@ export class TeamsService {
   private readonly logger = new Logger('Teams');
   private cached: { at: number; teams: Team[] } | null = null;
 
-  constructor(private readonly store: TeamStore) {}
+  constructor(
+    private readonly store: TeamStore,
+    private readonly appStore: ManagedAppStore,
+  ) {}
 
   /** Kept for 30 seconds. If the database stops answering, the last known teams are used. */
   async list(): Promise<Team[]> {
@@ -29,12 +32,9 @@ export class TeamsService {
 
   async add(body: unknown): Promise<Team> {
     const values = readTeam(body);
-    const base = values.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'team';
-    for (let suffix = 1; suffix < 50; suffix++) {
-      const team = { id: suffix === 1 ? base : `${base}-${suffix}`, ...values };
-      if (await this.write(() => this.store.insert(team))) return team;
-    }
-    throw new ConflictException(`There are too many teams called "${values.name}"`);
+    const team = await this.write(() => insertWithNewId<Team>(this.store, values, 'team'));
+    if (!team) throw new ConflictException(`There are too many teams called "${values.name}"`);
+    return team;
   }
 
   async save(teamId: string, body: unknown): Promise<Team> {
@@ -44,7 +44,8 @@ export class TeamsService {
   }
 
   async remove(teamId: string): Promise<void> {
-    if (TRACKED_APP_IDS.some((appId) => APP_OWNER_TEAMS[appId] === teamId)) {
+    const ownsApps = await this.write(async () => (await this.appStore.list()).some((app) => app.ownerTeamId === teamId));
+    if (ownsApps || TRACKED_APP_IDS.some((appId) => APP_OWNER_TEAMS[appId] === teamId)) {
       throw new ConflictException("Move this team's apps to another team first");
     }
     if (!(await this.write(() => this.store.remove(teamId)))) throw new NotFoundException(`No team "${teamId}"`);

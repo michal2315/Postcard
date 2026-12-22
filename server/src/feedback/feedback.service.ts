@@ -2,6 +2,7 @@ import { BadRequestException, ConflictException, Injectable, NotFoundException }
 import type { CapturedContext, FeedbackDetail, FeedbackSummary, Triage, TriageStatus, TriageUpdate } from '@postcard/shared';
 import { matchesAppScope, type ListFilter } from '../common/list-filter';
 import { FEEDBACK_LABEL, JiraClient, JiraRejectedError, POSTCARD_LABEL, type JiraIssue } from '../jira/jira-client';
+import { JiraEpics } from '../jira/jira-epics';
 import { TeamsService } from '../teams/teams.service';
 import { asCapturedContext, CONTEXT_FILE, feedbackPagePattern, jiraStatusFor, readFeedbackIssue, releaseOf } from './feedback-issue';
 
@@ -19,6 +20,7 @@ export class FeedbackService {
   constructor(
     private readonly jira: JiraClient,
     private readonly teams: TeamsService,
+    private readonly epics: JiraEpics,
   ) {}
 
   async listFeedback(filter: ListFilter): Promise<FeedbackSummary[]> {
@@ -32,9 +34,10 @@ export class FeedbackService {
       createdFrom: filter.dateRange.from,
       createdTo: filter.dateRange.to,
     });
+    const epicTitles = await this.epics.titlesFor(issues);
     const rows: FeedbackWithPage[] = [];
     for (const issue of issues) {
-      const feedback = readFeedbackIssue(issue);
+      const feedback = readFeedbackIssue(issue, epicTitles);
       if (feedback && matchesAppScope(feedback.appId, filter.appScope)) rows.push({ feedback, routePattern: feedbackPagePattern(issue) });
     }
     return rows;
@@ -42,7 +45,7 @@ export class FeedbackService {
 
   async getFeedback(issueKey: string): Promise<FeedbackDetail> {
     const issue = await this.findIssue(issueKey);
-    const summary = readFeedbackIssue(issue)!;
+    const summary = readFeedbackIssue(issue, await this.epics.titlesFor([issue]))!;
     const contextFile = issue.attachments.find((attachment) => attachment.filename === CONTEXT_FILE);
     const raw = contextFile ? JSON.parse((await this.jira.downloadAttachment(contextFile)).toString('utf8')) : null;
     const context: CapturedContext | null = raw ? asCapturedContext(raw, releaseOf(issue), summary.reporter) : null;

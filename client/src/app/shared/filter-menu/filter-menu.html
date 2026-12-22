@@ -29,7 +29,7 @@
 
         <!-- Right: the choices for that one. -->
         <div class="options" role="listbox" [attr.aria-label]="openCategoryTitle()">
-          @for (option of openOptions(); track option.label) {
+          @for (option of openOptions(); track $index) {
             <button
               type="button"
               role="option"
@@ -41,7 +41,7 @@
               <span class="option-icon" [style.color]="option.color">
                 <pc-icon [name]="option.iconName" [size]="15" />
               </span>
-              {{ option.label }}
+              <span class="option-label" [title]="option.label">{{ option.label }}</span>
               @if (option.isSelected) {
                 <pc-icon name="check" [size]="14" class="tick" />
               }

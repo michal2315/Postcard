@@ -1,4 +1,5 @@
 import type { CapturedContext } from './captured-context';
+import type { JiraListItem } from './jira';
 import type { Reporter, TrackedAppId } from './tracked-apps';
 
 export type FeedbackKind = 'bug' | 'confusing' | 'idea' | 'other';
@@ -32,7 +33,7 @@ export interface FeedbackSummary {
   pickedElementSummary: string | null;
   triage: Triage;
   /** The issue this item is. Its key is also the item's id. */
-  jira: JiraIssueLink;
+  jira: JiraListItem;
 }
 
 /** Everything about one feedback item, for the detail view. */

@@ -11,3 +11,6 @@
 }
 .refresh-button:hover { border-color: var(--gray); }
 .last-refreshed { font-size: 12px; color: var(--gray); min-width: 84px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* Spins while data loads (see top-bar.ts); each turn ends upright, where it stops. */
+.refresh-icon.spinning { animation: refresh-spin 0.8s linear infinite; }
+@keyframes refresh-spin { to { transform: rotate(360deg); } }

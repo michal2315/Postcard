@@ -1,28 +1,31 @@
-import type { FeedbackKind, FeedbackSummary, TriageStatus } from '@postcard/shared';
+import type { FeedbackSummary, TriageStatus } from '@postcard/shared';
+import { countJiraFilters, jiraFilterCategories, matchesJiraFilters, NO_JIRA_FILTERS, type JiraFilters } from '../../shared/jira-fields/jira-filters';
 import { allChoice, type FilterCategory } from '../../shared/filter-menu/filter-menu';
-import { FEEDBACK_KIND_OPTIONS, TRIAGE_STATUS_OPTIONS } from '../../shared/labels';
+import { TRIAGE_STATUS_OPTIONS } from '../../shared/labels';
 
-export const FEEDBACK_FILTER_CATEGORIES: readonly FilterCategory[] = [
-  { key: 'kind', title: 'Kind', choices: [allChoice('All kinds'), ...FEEDBACK_KIND_OPTIONS] },
+const OWN_CATEGORIES: readonly FilterCategory[] = [
   { key: 'status', title: 'Status', choices: [allChoice('All statuses'), ...TRIAGE_STATUS_OPTIONS] },
 ];
 
+/** The status, then the Jira fields. */
+export function feedbackFilterCategories(feedbackList: readonly FeedbackSummary[], filters: FeedbackFilters): FilterCategory[] {
+  return [...OWN_CATEGORIES, ...jiraFilterCategories(feedbackList.map((feedback) => feedback.jira), filters)];
+}
+
 /** `any` means "don't filter on this". */
-export interface FeedbackFilters {
-  kind: FeedbackKind | 'any';
+export interface FeedbackFilters extends JiraFilters {
   status: TriageStatus | 'any';
   hideHandled: boolean;
 }
 
 export const NO_FEEDBACK_FILTERS: FeedbackFilters = {
-  kind: 'any',
+  ...NO_JIRA_FILTERS,
   status: 'any',
   hideHandled: false,
 };
 
 export function countActiveFilters(filters: FeedbackFilters): number {
-  return [
-    filters.kind !== 'any',
+  return countJiraFilters(filters) + [
     filters.status !== 'any',
     filters.hideHandled,
   ].filter(Boolean).length;
@@ -30,13 +33,13 @@ export function countActiveFilters(filters: FeedbackFilters): number {
 
 export function matchesFeedbackFilters(feedback: FeedbackSummary, filters: FeedbackFilters, searchText: string): boolean {
   const { triage } = feedback;
-  if (filters.kind !== 'any' && feedback.kind !== filters.kind) return false;
   if (filters.status !== 'any' && triage.status !== filters.status) return false;
   if (filters.hideHandled && triage.status === 'done') return false;
+  if (!matchesJiraFilters(feedback.jira, filters)) return false;
   return matchesSearch(feedback, searchText);
 }
 
-/** Free-text search across the message, the reporter and the page. */
+/** Free-text search across the message, the reporter, the page and the Jira issue. */
 function matchesSearch(feedback: FeedbackSummary, searchText: string): boolean {
   const searchTerm = searchText.trim().toLowerCase();
   if (!searchTerm) {
@@ -47,6 +50,8 @@ function matchesSearch(feedback: FeedbackSummary, searchText: string): boolean {
     feedback.reporter.fullName,
     feedback.reporter.department,
     feedback.route,
+    feedback.jira.key,
+    feedback.jira.title,
     feedback.pickedElementSummary ?? '',
   ]
     .join(' ')

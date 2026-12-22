@@ -10,13 +10,14 @@
   border-radius: 9px; background: var(--navy); color: #fff; font-size: 11px; line-height: 1;
 }
 
-.filter-popover { top: calc(100% + 6px); right: 0; width: 360px; overflow: hidden; }
-.panes { display: grid; grid-template-columns: 134px 1fr; min-height: 196px; }
+.filter-popover { top: calc(100% + 6px); right: 0; width: 400px; overflow: hidden; }
+.panes { display: grid; grid-template-columns: 146px minmax(0, 1fr); min-height: 196px; max-height: min(470px, calc(100vh - 190px)); }
 
 /* Left pane: the categories, each with what is picked now. */
+.categories, .options { min-height: 0; overflow-y: auto; }
 .categories { display: flex; flex-direction: column; gap: 2px; padding: 8px; background: var(--background); border-right: 1px solid var(--line); }
 .category {
-  display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 7px 10px;
+  display: flex; flex-direction: column; align-items: flex-start; gap: 1px; flex: none; padding: 5px 10px;
   border: 0; border-radius: 8px; background: transparent; text-align: left;
 }
 .category:hover { background: rgba(5, 4, 61, 0.05); }
@@ -37,7 +38,9 @@
 }
 .option:hover { background: var(--background); }
 .option.on { background: var(--theme-accent-soft); font-weight: 600; }
+.option { flex: none; }
 .option-icon { display: inline-flex; }
+.option-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tick { margin-left: auto; color: var(--navy); }
 
 .filter-footer {

@@ -2,7 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { Icon } from '../icon/icon';
 
-/** Shown when Jira didn't take a change, at the bottom of the page until dismissed. */
+/** Shown when a change wasn't saved, at the bottom of the page until dismissed. */
 @Component({
   selector: 'pc-save-error',
   imports: [Icon],
@@ -34,7 +34,7 @@ export function jiraErrorMessage(error: unknown): string {
   return "It wasn't saved: Jira didn't answer. Try again in a moment.";
 }
 
-export function teamErrorMessage(error: unknown): string {
+export function serverErrorMessage(error: unknown): string {
   const reason = error instanceof HttpErrorResponse ? error.error?.message : null;
   return typeof reason === 'string' ? reason : "It wasn't saved: Postcard's server didn't answer. Try again in a moment.";
 }

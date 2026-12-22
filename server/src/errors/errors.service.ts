@@ -8,11 +8,12 @@ import type {
   ErrorTriageUpdate,
   RelatedFeedback,
 } from '@postcard/shared';
-import { byNewestFirst, isInDateRange, type ListFilter } from '../common/list-filter';
+import { byNewestFirst, isInDateRange, matchesAppScope, type ListFilter } from '../common/list-filter';
 import { LogStore } from '../logs/log-store';
 import { NO_USER_ID, occurrencesFromLogs } from '../logs/occurrences-from-logs';
 import { FeedbackService } from '../feedback/feedback.service';
 import type { JiraIssue } from '../jira/jira-client';
+import { toListItem } from '../jira/jira-epics';
 import type { ErrorOccurrenceRecord } from '../mock-data/mock-database';
 import { TRACKED_APP_IDS } from '../tracked-apps/tracked-apps.catalog';
 import { errorTriageOf } from './error-issue';
@@ -49,9 +50,9 @@ export class ErrorsService {
   /** Every group with occurrences in the filter, most recently seen first. */
   async listErrorGroups(filter: ListFilter): Promise<ErrorGroup[]> {
     const now = new Date();
-    const [read, issues] = await Promise.all([this.readOccurrences(filter, now), this.issues.byFingerprint()]);
+    const [read, issues, epicTitles] = await Promise.all([this.readOccurrences(filter, now), this.issues.byFingerprint(), this.issues.epicTitles()]);
     return [...read.picked.values()]
-      .map((occurrences) => this.toErrorGroup(occurrences, read.all.get(occurrences[0]!.fingerprint)!, issues, now))
+      .map((occurrences) => this.toErrorGroup(occurrences, read.all.get(occurrences[0]!.fingerprint)!, issues, now, epicTitles))
       .sort((first, second) => second.lastSeenAt.localeCompare(first.lastSeenAt));
   }
 
@@ -92,7 +93,7 @@ export class ErrorsService {
     if (!occurrences) {
       throw new NotFoundException(`No error "${fingerprint}" in the picked dates`);
     }
-    const group = this.toErrorGroup(occurrences, read.all.get(fingerprint)!, await this.issues.byFingerprint(), now);
+    const group = this.toErrorGroup(occurrences, read.all.get(fingerprint)!, await this.issues.byFingerprint(), now, await this.issues.epicTitles());
     const newestFirst = [...occurrences].sort(byNewestFirst);
     const releases = occurrences.map((occurrence) => occurrence.release).sort();
 
@@ -143,7 +144,7 @@ export class ErrorsService {
    * even when the picked dates are in the past.
    */
   private async readOccurrences(filter: ListFilter, now: Date): Promise<ReadOccurrences> {
-    const projects = filter.appScope === 'all' ? [...TRACKED_APP_IDS] : [filter.appScope];
+    const projects = TRACKED_APP_IDS.filter((appId) => matchesAppScope(appId, filter.appScope));
     const trendStart = utcDay(now.getTime() - (TREND_DAYS - 1) * DAY_MS);
     const from = filter.dateRange.from === null ? null : filter.dateRange.from < trendStart ? filter.dateRange.from : trendStart;
     const logs = await this.logStore.findProblems({ from, to: null, projects });
@@ -161,6 +162,7 @@ export class ErrorsService {
     allOccurrences: ErrorOccurrenceRecord[],
     issues: Map<string, JiraIssue>,
     now: Date,
+    epicTitles: ReadonlyMap<string, string> = new Map(),
   ): ErrorGroup {
     const first = occurrences[0]!;
     const allTimestamps = allOccurrences.map((occurrence) => occurrence.createdAt).sort();
@@ -190,7 +192,7 @@ export class ErrorsService {
       lastSeenAt: timestamps[timestamps.length - 1]!,
       last14Days: lastDays(allOccurrences, TREND_DAYS, now),
       triage: happenedSinceFixed ? { status: 'open', statusChangedAt: storedTriage.statusChangedAt } : storedTriage,
-      jira: issue ? { key: issue.key, url: issue.url } : null,
+      jira: issue ? toListItem(issue, epicTitles) : null,
     };
   }
 

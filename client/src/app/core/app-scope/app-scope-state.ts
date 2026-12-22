@@ -4,7 +4,8 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router } from '@angular/router';
 import type { AppScope } from '@postcard/shared';
 import { filter, map } from 'rxjs';
-import { APP_SCOPE_ORDER, APP_THEMES, type AppTheme } from './app-themes';
+import { NO_APPS_THEME, type AppTheme } from './app-themes';
+import { MyApps } from './my-apps';
 
 /**
  * Which app (or all of them) the user is looking at.
@@ -16,6 +17,7 @@ import { APP_SCOPE_ORDER, APP_THEMES, type AppTheme } from './app-themes';
 export class AppScopeState {
   private readonly router = inject(Router);
   private readonly document = inject(DOCUMENT);
+  private readonly myApps = inject(MyApps);
 
   /**
    * `?app=` from the url. Starts from the address bar itself: the router only reads the url
@@ -30,12 +32,16 @@ export class AppScopeState {
     { initialValue: new URLSearchParams(this.document.defaultView?.location.search ?? '').get('app') },
   );
 
-  readonly selectedScope = computed<AppScope>(() => {
-    const requestedScope = this.appQueryParameter() as AppScope | null | undefined;
-    return requestedScope && APP_SCOPE_ORDER.includes(requestedScope) ? requestedScope : 'all';
+  /** The app in the url if the user can see it, otherwise the first one in their menu. */
+  private readonly selectedEntry = computed(() => {
+    const entries = this.myApps.menuEntries();
+    return entries.find((entry) => entry.appScope === this.appQueryParameter()) ?? entries[0];
   });
 
-  readonly selectedTheme = computed<AppTheme>(() => APP_THEMES[this.selectedScope()]);
+  /** `none` for someone who isn't in any team. It's no app's id, so nothing shows. */
+  readonly selectedScope = computed<AppScope>(() => this.selectedEntry()?.appScope ?? 'none');
+  readonly selectedTheme = computed<AppTheme>(() => this.selectedEntry()?.theme ?? NO_APPS_THEME);
+  readonly isShowingSeveralApps = computed(() => this.selectedEntry()?.isTeam ?? false);
 
   constructor() {
     effect(() => this.applyThemeColours(this.selectedTheme()));
@@ -43,7 +49,7 @@ export class AppScopeState {
 
   selectScope(appScope: AppScope): void {
     void this.router.navigate([], {
-      queryParams: { app: appScope === 'all' ? null : appScope },
+      queryParams: { app: appScope === this.myApps.menuEntries()[0]?.appScope ? null : appScope },
       queryParamsHandling: 'merge',
     });
   }

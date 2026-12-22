@@ -1,4 +1,4 @@
-import type { AppScope, TrackedApp, TrackedAppId } from '@postcard/shared';
+import type { TrackedApp, TrackedAppId } from '@postcard/shared';
 
 /** The team's apps. Add a new app here (and a theme + logo on the client). */
 export const TRACKED_APPS: readonly TrackedApp[] = [
@@ -21,15 +21,9 @@ export const APP_URLS: Record<TrackedAppId, string> = {
 
 export const TRACKED_APP_IDS: readonly TrackedAppId[] = TRACKED_APPS.map((trackedApp) => trackedApp.id);
 
-export const APP_SCOPES: readonly AppScope[] = ['all', ...TRACKED_APP_IDS];
-
-export function isAppScope(value: unknown): value is AppScope {
-  return APP_SCOPES.includes(value as AppScope);
-}
-
 /**
  * The team that owns each app, by team id. It decides which Jira project the app's issues go to.
- * Moves to the database with the apps.
+ * The owner picked on the Admin page is saved with the app, but doesn't change this yet.
  */
 export const APP_OWNER_TEAMS: Record<TrackedAppId, string> = {
   summer: 'tavor',

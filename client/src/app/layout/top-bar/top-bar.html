@@ -9,9 +9,10 @@
     type="button"
     class="refresh-button"
     title="Refreshes automatically every 30 seconds"
-    (click)="refreshTicker.refreshNow()"
+    [attr.aria-busy]="isSpinning()"
+    (click)="refresh()"
   >
-    <pc-icon name="refresh" [size]="16" />
+    <pc-icon name="refresh" [size]="16" class="refresh-icon" [class.spinning]="isSpinning()" (animationiteration)="stopSpinningIfDone()" />
     Refresh
   </button>
   <span class="last-refreshed">Updated {{ lastRefreshedTime() }}</span>

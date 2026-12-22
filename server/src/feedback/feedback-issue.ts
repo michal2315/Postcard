@@ -2,6 +2,7 @@ import type { CapturedContext, FeedbackKind, FeedbackSummary, Reporter, TrackedA
 import { environmentTier, type FeedbackContext } from 'postcard-common';
 import { buildDescription, escapeWiki, readDescription } from '../jira/issue-description';
 import { appLabel, FEEDBACK_LABEL, labelValue, POSTCARD_LABEL, postcardIdLabel, type JiraIssue, type NewJiraIssue } from '../jira/jira-client';
+import { toListItem } from '../jira/jira-epics';
 import { JIRA_CONFIG, POSTCARD_PUBLIC_URL } from '../jira/jira-config';
 import { TRACKED_APPS } from '../tracked-apps/tracked-apps.catalog';
 
@@ -58,7 +59,7 @@ export function feedbackIssue(input: FeedbackIssueInput): NewJiraIssue {
 }
 
 /** A feedback issue as a list row. Null for issues that aren't feedback from a tracked app. */
-export function readFeedbackIssue(issue: JiraIssue): FeedbackSummary | null {
+export function readFeedbackIssue(issue: JiraIssue, epicTitles: ReadonlyMap<string, string> = new Map()): FeedbackSummary | null {
   const appId = appOf(issue);
   if (!appId) return null;
   const kind = (labelValue(issue, KIND_PREFIX) ?? 'other') as FeedbackKind;
@@ -76,7 +77,7 @@ export function readFeedbackIssue(issue: JiraIssue): FeedbackSummary | null {
     problemCount: Number(/(\d+) failed request/.exec(facts.get('Around then') ?? '')?.[1] ?? 0),
     pickedElementSummary: facts.get('Pointing at') ?? null,
     triage: { status, handledAt: status === 'done' ? (issue.resolvedAt ?? issue.statusChangedAt) : null },
-    jira: { key: issue.key, url: issue.url },
+    jira: toListItem(issue, epicTitles),
   };
 }
 

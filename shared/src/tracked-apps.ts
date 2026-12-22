@@ -2,10 +2,10 @@
 export type TrackedAppId = 'summer' | 'smalltalk' | 'redbook' | 'oneshot';
 
 /**
- * Which apps the user is looking at: one app, or `all` of them.
- * In the UI, `all` is shown as "Tavor".
+ * What the user is looking at: one app by its id, a team's apps together (`team:atlas`), or `all`,
+ * which is shown as "Tavor". Apps registered on the Admin page count too, though nothing is collected for them yet.
  */
-export type AppScope = TrackedAppId | 'all';
+export type AppScope = TrackedAppId | 'all' | `team:${string}` | (string & {});
 
 export interface TrackedApp {
   id: TrackedAppId;
