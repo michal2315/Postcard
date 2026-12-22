@@ -134,3 +134,34 @@ test('lines inside an OpenTelemetry span carry its trace and span ids', () => {
   assert.deepEqual(lines[0].span, { id: spanContext.spanId });
   assert.equal(lines[1].trace, undefined);
 });
+
+test('a failing message handler is logged once and answered with a stream, as Nest does', async () => {
+  lines.length = 0;
+  logger();
+  const { lastValueFrom } = require('rxjs');
+  const host = { getType: () => 'rpc' };
+  const filter = new nest.PostcardExceptionFilter();
+  const error = Object.freeze(new Error('queue message broke'));
+  await assert.rejects(lastValueFrom(filter.catch(error, host)), (answer) => answer.message === 'Internal server error');
+  await assert.rejects(lastValueFrom(filter.catch({ getError: () => 'not allowed' }, host)), (answer) => answer === 'not allowed');
+  assert.equal(lines.length, 2);
+  assert.match(lines[0].error.stack_trace, /queue message broke/);
+});
+
+test('an error the app logged and threw on is not logged again', () => {
+  lines.length = 0;
+  const log = logger();
+  const filter = new nest.PostcardExceptionFilter();
+  const host = { getType: () => 'rpc' };
+  const error = new Error('boom');
+  log.error('Failed loading chatroom {chatroomId}', { chatroomId: 'c1' }, error);
+  filter.catch(error, host);
+  filter.catch(new Error('wrapped', { cause: error }), host);
+  assert.equal(lines.length, 1);
+  assert.equal(lines[0].message, 'Failed loading chatroom c1');
+
+  const warned = new Error('retrying');
+  log.warn('Trying again', warned);
+  filter.catch(warned, host);
+  assert.equal(lines.length, 3, 'a warning does not hide the failure that follows');
+});

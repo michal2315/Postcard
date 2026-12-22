@@ -3,12 +3,8 @@ import { inject } from '@angular/core';
 import { tap } from 'rxjs';
 import { ClickSignals } from './click-signals.js';
 import { ContextRecorder } from './context-recorder.js';
+import { isRequestProblem } from './http-error.js';
 import { PostcardMonitor } from './postcard-monitor.js';
-
-/** Statuses that mean something went wrong on our side or on the way: not 401/403/404, which apps handle. */
-function isProblem(status: number): boolean {
-  return status === 0 || status === 408 || status === 413 || status === 429 || status >= 500;
-}
 
 /**
  * Records every HttpClient request (without bodies) for breadcrumbs and feedback context, and sends
@@ -27,7 +23,7 @@ export const postcardInterceptor: HttpInterceptorFn = (request, next) => {
   const record = (status: number, statusText: string, error: string | null) => {
     const durationMs = Math.round(performance.now() - started);
     recorder.addRequest({ method: request.method, url: request.urlWithParams, status, statusText, startedAt: startedAt.toISOString(), durationMs, error });
-    if (isProblem(status)) {
+    if (isRequestProblem(status)) {
       monitor.requestFailed({ method: request.method, url: request.url, status, statusText: status ? statusText : 'No response', durationMs });
     }
   };

@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { EnvironmentInjector, Injectable, inject, runInInjectionContext } from '@angular/core';
 import { Router } from '@angular/router';
 import {
@@ -15,6 +16,7 @@ import {
   type UserMonitorEvent,
 } from '../contract/index.js';
 import { POSTCARD_CONFIG, type PostcardUser } from './config.js';
+import { httpErrorText, isRequestProblem } from './http-error.js';
 import { routePattern, withoutQuery } from './route-pattern.js';
 
 /** The same problem is sent at most once in this long, so a loop can't flood the index. */
@@ -49,7 +51,10 @@ export class PostcardMonitor {
       if (this.reportedErrors.has(error)) return;
       this.reportedErrors.add(error);
     }
-    const { type, message, stack } = errorParts(error);
+    const original = originalError(error);
+    // The interceptor already reported this one as a failed request.
+    if (original instanceof HttpErrorResponse && isRequestProblem(original.status)) return;
+    const { type, message, stack } = errorParts(original);
     const messageTemplate = templateFromMessage(`${type}: ${message}`);
     const data: ClientErrorData = {
       route: this.route(),
@@ -133,9 +138,14 @@ export class PostcardMonitor {
   }
 }
 
-function errorParts(error: unknown): { type: string; message: string; stack?: string } {
-  // Angular wraps some errors; the original is the useful one.
-  const original = (error as { rejection?: unknown; originalError?: unknown } | null)?.rejection ?? (error as { originalError?: unknown } | null)?.originalError ?? error;
+/** Angular wraps some errors; the original is the useful one. */
+function originalError(error: unknown): unknown {
+  const wrapper = error as { rejection?: unknown; originalError?: unknown } | null | undefined;
+  return wrapper?.rejection ?? wrapper?.originalError ?? error;
+}
+
+function errorParts(original: unknown): { type: string; message: string; stack?: string } {
+  if (original instanceof HttpErrorResponse) return { type: 'HttpErrorResponse', message: httpErrorText(original) };
   if (original instanceof Error) return { type: original.name || original.constructor.name, message: original.message, stack: original.stack };
   if (typeof original === 'string') return { type: 'Error', message: original };
   try {

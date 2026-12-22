@@ -1,6 +1,7 @@
 import { Inject, Injectable, type LoggerService } from '@nestjs/common';
 import { ENVIRONMENT_VARIABLES, type LogContext, type LogLevel } from '../contract/index.js';
 import { POSTCARD_LOGGER_OPTIONS, type PostcardLoggerOptions } from './options.js';
+import { markLogged } from './logged-errors.js';
 import { currentRequest } from './request-context.js';
 import { buildServerLine, type LineSettings } from './server-line.js';
 import { activeTraceIds } from './trace-context.js';
@@ -71,7 +72,7 @@ export class PostcardLogger implements LoggerService {
     this.workflow('warn', message, details);
   }
 
-  /** Pass the Error itself, not its message: the stack is what makes the line useful. */
+  /** Pass the Error itself, not its message: the stack is what makes the line useful, and throwing it on won't log it twice. */
   error(message: unknown, ...details: unknown[]): void {
     this.workflow('error', message, details);
   }
@@ -94,6 +95,7 @@ export class PostcardLogger implements LoggerService {
         extraData: { feature, runningDuration: seconds, success: false, ...fields },
         error,
       });
+      markLogged(error);
     }
   }
 
@@ -102,6 +104,8 @@ export class PostcardLogger implements LoggerService {
     if (level === 'info' && nestContext && FRAMEWORK_CONTEXTS.has(nestContext) && !this.options.frameworkLogs) return;
     if (nestContext) extraData.context = nestContext;
     this.emit(level, 'app-workflow', message, { extraData, error });
+    // A warning isn't the last word on an error that is then thrown on; an error line is.
+    if (level === 'error' || level === 'fatal') markLogged(error);
   }
 
   private emit(

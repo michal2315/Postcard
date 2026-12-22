@@ -1,7 +1,9 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { DestroyRef, Injectable, inject } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import type { Breadcrumb, FeedbackContext } from '../contract/index.js';
 import { describeElement } from './describe-element.js';
+import { httpErrorText } from './http-error.js';
 import { PostcardMonitor } from './postcard-monitor.js';
 import { withoutQuery } from './route-pattern.js';
 
@@ -134,6 +136,7 @@ function push<T>(list: T[], entry: T, keep: number): void {
 }
 
 function text(value: unknown): string {
+  if (value instanceof HttpErrorResponse) return httpErrorText(value);
   if (value instanceof Error) return `${value.name}: ${value.message}`;
   if (typeof value === 'string') return value;
   try {

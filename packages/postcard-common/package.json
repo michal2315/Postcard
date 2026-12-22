@@ -5,6 +5,7 @@
   "license": "UNLICENSED",
   "files": [
     "dist",
+    "skills",
     "README.md"
   ],
   "main": "./dist/cjs/contract/index.js",
@@ -25,6 +26,16 @@
       "default": "./dist/esm/angular/index.js"
     },
     "./package.json": "./package.json"
+  },
+  "typesVersions": {
+    "*": {
+      "nest": [
+        "./dist/cjs/nest/index.d.ts"
+      ],
+      "angular": [
+        "./dist/esm/angular/index.d.ts"
+      ]
+    }
   },
   "sideEffects": false,
   "scripts": {

@@ -1,32 +1,39 @@
 import { ArgumentsHost, Catch, HttpException, HttpStatus } from '@nestjs/common';
 import { BaseExceptionFilter } from '@nestjs/core';
+import { throwError, type Observable } from 'rxjs';
+import { markLogged, wasLogged } from './logged-errors.js';
 import { PostcardLogger } from './postcard-logger.js';
 
-const LOGGED = Symbol.for('postcard-common.logged');
-
 /**
- * Logs every exception that reaches Nest, exactly once (RedBook logs failed requests twice today),
+ * Logs every exception that reaches Nest, unless the app already logged that error itself
+ * (RedBook logs failed requests twice today),
  * then answers exactly as Nest would. 5xx and unknown errors are `error` lines with their stack;
  * 4xx are `warn` lines, so client mistakes stay visible without paging anyone.
  */
 @Catch()
 export class PostcardExceptionFilter extends BaseExceptionFilter {
-  override catch(exception: unknown, host: ArgumentsHost): void {
+  override catch(exception: unknown, host: ArgumentsHost): void | Observable<never> {
     logOnce(exception, host);
 
+    // Message handlers must answer with a stream; throwing here would take the process down.
+    if (host.getType() === 'rpc') return throwError(() => rpcAnswer(exception));
     if (host.getType() !== 'http') throw exception;
     // Unknown errors go to Nest as a plain 500, so Nest doesn't log them a second time.
     super.catch(exception instanceof HttpException ? exception : NEST_DEFAULT_500(), host);
   }
 }
 
+/** What Nest itself would answer: an RpcException's own content, or a plain internal error. */
+function rpcAnswer(exception: unknown): unknown {
+  const own = exception as { getError?: () => unknown } | null;
+  return typeof own?.getError === 'function' ? own.getError() : { status: 'error', message: 'Internal server error' };
+}
+
 function logOnce(exception: unknown, host: ArgumentsHost): void {
   const logger = PostcardLogger.current();
   if (!logger) return;
-  if (typeof exception === 'object' && exception !== null) {
-    if ((exception as Record<symbol, unknown>)[LOGGED]) return;
-    Object.defineProperty(exception, LOGGED, { value: true });
-  }
+  if (wasLogged(exception)) return;
+  markLogged(exception);
 
   const status = exception instanceof HttpException ? exception.getStatus() : 500;
   const request = host.getType() === 'http' ? host.switchToHttp().getRequest() : undefined;
