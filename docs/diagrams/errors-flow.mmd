@@ -1,0 +1,24 @@
+sequenceDiagram
+  participant C as Errors page
+  participant S as ErrorsService
+  participant L as LogStore (Elasticsearch)
+  participant I as ErrorIssues (Jira, 30 s cache)
+  participant F as FeedbackService (Jira)
+  C->>S: GET /api/errors?app&from&to
+  par
+    S->>L: findProblems(picked dates + last 14 days)
+    L-->>S: server lines, client events
+  and
+    S->>I: byFingerprint()
+    I-->>S: map fingerprint to issue
+  end
+  S->>S: occurrencesFromLogs, group by fingerprint, status from issue
+  S-->>C: ErrorGroup[]
+  C->>S: GET /api/errors/:fingerprint
+  S->>L: findProblems
+  S->>F: listWithPages(same app, around the dates)
+  S->>S: per-day counts, pages, mock trace
+  S-->>C: ErrorGroupDetail
+  C->>S: POST /api/errors/:fingerprint/triage
+  S->>I: open issue if missing, then setStatus
+  S-->>C: ErrorTriage

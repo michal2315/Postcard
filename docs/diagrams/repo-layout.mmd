@@ -1,0 +1,19 @@
+flowchart TB
+  root["Postcard repo (npm workspaces)"]
+  root --> client["client/<br/>Angular app"]
+  root --> server["server/<br/>NestJS API"]
+  root --> shared["shared/src<br/>types only"]
+  root --> pkg["packages/postcard-common<br/>npm package for the apps"]
+  client --> c1["src/app/core<br/>state, page catalog, mock user, Jira API"]
+  client --> c2["src/app/layout<br/>top bar, app switcher, nav rail"]
+  client --> c3["src/app/pages<br/>feedback, errors, dashboard, alerts,<br/>ai-suggestions, survey, admin"]
+  client --> c4["src/app/shared<br/>icons, pickers, charts, Jira fields"]
+  server --> s1["src/feedback, errors, dashboard,<br/>alerts, telemetry"]
+  server --> s2["src/jira, logs, teams<br/>real or fake backends"]
+  server --> s3["src/mock-data<br/>MockDatabase"]
+  pkg --> p1["src/contract<br/>log, event, feedback shapes"]
+  pkg --> p2["src/nest<br/>PostcardLogger"]
+  pkg --> p3["src/angular<br/>widget, error handler, interceptor"]
+  shared -. "import type" .-> client
+  shared -. "import type" .-> server
+  p1 -. "imported by" .-> server

@@ -1,0 +1,15 @@
+flowchart LR
+  start(["Server start, then every JIRA_ERROR_SYNC_MINUTES"]) --> running{"Run already going?"}
+  running -- yes --> skip(["Skip"])
+  running -- no --> read["Read occurrences, all apps, last 14 days"]
+  read --> prod["Keep production only<br/>(drop dev, stg, local)"]
+  prod --> each["For each fingerprint"]
+  each --> has{"Jira issue with<br/>postcard-id-fingerprint?"}
+  has -- no --> proj{"Owner team has<br/>a Jira project?"}
+  proj -- no --> next(["Next group"])
+  proj -- yes --> open["Create issue: template only,<br/>labels, component"]
+  has -- yes --> fixed{"Fixed and seen again<br/>since the status change?"}
+  fixed -- no --> next
+  fixed -- yes --> reopen["Move to To Do<br/>+ comment 'Happened again'"]
+  open --> next
+  reopen --> next

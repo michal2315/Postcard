@@ -1,0 +1,24 @@
+flowchart LR
+  subgraph web["Tracked app: Angular client"]
+    eh["PostcardErrorHandler"]
+    int["postcardInterceptor"]
+    clk["ClickSignals"]
+    rec["ContextRecorder"]
+    w["PostcardFeedbackWidget"]
+    mon["PostcardMonitor"]
+  end
+  subgraph srv["Tracked app: NestJS server"]
+    lg["PostcardLogger"]
+    am["@AppMonitored"]
+    ef["PostcardExceptionFilter"]
+  end
+  eh -- "client error" --> mon
+  int -- "request failed" --> mon
+  clk -- "rage / dead click" --> mon
+  int --> rec
+  rec --> w
+  mon -- "POST /api/event" --> um["user-monitor service"] --> es[("ES events index")]
+  w -- "POST /api/feedback" --> pc["Postcard"]
+  am --> lg
+  ef --> lg
+  lg -- "ECS JSON on stdout" --> col["OpenShift collector"] --> es2[("logs-openshift.otel-*")]

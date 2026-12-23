@@ -1,0 +1,21 @@
+flowchart TB
+  user(["App user"]) -- "writes feedback" --> widget["Feedback widget"]
+  widget -- "POST /api/feedback" --> intake["FeedbackIntakeService"]
+  intake -- "create issue + attachments" --> jira[("Jira")]
+  appsrv["App servers"] -- "stdout" --> coll["Collector"] --> eslogs[("ES server logs")]
+  appweb["App browsers"] -- "events" --> um["user-monitor"] --> esev[("ES events index")]
+  eslogs --> logstore["LogStore"]
+  esev --> logstore
+  logstore --> errsvc["ErrorsService<br/>group by fingerprint"]
+  jira -- "statuses" --> errsvc
+  sync["ErrorJiraSync<br/>every 5 min"] -- "open / reopen issues" --> jira
+  errsvc --> sync
+  jira -- "feedback issues" --> fbsvc["FeedbackService"]
+  fbsvc --> dash["DashboardService"]
+  mock[("MockDatabase<br/>AI suggestions, survey")] --> dash
+  errsvc --> api["/api"]
+  fbsvc --> api
+  dash --> api
+  api --> ui["Postcard client"]
+  ui -- "status and field changes" --> api
+  api -- "transitions, edits" --> jira

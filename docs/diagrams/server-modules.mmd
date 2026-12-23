@@ -1,0 +1,27 @@
+flowchart TB
+  app["AppModule"]
+  subgraph global["Global modules"]
+    mock["MockDataModule<br/>MockDatabase"]
+    logs["LogsModule<br/>LogStore: Elastic or Fake"]
+    jira["JiraModule<br/>JiraClient: Http or Fake<br/>JiraIssuesService"]
+    teams["TeamsModule<br/>TeamStore: Mongo or Memory<br/>TeamsService"]
+  end
+  fb["FeedbackModule<br/>FeedbackService, FeedbackIntakeService"]
+  err["ErrorsModule<br/>ErrorsService, ErrorIssues, ErrorJiraSync"]
+  dash["DashboardModule"]
+  tel["TelemetryModule"]
+  al["AlertsModule<br/>alerts-mock"]
+  ta["TrackedAppsModule"]
+  st["ServeStaticModule<br/>client/dist/browser"]
+  app --> global
+  app --> fb & err & dash & tel & al & ta & st
+  err --> fb
+  dash --> fb
+  fb --> jira
+  fb --> teams
+  err --> logs
+  err --> jira
+  jira --> teams
+  dash --> mock
+  tel --> mock
+  logs --> mock
